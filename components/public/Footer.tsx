@@ -7,7 +7,7 @@ import { Share2, MessageCircle, Globe, MapPin, Phone, Mail } from "lucide-react"
 const footerLinks = {
   "Plateforme": [
     { label: "Comment ça marche", href: "#" },
-    { label: "Pour les restaurants", href: "#" },
+    { label: "Pour les restaurants", href: "/register" },
     { label: "Tarifs & abonnements", href: "#" },
     { label: "Blog", href: "#" },
   ],
@@ -28,15 +28,28 @@ export default function Footer() {
   return (
     <footer className="bg-[#1A1A1A] text-white pt-16">
       <div className="max-w-[1280px] mx-auto px-6">
+        {/* CTA Register */}
+        <div className="bg-gradient-to-r from-[#E8181B] to-[#FF6B35] rounded-3xl p-8 md:p-10 mb-16 flex flex-col md:flex-row items-center justify-between gap-6 shadow-[0_12px_40px_rgba(232,24,27,0.2)]">
+          <div className="text-white text-center md:text-left">
+            <h2 className="font-display font-black text-3xl md:text-4xl uppercase mb-2">Vous êtes un restaurant ?</h2>
+            <p className="font-body text-white/90 text-[15px] max-w-lg m-0">
+              Rejoignez ChopChop et développez votre activité. Gagnez en visibilité et simplifiez la gestion de vos commandes.
+            </p>
+          </div>
+          <Link href="/register" className="bg-white text-[#E8181B] font-bold font-body px-8 py-4 rounded-full hover:bg-gray-50 hover:scale-105 transition-all shadow-lg shrink-0 text-[15px]">
+            Devenir partenaire
+          </Link>
+        </div>
+
         <div className="flex flex-col md:flex-row gap-8 lg:gap-24 mb-12">
           {/* Brand column */}
           <div className="flex flex-col gap-5 md:max-w-[320px]">
             <Link href="/" className="inline-flex">
-              <Image 
-                src="/chopchop_logo_1783116873430.jpg" 
-                alt="ChopChop Logo" 
-                width={180} 
-                height={60} 
+              <Image
+                src="/chopchop_logo_1783116873430.png"
+                alt="ChopChop Logo"
+                width={180}
+                height={60}
                 className="h-12 md:h-16 w-auto object-contain bg-white dark:bg-[#1A1A1A] p-2 rounded-xl"
               />
             </Link>

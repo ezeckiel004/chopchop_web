@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useAuthStore } from "@/store/auth";
 import { Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 
@@ -34,81 +35,63 @@ export default function LoginContent() {
   };
 
   return (
-    <div style={{ width: "100%", maxWidth: "440px", padding: "24px" }}>
-      <div style={{ textAlign: "center", marginBottom: "40px" }}>
-        <div
-          style={{
-            width: "56px",
-            height: "56px",
-            background: "linear-gradient(135deg, #E8181B, #FF6B35)",
-            borderRadius: "16px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontSize: "24px",
-            fontWeight: 900,
-            color: "white",
-            fontFamily: "'Barlow Condensed', sans-serif",
-            margin: "0 auto 16px",
-            boxShadow: "0 8px 24px rgba(232,24,27,0.3)",
-          }}
-        >
+    <div className="w-full max-w-[440px] px-6">
+      <div className="text-center mb-10">
+        <Link href="/" className="w-14 h-14 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-2xl flex items-center justify-center text-2xl font-black text-white font-display mx-auto mb-4 shadow-[0_8px_24px_rgba(232,24,27,0.3)] hover:scale-105 transition-transform">
           CC
-        </div>
-        <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: "32px", textTransform: "uppercase", color: "#1A1A1A", margin: "0 0 8px 0" }}>
-          Bon retour sur <span style={{ color: "#E8181B" }}>ChopChop</span>
+        </Link>
+        <h1 className="font-display font-black text-[32px] uppercase text-gray-900 dark:text-white mb-2">
+          Bon retour sur <span className="text-[#E8181B]">ChopChop</span>
         </h1>
-        <p style={{ fontSize: "14px", color: "#6B7280", fontFamily: "'Inter', sans-serif", margin: 0 }}>
+        <p className="text-sm text-gray-500 dark:text-gray-400 font-body m-0">
           Connectez-vous à votre espace de gestion.
         </p>
       </div>
 
-      <div style={{ background: "white", borderRadius: "24px", padding: "32px", boxShadow: "0 4px 24px rgba(0,0,0,0.06)" }}>
-        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
+      <div className="bg-white dark:bg-[#1A1A1A] rounded-[24px] p-8 shadow-[0_4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4)] border border-gray-100 dark:border-gray-800">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           
           {error && (
-            <div style={{ background: "rgba(239,68,68,0.1)", color: "#EF4444", padding: "12px", borderRadius: "12px", fontSize: "13px", fontWeight: 500, textAlign: "center" }}>
+            <div className="bg-red-50 dark:bg-red-900/20 text-red-500 dark:text-red-400 p-3 rounded-xl text-[13px] font-medium text-center">
               {error}
             </div>
           )}
 
           <div>
-            <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#1A1A1A", marginBottom: "6px", fontFamily: "'Inter', sans-serif" }}>
+            <label className="block text-[13px] font-semibold text-gray-900 dark:text-gray-200 mb-1.5 font-body">
               Adresse Email
             </label>
-            <div style={{ position: "relative" }}>
-              <Mail size={18} color="#6B7280" style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)" }} />
+            <div className="relative">
+              <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@chopchop.africa"
-                style={{ width: "100%", padding: "12px 14px 12px 42px", borderRadius: "12px", border: "1.5px solid #E5E7EB", fontFamily: "'Inter', sans-serif", fontSize: "14px", outline: "none", transition: "border-color 0.2s ease", boxSizing: "border-box" }}
-                onFocus={(e) => (e.target.style.borderColor = "#E8181B")}
-                onBlur={(e) => (e.target.style.borderColor = "#E5E7EB")}
+                className="w-full py-3 pr-3.5 pl-10 rounded-xl border-1.5 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white font-body text-sm outline-none transition-colors focus:border-[#E8181B] dark:focus:border-[#E8181B] placeholder:text-gray-400 dark:placeholder:text-gray-600"
               />
             </div>
           </div>
 
           <div>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-              <label style={{ fontSize: "13px", fontWeight: 600, color: "#1A1A1A", fontFamily: "'Inter', sans-serif" }}>
+            <div className="flex justify-between items-center mb-1.5">
+              <label className="text-[13px] font-semibold text-gray-900 dark:text-gray-200 font-body">
                 Mot de passe
               </label>
-              <a href="#" style={{ fontSize: "12px", color: "#E8181B", textDecoration: "none", fontWeight: 600 }}>Mot de passe oublié ?</a>
+              <a href="#" className="text-[12px] text-[#E8181B] hover:underline font-semibold font-body">
+                Mot de passe oublié ?
+              </a>
             </div>
-            <div style={{ position: "relative" }}>
-              <Lock size={18} color="#6B7280" style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)" }} />
+            <div className="relative">
+              <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                style={{ width: "100%", padding: "12px 14px 12px 42px", borderRadius: "12px", border: "1.5px solid #E5E7EB", fontFamily: "'Inter', sans-serif", fontSize: "14px", outline: "none", transition: "border-color 0.2s ease", boxSizing: "border-box" }}
-                onFocus={(e) => (e.target.style.borderColor = "#E8181B")}
-                onBlur={(e) => (e.target.style.borderColor = "#E5E7EB")}
+                className="w-full py-3 pr-3.5 pl-10 rounded-xl border-1.5 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white font-body text-sm outline-none transition-colors focus:border-[#E8181B] dark:focus:border-[#E8181B] placeholder:text-gray-400 dark:placeholder:text-gray-600"
               />
             </div>
           </div>
@@ -116,25 +99,11 @@ export default function LoginContent() {
           <button
             type="submit"
             disabled={loading}
-            style={{
-              width: "100%",
-              padding: "14px",
-              borderRadius: "12px",
-              background: loading ? "#F3F4F6" : "linear-gradient(135deg, #E8181B, #FF6B35)",
-              color: loading ? "#9CA3AF" : "white",
-              border: "none",
-              fontFamily: "'Inter', sans-serif",
-              fontWeight: 700,
-              fontSize: "15px",
-              cursor: loading ? "not-allowed" : "pointer",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-              boxShadow: loading ? "none" : "0 4px 14px rgba(232,24,27,0.35)",
-              marginTop: "8px",
-              transition: "all 0.2s ease"
-            }}
+            className={`w-full p-3.5 rounded-xl font-body font-bold text-[15px] flex items-center justify-center gap-2 mt-2 transition-all duration-200 ${
+              loading 
+                ? "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed shadow-none" 
+                : "bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white shadow-[0_4px_14px_rgba(232,24,27,0.35)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(232,24,27,0.45)]"
+            }`}
           >
             {loading ? <Loader2 size={18} className="animate-spin" /> : (
               <>
@@ -146,11 +115,18 @@ export default function LoginContent() {
         </form>
       </div>
 
+      <div className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400 font-body">
+        Pas encore partenaire ?{" "}
+        <Link href="/register" className="text-[#E8181B] font-semibold hover:underline">
+          Inscrivez votre restaurant
+        </Link>
+      </div>
+
       {/* Helper text for the prompt */}
-      <div style={{ marginTop: "24px", textAlign: "center", fontSize: "12px", color: "#6B7280", fontFamily: "'Inter', sans-serif", background: "white", padding: "12px", borderRadius: "12px", border: "1px dashed #E5E7EB" }}>
-        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Comptes de test :</p>
-        <p style={{ margin: "2px 0" }}>Super Admin: <code>admin@chopchop.africa</code> / <code>admin</code></p>
-        <p style={{ margin: "2px 0" }}>Manager: <code>manager@restaurant.ci</code> / <code>manager</code></p>
+      <div className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400 font-body bg-white dark:bg-[#1A1A1A] p-3 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
+        <p className="font-semibold mb-1">Comptes de test :</p>
+        <p className="my-0.5">Super Admin: <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">admin@chopchop.africa</code> / <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">admin</code></p>
+        <p className="my-0.5">Manager: <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">manager@restaurant.ci</code> / <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">manager</code></p>
       </div>
     </div>
   );

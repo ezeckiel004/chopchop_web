@@ -1,0 +1,223 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Store, User, FileText, CheckCircle, ArrowRight, ArrowLeft } from "lucide-react";
+
+export default function RegisterContent() {
+  const router = useRouter();
+  const [step, setStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Form State
+  const [formData, setFormData] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    password: "",
+    restaurantName: "",
+    cuisineType: "",
+    address: "",
+    city: "",
+    registrationNumber: "",
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const nextStep = () => setStep((s) => Math.min(s + 1, 3));
+  const prevStep = () => setStep((s) => Math.max(s - 1, 1));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (step < 3) {
+      nextStep();
+      return;
+    }
+    setIsLoading(true);
+    // Simulate API call
+    setTimeout(() => {
+      setIsLoading(false);
+      router.push("/dashboard/overview");
+    }, 1500);
+  };
+
+  return (
+    <div className="w-full max-w-xl mx-auto p-4 sm:p-8">
+      {/* Header */}
+      <div className="text-center mb-8">
+        <Link href="/" className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 text-chopchop-red mb-4 hover:scale-105 transition-transform">
+          <Store size={32} />
+        </Link>
+        <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-white uppercase">
+          Devenez Partenaire
+        </h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm sm:text-base">
+          Rejoignez la révolution ChopChop et développez votre activité.
+        </p>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="flex justify-between items-center mb-8 relative">
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-200 dark:bg-gray-800 rounded-full z-0"></div>
+        <div 
+          className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-chopchop-red rounded-full z-0 transition-all duration-300"
+          style={{ width: `${((step - 1) / 2) * 100}%` }}
+        ></div>
+        
+        {[
+          { num: 1, icon: User, label: "Responsable" },
+          { num: 2, icon: Store, label: "Restaurant" },
+          { num: 3, icon: FileText, label: "Documents" }
+        ].map((s) => (
+          <div key={s.num} className="relative z-10 flex flex-col items-center">
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${
+              step >= s.num 
+                ? "bg-chopchop-red text-white shadow-md shadow-red-500/20" 
+                : "bg-white dark:bg-gray-800 text-gray-400 border-2 border-gray-200 dark:border-gray-700"
+            }`}>
+              {step > s.num ? <CheckCircle size={20} /> : <s.icon size={18} />}
+            </div>
+            <span className={`absolute -bottom-6 text-xs font-semibold whitespace-nowrap transition-colors duration-300 ${
+              step >= s.num ? "text-gray-900 dark:text-white" : "text-gray-400"
+            }`}>
+              {s.label}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Form Card */}
+      <div className="bg-white dark:bg-[#1A1A1A] p-6 sm:p-8 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-gray-100 dark:border-gray-800 mt-10">
+        <form onSubmit={handleSubmit}>
+          {/* STEP 1: Responsable */}
+          {step === 1 && (
+            <div className="space-y-4 animate-fade-in">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Informations du gérant</h2>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Prénom</label>
+                  <input type="text" name="firstName" required value={formData.firstName} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="John" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Nom</label>
+                  <input type="text" name="lastName" required value={formData.lastName} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Doe" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Email pro</label>
+                <input type="email" name="email" required value={formData.email} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="contact@restaurant.com" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Téléphone</label>
+                <input type="tel" name="phone" required value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="+225 00 00 00 00 00" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Mot de passe</label>
+                <input type="password" name="password" required value={formData.password} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="••••••••" />
+              </div>
+            </div>
+          )}
+
+          {/* STEP 2: Restaurant */}
+          {step === 2 && (
+            <div className="space-y-4 animate-fade-in">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Détails de l'établissement</h2>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Nom du restaurant</label>
+                <input type="text" name="restaurantName" required value={formData.restaurantName} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Le Maquis de Babi" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Spécialité / Type de cuisine</label>
+                <select name="cuisineType" required value={formData.cuisineType} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all">
+                  <option value="">Sélectionnez...</option>
+                  <option value="africaine">Cuisine Africaine</option>
+                  <option value="fastfood">Fast-Food / Snack</option>
+                  <option value="pizzeria">Pizzeria</option>
+                  <option value="grillades">Grillades</option>
+                  <option value="autre">Autre</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Adresse complète</label>
+                <input type="text" name="address" required value={formData.address} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Rue des Jardins, Abidjan" />
+              </div>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Ville</label>
+                <input type="text" name="city" required value={formData.city} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Abidjan" />
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: Documents */}
+          {step === 3 && (
+            <div className="space-y-4 animate-fade-in">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Vérification & Légal</h2>
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Numéro d'immatriculation (RCCM, SIRET...)</label>
+                <input type="text" name="registrationNumber" required value={formData.registrationNumber} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="CI-ABJ-2023-B-12345" />
+              </div>
+              
+              <div className="pt-2">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Pièce d'identité du gérant (PDF, JPG)</label>
+                <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-6 text-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer">
+                  <FileText className="mx-auto text-gray-400 mb-2" size={24} />
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Cliquez pour importer un fichier</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 pt-4">
+                <input type="checkbox" required className="mt-1 w-4 h-4 text-chopchop-red border-gray-300 rounded focus:ring-chopchop-red" />
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  J'accepte les <a href="#" className="text-chopchop-red hover:underline font-medium">Conditions Générales d'Utilisation</a> et la politique de confidentialité de ChopChop.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Controls */}
+          <div className="flex gap-4 mt-8 pt-6 border-t border-gray-100 dark:border-gray-800">
+            {step > 1 && (
+              <button 
+                type="button" 
+                onClick={prevStep}
+                className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              >
+                <ArrowLeft size={18} /> Retour
+              </button>
+            )}
+            
+            <button 
+              type="submit"
+              disabled={isLoading}
+              className={`flex-1 flex items-center justify-center gap-2 py-3 px-6 rounded-xl text-white font-bold transition-all shadow-button ${
+                isLoading ? "bg-red-400 cursor-wait" : "bg-chopchop-red hover:bg-red-700 hover:-translate-y-0.5"
+              }`}
+            >
+              {isLoading ? (
+                <span className="flex items-center gap-2">
+                  <svg className="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Traitement...
+                </span>
+              ) : step === 3 ? (
+                "Soumettre mon inscription"
+              ) : (
+                <>Continuer <ArrowRight size={18} /></>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <p className="text-center mt-6 text-gray-500 dark:text-gray-400 text-sm">
+        Déjà partenaire ? <Link href="/login" className="text-chopchop-red font-semibold hover:underline">Connectez-vous</Link>
+      </p>
+    </div>
+  );
+}
