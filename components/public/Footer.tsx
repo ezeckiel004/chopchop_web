@@ -1,0 +1,119 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { Share2, MessageCircle, Globe, MapPin, Phone, Mail } from "lucide-react";
+
+const footerLinks = {
+  "Plateforme": [
+    { label: "Comment ça marche", href: "#" },
+    { label: "Pour les restaurants", href: "#" },
+    { label: "Tarifs & abonnements", href: "#" },
+    { label: "Blog", href: "#" },
+  ],
+  "Pour les clients": [
+    { label: "Menu", href: "/menu" },
+    { label: "Mes commandes", href: "#" },
+    { label: "Avis clients", href: "/avis" },
+    { label: "Aide & FAQ", href: "#" },
+  ],
+  "Légal": [
+    { label: "Conditions d'utilisation", href: "#" },
+    { label: "Politique de confidentialité", href: "#" },
+    { label: "Cookies", href: "#" },
+  ],
+};
+
+export default function Footer() {
+  return (
+    <footer className="bg-[#1A1A1A] text-white pt-16">
+      <div className="max-w-[1280px] mx-auto px-6">
+        <div className="flex flex-col md:flex-row gap-8 lg:gap-24 mb-12">
+          {/* Brand column */}
+          <div className="flex flex-col gap-5 md:max-w-[320px]">
+            <Link href="/" className="inline-flex">
+              <Image 
+                src="/chopchop_logo_1783116873430.jpg" 
+                alt="ChopChop Logo" 
+                width={180} 
+                height={60} 
+                className="h-12 md:h-16 w-auto object-contain bg-white dark:bg-[#1A1A1A] p-2 rounded-xl"
+              />
+            </Link>
+
+            <p className="font-body text-[14px] leading-[1.7] text-white/60">
+              La plateforme SaaS multi-restaurants qui connecte les restaurants africains avec leurs clients. Rapide, simple et efficace.
+            </p>
+
+            <div className="flex flex-col gap-2.5">
+              {[
+                { icon: <MapPin size={15} />, text: "Abidjan, Côte d'Ivoire" },
+                { icon: <Phone size={15} />, text: "+225 07 00 00 00 00" },
+                { icon: <Mail size={15} />, text: "hello@chopchop.africa" },
+              ].map((item, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-2.5 text-[13px] text-white/65 break-all"
+                >
+                  <span className="text-chopchop-red shrink-0">{item.icon}</span>
+                  <span>{item.text}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Social */}
+            <div className="flex gap-3 mt-2">
+              {[
+                { icon: <Share2 size={18} />, href: "#", label: "Partager" },
+                { icon: <MessageCircle size={18} />, href: "#", label: "WhatsApp" },
+                { icon: <Globe size={18} />, href: "#", label: "Web" },
+              ].map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  aria-label={social.label}
+                  className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-white/70 hover:bg-chopchop-red hover:border-chopchop-red hover:text-white transition-all duration-200 shrink-0"
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Links columns */}
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {Object.entries(footerLinks).map(([title, links]) => (
+              <div key={title} className="flex flex-col gap-4">
+                <h3 className="font-display font-bold text-[18px] text-white uppercase tracking-[0.5px] m-0">
+                  {title}
+                </h3>
+                <ul className="flex flex-col gap-3 m-0 p-0 list-none">
+                  {links.map((link) => (
+                    <li key={link.label}>
+                      <Link
+                        href={link.href}
+                        className="font-body text-[14px] text-white/60 hover:text-chopchop-red transition-colors duration-200"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="flex justify-between items-center py-5 flex-wrap gap-2 border-t border-white/10">
+          <p className="text-[13px] text-white/40 font-body m-0">
+            © 2026 ChopChop Africa. Tous droits réservés.
+          </p>
+          <p className="text-[13px] text-white/40 font-body m-0">
+            Fait avec ❤️ en Afrique pour l'Afrique
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

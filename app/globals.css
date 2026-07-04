@@ -1,0 +1,302 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+@source "../components";
+@custom-variant dark (&:is(.dark *));
+
+/* =============================================
+   CHOPCHOP DESIGN SYSTEM - Tailwind v4 Theme
+   ============================================= */
+
+@theme inline {
+  /* Brand Colors */
+  --color-chopchop-red: #E8181B;
+  --color-chopchop-red-dark: #C41114;
+  --color-chopchop-red-light: #FF3D40;
+  --color-chopchop-orange: #FF6B35;
+  --color-chopchop-cream: #FAFAF8;
+  --color-chopchop-white: #FFFFFF;
+
+  /* Neutrals */
+  --color-chopchop-dark: #1A1A1A;
+  --color-chopchop-anthracite: #2D2D2D;
+  --color-chopchop-gray: #6B7280;
+  --color-chopchop-gray-light: #F3F4F6;
+  --color-chopchop-gray-border: #E5E7EB;
+
+  /* Dashboard */
+  --color-dash-bg: #F5F5F5;
+  --color-dash-card: #FFFFFF;
+  --color-dash-sidebar: #FFFFFF;
+
+  /* Status Colors */
+  --color-status-pending: #F59E0B;
+  --color-status-preparing: #3B82F6;
+  --color-status-ready: #10B981;
+  --color-status-delivered: #6B7280;
+  --color-status-cancelled: #EF4444;
+
+  /* Typography */
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-card-hover: 0 8px 30px rgba(0,0,0,0.15);
+  --shadow-button: 0 4px 14px rgba(232,24,27,0.35);
+}
+
+/* =============================================
+   BASE STYLES
+   ============================================= */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  @apply bg-[#FAFAF8] text-[#1A1A1A] dark:bg-[#111111] dark:text-white;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* =============================================
+   TYPOGRAPHY UTILITIES
+   ============================================= */
+
+.font-display {
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+.font-body {
+  font-family: 'Inter', sans-serif;
+}
+
+/* =============================================
+   CHOPCHOP COMPONENT CLASSES
+   ============================================= */
+
+/* Buttons */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #E8181B;
+  color: white;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(232,24,27,0.35);
+  text-decoration: none;
+}
+
+.btn-primary:hover {
+  background: #C41114;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(232,24,27,0.45);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  color: #E8181B;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 11px 24px;
+  border-radius: 9999px;
+  border: 2px solid #E8181B;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-secondary:hover {
+  background: #E8181B;
+  color: white;
+  transform: translateY(-1px);
+}
+
+/* Cards */
+.card {
+  @apply bg-white dark:bg-[#1A1A1A];
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  transform: translateY(-4px);
+}
+
+/* Dashboard card */
+.dash-card {
+  @apply bg-white dark:bg-[#1A1A1A];
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  padding: 20px;
+  transition: all 0.2s ease;
+}
+
+/* Status badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+.badge-pending {
+  background: rgba(245,158,11,0.1);
+  color: #F59E0B;
+}
+
+.badge-preparing {
+  background: rgba(59,130,246,0.1);
+  color: #3B82F6;
+}
+
+.badge-ready {
+  background: rgba(16,185,129,0.1);
+  color: #10B981;
+}
+
+.badge-delivered {
+  background: rgba(107,114,128,0.1);
+  color: #6B7280;
+}
+
+.badge-cancelled {
+  background: rgba(239,68,68,0.1);
+  color: #EF4444;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  @apply bg-[#F3F4F6] dark:bg-[#111111];
+}
+::-webkit-scrollbar-thumb {
+  background: #E8181B;
+  border-radius: 9999px;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulse-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.6s ease forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s ease forwards;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Category filter bubbles */
+.filter-bubble {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  border: 2px solid #E5E7EB;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  @apply bg-white dark:bg-[#1A1A1A] border-[#E5E7EB] dark:border-gray-800 text-[#6B7280] dark:text-gray-400;
+}
+
+.filter-bubble:hover,
+.filter-bubble.active {
+  @apply border-[#E8181B] bg-[#E8181B] dark:border-[#E8181B] dark:bg-[#E8181B] text-white dark:text-white;
+}
+
+/* Dashboard sidebar */
+.sidebar-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: #6B7280;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.sidebar-icon:hover,
+.sidebar-icon.active {
+  background: rgba(232,24,27,0.1);
+  color: #E8181B;
+}
+
+/* Section reveal - sections are always visible, animation is optional enhancement */
+.reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
