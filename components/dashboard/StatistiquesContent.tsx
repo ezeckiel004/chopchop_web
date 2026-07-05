@@ -1,32 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TrendingUp, ShoppingBag, Users, Star, ArrowUpRight, ArrowDownRight, Download } from "lucide-react";
-
-const kpis = [
-  { label: "Chiffre d'affaires", value: "2,847,500", suffix: " FCFA", trend: "+12.5%", up: true, icon: <TrendingUp size={22} />, color: "text-[#E8181B]", bg: "bg-red-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
-  { label: "Commandes du mois", value: "1,284", suffix: "", trend: "+8.3%", up: true, icon: <ShoppingBag size={22} />, color: "text-blue-500", bg: "bg-blue-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
-  { label: "Clients actifs", value: "463", suffix: "", trend: "+21%", up: true, icon: <Users size={22} />, color: "text-emerald-500", bg: "bg-emerald-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
-  { label: "Note moyenne", value: "4.8", suffix: "/5", trend: "-0.1", up: false, icon: <Star size={22} />, color: "text-amber-500", bg: "bg-amber-50", trendColor: "text-rose-500", trendBg: "bg-rose-50" },
-];
-
-const topDishes = [
-  { name: "Burger Diallo Spécial", sales: 284, revenue: 994000, pct: 85 },
-  { name: "Jollof Rice Royal", sales: 217, revenue: 607600, pct: 65 },
-  { name: "Suya Royale", sales: 189, revenue: 793800, pct: 58 },
-  { name: "Alloco Croustillant", sales: 142, revenue: 213000, pct: 43 },
-  { name: "Bowl Tropical", sales: 98, revenue: 215600, pct: 30 },
-];
-
-const weeklyData = [
-  { day: "Lun", orders: 42, revenue: 147000 },
-  { day: "Mar", orders: 61, revenue: 213500 },
-  { day: "Mer", orders: 55, revenue: 192500 },
-  { day: "Jeu", orders: 78, revenue: 273000 },
-  { day: "Ven", orders: 94, revenue: 329000 },
-  { day: "Sam", orders: 112, revenue: 392000 },
-  { day: "Dim", orders: 89, revenue: 311500 },
-];
+import { useAuthStore, API_URL } from "@/store/auth";
 
 function CountUpNum({ value }: { value: string }) {
   return <span>{value}</span>;
@@ -35,7 +11,48 @@ function CountUpNum({ value }: { value: string }) {
 export default function StatistiquesContent() {
   const [period, setPeriod] = useState("Semaine");
   const [isExporting, setIsExporting] = useState(false);
-  const maxOrders = Math.max(...weeklyData.map((d) => d.orders));
+  const { accessToken } = useAuthStore();
+
+  const [stats, setStats] = useState({
+    revenueToday: 0,
+    ordersToday: 0,
+    activeProducts: 0,
+    pendingOrders: 0,
+    topDishes: [] as any[],
+    weeklyData: [] as any[]
+  });
+
+  useEffect(() => {
+    if (accessToken) {
+      fetch(`${API_URL}/manager/dashboard`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data) {
+          setStats({
+            revenueToday: data.revenueToday || 0,
+            ordersToday: data.ordersToday || 0,
+            activeProducts: data.activeProducts || 0,
+            pendingOrders: data.pendingOrders || 0,
+            topDishes: data.topDishes || [],
+            weeklyData: data.weeklyData || []
+          });
+        }
+      })
+      .catch(err => console.error(err));
+    }
+  }, [accessToken]);
+
+  const maxOrders = stats.weeklyData.length > 0 ? Math.max(...stats.weeklyData.map((d: any) => d.orders)) : 1;
+  const totalWeeklyOrders = stats.weeklyData.reduce((acc: number, d: any) => acc + d.orders, 0);
+
+  const kpis = [
+    { label: "Chiffre d'affaires du jour", value: stats.revenueToday.toLocaleString('fr-FR'), suffix: " F", trend: "+12.5%", up: true, icon: <TrendingUp size={22} />, color: "text-[#E8181B]", bg: "bg-red-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
+    { label: "Commandes du jour", value: stats.ordersToday.toString(), suffix: "", trend: "+8.3%", up: true, icon: <ShoppingBag size={22} />, color: "text-blue-500", bg: "bg-blue-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
+    { label: "Plats Actifs", value: stats.activeProducts.toString(), suffix: "", trend: "+2%", up: true, icon: <Star size={22} />, color: "text-amber-500", bg: "bg-amber-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
+    { label: "Commandes en attente", value: stats.pendingOrders.toString(), suffix: "", trend: "-1", up: false, icon: <Users size={22} />, color: "text-emerald-500", bg: "bg-emerald-50", trendColor: "text-rose-500", trendBg: "bg-rose-50" },
+  ];
 
   const handleExport = () => {
     setIsExporting(true);
@@ -118,12 +135,12 @@ export default function StatistiquesContent() {
               Commandes de la semaine
             </h3>
             <span className="text-xs font-bold text-[#E8181B] bg-red-50 px-3 py-1.5 rounded-full">
-              531 au total
+              {totalWeeklyOrders} au total
             </span>
           </div>
           {/* Bar chart */}
           <div className="flex items-end gap-2 sm:gap-4 h-48 md:h-64">
-            {weeklyData.map((day, idx) => (
+            {stats.weeklyData.map((day: any, idx: number) => (
               <div key={idx} className="flex-1 flex flex-col items-center gap-3 h-full group">
                 <div className="flex-1 w-full flex items-end relative">
                   <div
@@ -152,7 +169,7 @@ export default function StatistiquesContent() {
             Plats les plus vendus
           </h3>
           <div className="flex flex-col gap-5">
-            {topDishes.map((dish, idx) => (
+            {stats.topDishes.length > 0 ? stats.topDishes.map((dish: any, idx: number) => (
               <div key={idx} className="group">
                 <div className="flex justify-between items-center mb-2">
                   <div className="flex items-center gap-3">
@@ -180,7 +197,7 @@ export default function StatistiquesContent() {
                   />
                 </div>
               </div>
-            ))}
+            )) : <div className="text-center text-gray-500">Aucune donnée disponible</div>}
           </div>
         </div>
       </div>
@@ -204,8 +221,8 @@ export default function StatistiquesContent() {
             </tr>
           </thead>
           <tbody>
-            {weeklyData.map((row, idx) => {
-              const avg = Math.floor(row.revenue / row.orders);
+            {stats.weeklyData.length > 0 ? stats.weeklyData.map((row: any, idx: number) => {
+              const avg = row.orders > 0 ? Math.floor(row.revenue / row.orders) : 0;
               const isTop = idx === 5;
               return (
                 <tr
@@ -234,7 +251,7 @@ export default function StatistiquesContent() {
                   </td>
                 </tr>
               );
-            })}
+            }) : <tr><td colSpan={5} className="text-center py-4 text-gray-500">Aucune donnée disponible</td></tr>}
           </tbody>
         </table>
       </div>

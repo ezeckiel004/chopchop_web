@@ -19,16 +19,17 @@ import {
   Megaphone,
   Store,
   Gift,
-  CreditCard
+  CreditCard,
+  HelpCircle
 } from "lucide-react";
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-import { useAuthStore } from "@/store/auth";
+import { useAuthStore, API_URL } from "@/store/auth";
 
 const navItems = [
-  { icon: <Store size={20} />, label: "Établissements", href: "/dashboard/etablissements", managerOnly: true },
+  // { icon: <Store size={20} />, label: "Établissements", href: "/dashboard/etablissements", managerOnly: true },
   { icon: <ShoppingBag size={20} />, label: "Commandes", href: "/dashboard/commandes", managerOnly: false },
   { icon: <LayoutGrid size={20} />, label: "Menu", href: "/dashboard/menu", managerOnly: false },
   { icon: <Tag size={20} />, label: "Promotions", href: "/dashboard/promotions", managerOnly: true },
@@ -37,20 +38,37 @@ const navItems = [
   { icon: <Users size={20} />, label: "Équipe", href: "/dashboard/equipe", managerOnly: false },
   { icon: <BarChart3 size={20} />, label: "Statistiques", href: "/dashboard/statistiques", managerOnly: true },
   { icon: <CreditCard size={20} />, label: "Abonnement", href: "/dashboard/abonnement", managerOnly: true },
-  { icon: <Settings size={20} />, label: "Paramètres", href: "/dashboard/parametres", managerOnly: true },
+  { icon: <HelpCircle size={20} />, label: "FAQ", href: "/dashboard/faq", managerOnly: true },
+  { icon: <Settings size={20} />, label: "Paramètres", href: "/dashboard/settings", managerOnly: true },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user } = useAuthStore();
+  const { user, accessToken } = useAuthStore();
   const isManager = user?.role === 'MANAGER';
+  const [restaurantInfo, setRestaurantInfo] = useState<{ name: string; logoUrl: string | null } | null>(null);
   
   // Close mobile menu when route changes
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if ((isManager || user?.role === 'STAFF') && accessToken) {
+      fetch(`${API_URL}/manager/settings`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.restaurant) {
+          setRestaurantInfo({ name: data.restaurant.name, logoUrl: data.restaurant.logoUrl });
+        }
+      })
+      .catch(err => console.error(err));
+    }
+  }, [isManager, user?.role, accessToken]);
 
   const filteredNavItems = navItems.filter(item => isManager || !item.managerOnly);
 
@@ -61,11 +79,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Mobile Header */}
         <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-[#1A1A1A]/80 backdrop-blur-md border-b border-gray-200 dark:border-[#2D2D2D] z-40 flex items-center justify-between px-4 shadow-sm">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shadow-lg shadow-red-500/20 shrink-0">
-              CC
-            </div>
-            <span className="font-condensed font-extrabold text-2xl tracking-tight text-gray-900 dark:text-white">
-              Chop<span className="text-[#E8181B]">Chop</span>
+            {restaurantInfo?.logoUrl ? (
+              <img src={restaurantInfo.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
+            ) : (
+              <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shadow-lg shadow-red-500/20 shrink-0">
+                {restaurantInfo?.name ? restaurantInfo.name.substring(0, 2).toUpperCase() : 'CC'}
+              </div>
+            )}
+            <span className="font-condensed font-extrabold text-2xl tracking-tight text-gray-900 dark:text-white truncate max-w-[200px]">
+              {restaurantInfo?.name ? restaurantInfo.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
             </span>
           </div>
           <button 
@@ -95,12 +117,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           `}
         >
           {/* Logo */}
-          <div className="p-5 flex items-center gap-3 border-b border-gray-100 dark:border-[#2D2D2D] h-20 shrink-0">
-            <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shrink-0 shadow-lg shadow-red-500/20">
-              CC
-            </div>
-            <span className={`font-condensed font-extrabold text-2xl tracking-tight whitespace-nowrap transition-opacity duration-200 ${collapsed ? "lg:opacity-0 lg:w-0 lg:overflow-hidden" : "opacity-100"}`}>
-              Chop<span className="text-[#E8181B]">Chop</span>
+          <div className="p-5 flex items-center gap-3 border-b border-gray-100 dark:border-[#2D2D2D] h-20 shrink-0 overflow-hidden">
+            {restaurantInfo?.logoUrl ? (
+              <img src={restaurantInfo.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
+            ) : (
+              <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shrink-0 shadow-lg shadow-red-500/20">
+                {restaurantInfo?.name ? restaurantInfo.name.substring(0, 2).toUpperCase() : 'CC'}
+              </div>
+            )}
+            <span className={`font-condensed font-extrabold text-xl tracking-tight whitespace-nowrap transition-opacity duration-200 truncate ${collapsed ? "lg:opacity-0 lg:w-0 lg:overflow-hidden" : "opacity-100"}`}>
+              {restaurantInfo?.name ? restaurantInfo.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
             </span>
           </div>
 

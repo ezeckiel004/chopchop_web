@@ -1,20 +1,66 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Users, Plus, Edit2, Trash2, Mail, Shield, Check, X } from "lucide-react";
 import Image from "next/image";
+import { useAuthStore, API_URL } from "@/store/auth";
 
 export default function AdminEquipeContent() {
-  const [admins, setAdmins] = useState([
-    { id: "A1", name: "Kantchi Ezeckiel", role: "Super Admin", email: "kantchi@chopchop.africa", status: "active", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Kantchi" },
-    { id: "A2", name: "Support Agent 1", role: "Support", email: "support1@chopchop.africa", status: "active", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Support" },
-    { id: "A3", name: "Commercial Ouest", role: "Commercial", email: "ventes@chopchop.africa", status: "offline", avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Commercial" },
-  ]);
-
+  const [admins, setAdmins] = useState<any[]>([]);
+  const { accessToken } = useAuthStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const handleDelete = (id: string) => {
-    setAdmins(admins.filter(a => a.id !== id));
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const res = await fetch(`${API_URL}/admin/users`, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          // Keep only admin or platform staff (like SUPERADMIN or MANAGER)
+          // For now let's map all users for the dashboard
+          const mapped = data.map((u: any) => ({
+            id: u.id,
+            name: `${u.firstName} ${u.lastName}`,
+            role: u.role,
+            email: u.email || 'N/A',
+            status: u.status === 'ACTIVE' ? 'active' : 'offline',
+            avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.firstName}`
+          }));
+          setAdmins(mapped);
+        }
+      } catch (error) {
+        console.error("Failed to fetch users", error);
+      }
+    };
+    if (accessToken) {
+      fetchUsers();
+    }
+  }, [accessToken]);
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT cet utilisateur et tous ses restaurants ?")) {
+      return;
+    }
+    
+    try {
+      const res = await fetch(`${API_URL}/admin/users/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`
+        }
+      });
+      if (res.ok) {
+        setAdmins(admins.filter(a => a.id !== id));
+      } else {
+        alert("Une erreur est survenue lors de la suppression.");
+      }
+    } catch (error) {
+      console.error("Failed to delete user", error);
+    }
   };
 
   return (
@@ -22,9 +68,9 @@ export default function AdminEquipeContent() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
           <h1 className="font-barlow font-black text-3xl md:text-4xl uppercase tracking-tight text-gray-900 dark:text-white">
-            Équipe Interne
+            Utilisateurs & Équipe
           </h1>
-          <p className="font-inter text-gray-500 dark:text-gray-400 mt-1">Gérez les accès et rôles du staff ChopChop</p>
+          <p className="font-inter text-gray-500 dark:text-gray-400 mt-1">Gérez les accès de tous les utilisateurs de la plateforme</p>
         </div>
         <button 
           onClick={() => setIsModalOpen(true)}
@@ -62,7 +108,7 @@ export default function AdminEquipeContent() {
             <div className="flex justify-between items-center pt-4 border-t border-gray-100 dark:border-[#2D2D2D]/50">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-gray-500 dark:text-gray-400">
                 <div className={`w-2 h-2 rounded-full ${member.status === 'active' ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-gray-400'}`} />
-                {member.status === 'active' ? 'En ligne' : 'Hors ligne'}
+                {member.status === 'active' ? 'Actif' : 'Hors ligne'}
               </span>
               <div className="flex gap-2">
                 <button className="p-2 rounded-lg bg-gray-50 dark:bg-[#2D2D2D] text-gray-500 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">

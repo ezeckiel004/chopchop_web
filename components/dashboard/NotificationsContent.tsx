@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Bell, ShoppingBag, Star, AlertTriangle, CheckCircle, Trash2, Check } from "lucide-react";
+import { useAuthStore, API_URL } from "@/store/auth";
 
 type NotificationType = "order" | "review" | "system" | "billing";
 
@@ -10,39 +11,61 @@ type Notification = {
   type: NotificationType;
   title: string;
   message: string;
-  time: string;
-  read: boolean;
+  createdAt: string;
+  isRead: boolean;
 };
 
-const initialNotifications: Notification[] = [
-  { id: "1", type: "order", title: "Commande manquée", message: "La commande #4092 n'a pas été acceptée à temps (5 min écoulées).", time: "Il y a 10 min", read: false },
-  { id: "2", type: "review", title: "Nouvel avis client", message: "Marie D. a laissé un avis de 5 étoiles sur sa commande.", time: "Il y a 1 heure", read: false },
-  { id: "3", type: "system", title: "Rupture de stock imminente", message: "Le produit 'Burger Classique' est presque épuisé (reste 2).", time: "Hier à 14:30", read: true },
-  { id: "4", type: "billing", title: "Prélèvement réussi", message: "Votre abonnement Plan Croissance a été renouvelé avec succès.", time: "Hier à 10:00", read: true },
-  { id: "5", type: "order", title: "Grosse commande", message: "Une commande de plus de 50 000 FCFA vient d'être passée.", time: "Il y a 2 jours", read: true },
-];
-
 export default function NotificationsContent() {
-  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filter, setFilter] = useState<"all" | "unread">("all");
+  const { accessToken } = useAuthStore();
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const fetchNotifications = async () => {
+    try {
+      const res = await fetch(`${API_URL}/manager/notifications`, { headers: { 'Authorization': `Bearer ${accessToken}` } });
+      if (res.ok) setNotifications(await res.json());
+    } catch (e) { console.error(e); }
+  };
+
+  useEffect(() => {
+    if (accessToken) fetchNotifications();
+  }, [accessToken]);
+
+  const unreadCount = notifications.filter(n => !n.isRead).length;
 
   const filteredNotifications = notifications.filter(n => {
-    if (filter === "unread") return !n.read;
+    if (filter === "unread") return !n.isRead;
     return true;
   });
 
-  const markAsRead = (id: string) => {
-    setNotifications(notifications.map(n => n.id === id ? { ...n, read: true } : n));
+  const markAsRead = async (id: string) => {
+    try {
+      await fetch(`${API_URL}/manager/notifications/${id}/read`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      fetchNotifications();
+    } catch (e) { console.error(e); }
   };
 
-  const markAllAsRead = () => {
-    setNotifications(notifications.map(n => ({ ...n, read: true })));
+  const markAllAsRead = async () => {
+    try {
+      await fetch(`${API_URL}/manager/notifications/read-all`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      fetchNotifications();
+    } catch (e) { console.error(e); }
   };
 
-  const deleteNotification = (id: string) => {
-    setNotifications(notifications.filter(n => n.id !== id));
+  const deleteNotification = async (id: string) => {
+    try {
+      await fetch(`${API_URL}/manager/notifications/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      fetchNotifications();
+    } catch (e) { console.error(e); }
   };
 
   const getIcon = (type: NotificationType) => {
@@ -121,7 +144,7 @@ export default function NotificationsContent() {
             filteredNotifications.map((notification) => (
               <div 
                 key={notification.id} 
-                className={`p-4 sm:p-6 flex gap-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50 ${!notification.read ? "bg-red-50/30 dark:bg-red-900/5" : ""}`}
+                className={`p-4 sm:p-6 flex gap-4 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800/50 ${!notification.isRead ? "bg-red-50/30 dark:bg-red-900/5" : ""}`}
               >
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${getBgColor(notification.type)}`}>
                   {getIcon(notification.type)}
@@ -129,18 +152,18 @@ export default function NotificationsContent() {
                 
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-1 sm:gap-4 mb-1">
-                    <h3 className={`font-semibold truncate ${!notification.read ? "text-gray-900 dark:text-white" : "text-gray-700 dark:text-gray-300"}`}>
+                    <h3 className={`font-semibold truncate ${!notification.isRead ? "text-gray-900 dark:text-white" : "text-gray-700 dark:text-gray-300"}`}>
                       {notification.title}
                     </h3>
-                    <span className="text-xs text-gray-500 shrink-0">{notification.time}</span>
+                    <span className="text-xs text-gray-500 shrink-0">{new Date(notification.createdAt).toLocaleDateString()}</span>
                   </div>
-                  <p className={`text-sm ${!notification.read ? "text-gray-700 dark:text-gray-300 font-medium" : "text-gray-500 dark:text-gray-400"}`}>
+                  <p className={`text-sm ${!notification.isRead ? "text-gray-700 dark:text-gray-300 font-medium" : "text-gray-500 dark:text-gray-400"}`}>
                     {notification.message}
                   </p>
                 </div>
                 
                 <div className="flex flex-col gap-2 shrink-0">
-                  {!notification.read && (
+                  {!notification.isRead && (
                     <button 
                       onClick={() => markAsRead(notification.id)}
                       className="p-1.5 text-gray-400 hover:text-[#E8181B] bg-white dark:bg-[#1A1A1A] hover:bg-red-50 dark:hover:bg-red-900/20 rounded-full shadow-sm border border-gray-100 dark:border-[#2D2D2D] transition-colors tooltip-trigger"

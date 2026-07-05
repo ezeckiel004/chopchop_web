@@ -1,29 +1,43 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Check, CreditCard, Download, Zap, AlertCircle } from "lucide-react";
+import { useAuthStore, API_URL } from "@/store/auth";
 
-type Plan = "Starter" | "Croissance" | "Business";
+type Plan = "STARTER" | "CROISSANCE" | "BUSINESS";
 
 type Invoice = {
   id: string;
-  date: string;
+  invoiceDate: string;
   amount: string;
-  status: "Payée" | "En attente";
+  status: "PAID" | "PENDING";
 };
 
-const mockInvoices: Invoice[] = [
-  { id: "INV-2026-07", date: "01 Juil 2026", amount: "45 000 FCFA", status: "Payée" },
-  { id: "INV-2026-06", date: "01 Juin 2026", amount: "45 000 FCFA", status: "Payée" },
-  { id: "INV-2026-05", date: "01 Mai 2026", amount: "45 000 FCFA", status: "Payée" },
-];
-
 export default function AbonnementContent() {
-  const [currentPlan, setCurrentPlan] = useState<Plan>("Croissance");
+  const { accessToken } = useAuthStore();
+  const [currentPlan, setCurrentPlan] = useState<Plan>("STARTER");
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isChangingPlan, setIsChangingPlan] = useState(false);
+
+  useEffect(() => {
+    if (accessToken) {
+      fetch(`${API_URL}/manager/subscription`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data) {
+          setCurrentPlan(data.currentPlan as Plan);
+          setInvoices(data.invoices || []);
+        }
+      })
+      .catch(console.error);
+    }
+  }, [accessToken]);
 
   const plans = [
     {
+      id: "STARTER",
       name: "Starter",
       price: "15 000 FCFA",
       period: "/mois",
@@ -32,6 +46,7 @@ export default function AbonnementContent() {
       recommended: false,
     },
     {
+      id: "CROISSANCE",
       name: "Croissance",
       price: "45 000 FCFA",
       period: "/mois",
@@ -40,6 +55,7 @@ export default function AbonnementContent() {
       recommended: true,
     },
     {
+      id: "BUSINESS",
       name: "Business",
       price: "90 000 FCFA",
       period: "/mois",
@@ -49,9 +65,24 @@ export default function AbonnementContent() {
     }
   ];
 
-  const handleChangePlan = (plan: Plan) => {
-    setCurrentPlan(plan);
-    setIsChangingPlan(false);
+  const handleChangePlan = async (planId: Plan) => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`${API_URL}/manager/subscription/plan`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ planName: planId })
+      });
+      if (res.ok) {
+        setCurrentPlan(planId);
+        setIsChangingPlan(false);
+      }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
@@ -69,7 +100,7 @@ export default function AbonnementContent() {
               <div className="flex justify-between items-start mb-6">
                 <div>
                   <div className="flex items-center gap-2 mb-2">
-                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">Plan {currentPlan}</h2>
+                    <h2 className="text-xl font-bold text-gray-900 dark:text-white">Plan {plans.find(p => p.id === currentPlan)?.name}</h2>
                     <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs px-2.5 py-0.5 rounded-full font-medium">
                       Actif
                     </span>
@@ -78,7 +109,7 @@ export default function AbonnementContent() {
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {plans.find(p => p.name === currentPlan)?.price}
+                    {plans.find(p => p.id === currentPlan)?.price}
                   </div>
                   <div className="text-sm text-gray-500 dark:text-gray-400">par mois</div>
                 </div>
@@ -147,14 +178,14 @@ export default function AbonnementContent() {
                   </tr>
                 </thead>
                 <tbody>
-                  {mockInvoices.map((invoice) => (
+                  {invoices.map((invoice) => (
                     <tr key={invoice.id} className="border-b border-gray-100 dark:border-[#2D2D2D] last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
                       <td className="px-4 py-4 font-medium text-gray-900 dark:text-white">{invoice.id}</td>
-                      <td className="px-4 py-4 text-gray-500 dark:text-gray-400">{invoice.date}</td>
-                      <td className="px-4 py-4 font-medium text-gray-900 dark:text-white">{invoice.amount}</td>
+                      <td className="px-4 py-4 text-gray-500 dark:text-gray-400">{new Date(invoice.invoiceDate).toLocaleDateString()}</td>
+                      <td className="px-4 py-4 font-medium text-gray-900 dark:text-white">{invoice.amount} FCFA</td>
                       <td className="px-4 py-4">
-                        <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-xs px-2.5 py-1 rounded-full font-medium">
-                          {invoice.status}
+                        <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${invoice.status === 'PAID' ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'}`}>
+                          {invoice.status === 'PAID' ? 'Payée' : 'En attente'}
                         </span>
                       </td>
                       <td className="px-4 py-4 text-right">
@@ -164,6 +195,11 @@ export default function AbonnementContent() {
                       </td>
                     </tr>
                   ))}
+                  {invoices.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-gray-500">Aucune facture disponible</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
@@ -181,23 +217,23 @@ export default function AbonnementContent() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {plans.map((plan) => (
               <div 
-                key={plan.name}
+                key={plan.id}
                 className={`relative bg-white dark:bg-[#1A1A1A] rounded-2xl p-6 border-2 transition-all flex flex-col h-full ${
-                  currentPlan === plan.name 
+                  currentPlan === plan.id 
                     ? "border-[#E8181B] shadow-md ring-4 ring-red-50 dark:ring-red-900/20" 
                     : plan.recommended 
                       ? "border-blue-500 shadow-md"
                       : "border-gray-100 dark:border-[#2D2D2D] hover:border-gray-300 dark:hover:border-gray-600"
                 }`}
               >
-                {plan.recommended && currentPlan !== plan.name && (
+                {plan.recommended && currentPlan !== plan.id && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
                     <Zap className="w-3 h-3 fill-current" />
                     Recommandé
                   </div>
                 )}
                 
-                {currentPlan === plan.name && (
+                {currentPlan === plan.id && (
                   <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#E8181B] text-white text-xs font-bold px-3 py-1 rounded-full">
                     Plan actuel
                   </div>
@@ -220,15 +256,15 @@ export default function AbonnementContent() {
                 </ul>
                 
                 <button 
-                  onClick={() => handleChangePlan(plan.name as Plan)}
-                  disabled={currentPlan === plan.name}
+                  onClick={() => handleChangePlan(plan.id as Plan)}
+                  disabled={currentPlan === plan.id}
                   className={`w-full py-3 rounded-xl font-bold transition-colors ${
-                    currentPlan === plan.name
+                    currentPlan === plan.id
                       ? "bg-gray-100 dark:bg-[#1A1A1A] text-gray-400 cursor-not-allowed"
                       : "bg-[#E8181B] hover:bg-red-700 text-white"
                   }`}
                 >
-                  {currentPlan === plan.name ? "Plan actuel" : "Choisir ce plan"}
+                  {currentPlan === plan.id ? "Plan actuel" : "Choisir ce plan"}
                 </button>
               </div>
             ))}

@@ -1,28 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, Calendar, ChevronDown, CheckCircle, Clock, XCircle, Eye, Filter } from "lucide-react";
-
-const initialOrders = [
-  { id: "#1023", date: "03 Juil 2026, 19:30", customer: "Koffi M.", total: 12500, status: "delivered", items: 3 },
-  { id: "#1022", date: "03 Juil 2026, 18:45", customer: "Awa D.", total: 8000, status: "delivered", items: 2 },
-  { id: "#1021", date: "03 Juil 2026, 13:15", customer: "Cédric T.", total: 24000, status: "cancelled", items: 5 },
-  { id: "#1020", date: "02 Juil 2026, 20:10", customer: "Fatoumata S.", total: 15500, status: "delivered", items: 4 },
-  { id: "#1019", date: "02 Juil 2026, 14:20", customer: "Jean B.", total: 4500, status: "delivered", items: 1 },
-  { id: "#1018", date: "01 Juil 2026, 12:05", customer: "Alice Z.", total: 11000, status: "cancelled", items: 2 },
-];
+import { useAuthStore, API_URL } from "@/store/auth";
 
 export default function HistoriqueContent() {
+  const { accessToken } = useAuthStore();
+  const [orders, setOrders] = useState<any[]>([]);
   const [search, setSearch] = useState("");
-  const [filterDate, setFilterDate] = useState("Aujourd'hui");
+  const [filterDate, setFilterDate] = useState("Tout");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState<typeof initialOrders[0] | null>(null);
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
 
-  const filteredOrders = initialOrders.filter(
-    (order) =>
-      (order.id.toLowerCase().includes(search.toLowerCase()) ||
-        order.customer.toLowerCase().includes(search.toLowerCase())) &&
-      (filterDate === "Tout" || (filterDate === "Aujourd'hui" && order.date.includes("03 Juil")) || (filterDate === "Hier" && order.date.includes("02 Juil")))
+  useEffect(() => {
+    if (accessToken) {
+      fetch(`${API_URL}/manager/orders`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          setOrders(data);
+        }
+      })
+      .catch(console.error);
+    }
+  }, [accessToken]);
+
+  const filteredOrders = orders.filter(
+    (order) => {
+      const orderIdMatch = order.orderNumber?.toLowerCase().includes(search.toLowerCase());
+      const customerName = order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : 'Client Inconnu');
+      const customerMatch = customerName.toLowerCase().includes(search.toLowerCase());
+      
+      const orderDateObj = new Date(order.createdAt);
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      
+      const isToday = orderDateObj.toDateString() === today.toDateString();
+      const isYesterday = orderDateObj.toDateString() === yesterday.toDateString();
+
+      let dateMatch = true;
+      if (filterDate === "Aujourd'hui") dateMatch = isToday;
+      if (filterDate === "Hier") dateMatch = isYesterday;
+
+      return (orderIdMatch || customerMatch) && dateMatch;
+    }
   );
 
   return (
@@ -87,7 +111,7 @@ export default function HistoriqueContent() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
                 {filteredOrders.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="px-6 py-12 text-center text-gray-500 dark:text-gray-400">
@@ -95,50 +119,57 @@ export default function HistoriqueContent() {
                     </td>
                   </tr>
                 ) : (
-                  filteredOrders.map((order) => (
-                    <tr key={order.id} className="hover:bg-gray-50 dark:bg-[#111111]/50 transition-colors group">
+                  filteredOrders.map((order) => {
+                    const customerName = order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : 'Client Inconnu');
+                    const itemsCount = order.items ? order.items.reduce((acc: number, item: any) => acc + item.quantity, 0) : 0;
+                    return (
+                    <tr key={order.id} className="hover:bg-gray-50 dark:hover:bg-[#111111]/50 transition-colors group">
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-[#2D2D2D] px-3 py-1 rounded-md text-sm">{order.id}</span>
+                        <span className="font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-[#2D2D2D] px-3 py-1 rounded-md text-sm">{order.orderNumber}</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400 font-medium">
                         <div className="flex items-center gap-2">
                           <Clock size={14} className="text-gray-400" />
-                          {order.date}
+                          {new Date(order.createdAt).toLocaleString()}
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="font-semibold text-gray-900 dark:text-white text-sm">{order.customer}</div>
+                        <div className="font-semibold text-gray-900 dark:text-white text-sm">{customerName}</div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-500 dark:text-gray-400">
-                        {order.items} <span className="text-gray-400 font-normal">articles</span>
+                        {itemsCount} <span className="text-gray-400 font-normal">articles</span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="font-extrabold text-lg text-gray-900 dark:text-white font-['Barlow_Condensed',_sans-serif]">
-                          {order.total.toLocaleString("fr-FR")}
+                          {Number(order.totalAmount).toLocaleString("fr-FR")}
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        {order.status === "delivered" ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">
+                        {order.status === "DELIVERED" ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 dark:bg-emerald-900/30 dark:border-emerald-800">
                             <CheckCircle size={14} /> Livrée
                           </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-600 border border-red-100">
+                        ) : order.status === "CANCELLED" ? (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-red-50 text-red-600 border border-red-100 dark:bg-red-900/30 dark:border-red-800">
                             <XCircle size={14} /> Annulée
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-600 border border-amber-100 dark:bg-amber-900/30 dark:border-amber-800">
+                            <Clock size={14} /> {order.status}
                           </span>
                         )}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <button 
                           onClick={() => setSelectedOrder(order)}
-                          className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors focus:outline-none"
+                          className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors focus:outline-none"
                           title="Voir les détails"
                         >
                           <Eye size={18} />
                         </button>
                       </td>
                     </tr>
-                  ))
+                  )})
                 )}
               </tbody>
             </table>
@@ -147,7 +178,7 @@ export default function HistoriqueContent() {
           {/* Pagination Dummy */}
           <div className="px-6 py-4 border-t border-gray-100 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] flex items-center justify-between">
             <span className="text-sm text-gray-500 dark:text-gray-400 font-medium">
-              Affichage de {filteredOrders.length} sur {initialOrders.length}
+              Affichage de {filteredOrders.length} sur {orders.length}
             </span>
             <div className="flex gap-2">
               <button className="px-4 py-2 rounded-lg border border-gray-200 dark:border-[#2D2D2D] text-sm font-semibold text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:bg-[#111111] disabled:opacity-50" disabled>Précédent</button>
@@ -164,7 +195,7 @@ export default function HistoriqueContent() {
             <div className="p-6 border-b border-gray-100 dark:border-[#2D2D2D] flex justify-between items-center bg-gray-50 dark:bg-[#111111]/50">
               <div>
                 <h3 className="font-extrabold text-xl text-gray-900 dark:text-white font-['Barlow_Condensed',_sans-serif]">Détails de la commande</h3>
-                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium mt-1">{selectedOrder.id} • {selectedOrder.date}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400 font-medium mt-1">{selectedOrder.orderNumber} • {new Date(selectedOrder.createdAt).toLocaleString()}</p>
               </div>
               <button onClick={() => setSelectedOrder(null)} className="p-2 bg-gray-200 dark:bg-[#1A1A1A]/50 text-gray-500 dark:text-gray-400 rounded-full hover:bg-gray-200 dark:bg-[#1A1A1A] transition-colors">
                 <XCircle size={20} />
@@ -174,29 +205,42 @@ export default function HistoriqueContent() {
               <div className="flex justify-between items-center mb-6">
                 <div>
                   <div className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">Client</div>
-                  <div className="font-semibold text-gray-900 dark:text-white">{selectedOrder.customer}</div>
+                  <div className="font-semibold text-gray-900 dark:text-white">
+                    {selectedOrder.customerName || (selectedOrder.customer ? `${selectedOrder.customer.firstName} ${selectedOrder.customer.lastName}` : 'Client Inconnu')}
+                  </div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">Statut</div>
-                  {selectedOrder.status === "delivered" ? (
+                  {selectedOrder.status === "DELIVERED" ? (
                     <span className="text-emerald-600 font-bold text-sm">Livrée</span>
-                  ) : (
+                  ) : selectedOrder.status === "CANCELLED" ? (
                     <span className="text-red-600 font-bold text-sm">Annulée</span>
+                  ) : (
+                    <span className="text-amber-600 font-bold text-sm">{selectedOrder.status}</span>
                   )}
                 </div>
               </div>
               
               <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-4 border border-gray-100 dark:border-[#2D2D2D] mb-6">
                 <div className="flex justify-between items-center font-bold text-sm text-gray-900 dark:text-white mb-2">
-                  <span>{selectedOrder.items} Articles</span>
-                  <span className="font-['Barlow_Condensed',_sans-serif] text-lg">{selectedOrder.total.toLocaleString("fr-FR")} FCFA</span>
+                  <span>{selectedOrder.items ? selectedOrder.items.reduce((acc: number, item: any) => acc + item.quantity, 0) : 0} Articles</span>
+                  <span className="font-['Barlow_Condensed',_sans-serif] text-lg">{Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA</span>
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400">(Détails des articles masqués dans la démo)</p>
+                {selectedOrder.items && selectedOrder.items.length > 0 && (
+                  <ul className="text-sm text-gray-500 dark:text-gray-400 mt-2 space-y-1">
+                    {selectedOrder.items.map((item: any) => (
+                      <li key={item.id} className="flex justify-between">
+                        <span>{item.quantity}x {item.productNameSnapshot}</span>
+                        <span>{Number(item.unitPriceSnapshot).toLocaleString("fr-FR")} F</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               
               <button 
                 onClick={() => setSelectedOrder(null)}
-                className="w-full py-3 rounded-xl bg-gray-900 text-white font-bold text-sm hover:bg-gray-800 transition-colors"
+                className="w-full py-3 rounded-xl bg-gray-900 dark:bg-white text-white dark:text-black font-bold text-sm hover:opacity-90 transition-opacity"
               >
                 Fermer
               </button>

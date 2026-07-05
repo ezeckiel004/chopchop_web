@@ -1,43 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
-import {
-  Search,
-  Bell,
-  Heart,
-  User,
-  Plus,
-  Minus,
-  Trash2,
-  Star,
-  Clock,
-  ChevronDown,
-  Menu as MenuIcon,
-  X
-} from "lucide-react";
-
-// --- DATA ---
-const categories = [
-  { id: "all", label: "Tout", icon: "🍽️" },
-  { id: "burgers", label: "Burgers", icon: "🍔" },
-  { id: "jollof", label: "Jollof", icon: "🍛" },
-  { id: "brochettes", label: "Suya", icon: "🥩" },
-  { id: "plantains", label: "Alloco", icon: "🍌" },
-  { id: "desserts", label: "Desserts", icon: "🍩" },
-  { id: "boissons", label: "Boissons", icon: "🥤" },
-];
-
-const products = [
-  { id: "1", name: "Burger Diallo Spécial", category: "burgers", price: 3500, rating: 4.9, prepTime: "15 min", image: "/hero_burger_1783116934740.jpg", tags: ["BURGER", "BŒUF"] },
-  { id: "2", name: "Jollof Rice Royal", category: "jollof", price: 2800, rating: 4.8, prepTime: "20 min", image: "/food_plate1_1783116969107.jpg", tags: ["RIZ", "POULET"] },
-  { id: "3", name: "Alloco Croustillant", category: "plantains", price: 1500, rating: 4.7, prepTime: "10 min", image: "/food_plate2_1783117008418.jpg", tags: ["VÉGÉ", "FRIT"] },
-  { id: "4", name: "Suya Royale", category: "brochettes", price: 4200, rating: 5.0, prepTime: "25 min", image: "/food_plate3_1783117052655.jpg", tags: ["BŒUF", "ÉPICÉ"] },
-  { id: "5", name: "Puff Puff Maison", category: "desserts", price: 1200, rating: 4.6, prepTime: "10 min", image: "/food_plate4_1783117192682.jpg", tags: ["SUCRÉ", "MAISON"] },
-  { id: "6", name: "Bowl Tropical", category: "desserts", price: 2200, rating: 4.8, prepTime: "5 min", image: "/food_plate5_1783117621160.jpg", tags: ["FRAIS", "SAIN"] },
-  { id: "7", name: "Pepper Soup", category: "brochettes", price: 3800, rating: 4.9, prepTime: "20 min", image: "/food_plate6_1783118028352.jpg", tags: ["ÉPICÉ", "SOUPE"] },
-  { id: "8", name: "Double Cheese", category: "burgers", price: 4800, rating: 4.7, prepTime: "15 min", image: "/hero_burger_1783116934740.jpg", tags: ["BURGER", "XL"] },
-];
+import { Search, Bell, Heart, User, Plus, Minus, Trash2, Star, Clock, ChevronDown, Menu as MenuIcon, X } from "lucide-react";
+import { useAuthStore, API_URL } from "@/store/auth";
 
 interface OrderItem {
   id: string;
@@ -55,6 +21,9 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; label: string }>
 };
 
 export default function CommandesContent() {
+  const [categories, setCategories] = useState<any[]>([{ id: 'all', name: 'Tout', icon: '🍽️' }]);
+  const [products, setProducts] = useState<any[]>([]);
+  const { accessToken } = useAuthStore();
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [orderMode, setOrderMode] = useState<"sur-place" | "emporter">("sur-place");
@@ -62,6 +31,33 @@ export default function CommandesContent() {
   const [orderStatus, setOrderStatus] = useState("pending");
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
+
+  useEffect(() => {
+    if (accessToken) {
+      Promise.all([
+        fetch(`${API_URL}/manager/products`, { headers: { 'Authorization': `Bearer ${accessToken}` } }),
+        fetch(`${API_URL}/manager/categories`, { headers: { 'Authorization': `Bearer ${accessToken}` } })
+      ]).then(async ([pRes, cRes]) => {
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          setProducts(pData.filter((p: any) => p.isActive).map((p: any) => ({
+            id: p.id,
+            name: p.name,
+            category: p.categoryId,
+            price: Number(p.basePrice),
+            rating: 4.5,
+            prepTime: "15 min",
+            image: p.imageUrl || "/food_plate1_1783116969107.jpg",
+            tags: ["NEW"]
+          })));
+        }
+        if (cRes.ok) {
+          const cData = await cRes.json();
+          setCategories([{ id: 'all', name: 'Tout', icon: '🍽️' }, ...cData]);
+        }
+      });
+    }
+  }, [accessToken]);
 
   const filtered = products.filter((p) => {
     const matchCat = activeCategory === "all" || p.category === activeCategory;
@@ -188,8 +184,8 @@ export default function CommandesContent() {
                   : "border-gray-100 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-400 hover:border-gray-200 dark:border-[#2D2D2D] hover:bg-gray-50 dark:bg-[#111111]"
               }`}
             >
-              <span className="text-lg">{cat.icon}</span>
-              {cat.label}
+              <span className="text-lg">{cat.icon || '🍽️'}</span>
+              {cat.name}
             </button>
           ))}
         </div>
@@ -225,7 +221,7 @@ export default function CommandesContent() {
                 {/* Info */}
                 <div className="p-4 flex-1 flex flex-col">
                   <div className="flex gap-1.5 flex-wrap mb-2">
-                    {product.tags.map((tag) => (
+                    {product.tags.map((tag: string) => (
                       <span key={tag} className="text-[10px] font-bold text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-[#2D2D2D] px-2 py-0.5 rounded uppercase tracking-wide">
                         {tag}
                       </span>

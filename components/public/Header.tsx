@@ -33,7 +33,7 @@ export default function Header() {
 
   const navLinks = [
     { label: "Accueil", href: "/" },
-    { label: "Menu", href: "/menu" },
+    { label: "Restaurants", href: "/restaurants" },
     { label: "Devenir Partenaire", href: "/register" },
     { label: "À propos", href: "/a-propos" },
     { label: "Contact", href: "/contact" },
@@ -106,7 +106,7 @@ export default function Header() {
               )}
             </Link>
 
-            <Link href="/menu" className="hidden sm:flex shrink-0" onClick={closeMobile}>
+            <Link href="/restaurants" className="hidden sm:flex shrink-0" onClick={closeMobile}>
               <button className="btn-primary">
                 Commander <ArrowRight size={16} strokeWidth={3} />
               </button>
@@ -174,7 +174,7 @@ export default function Header() {
 
         <div className="mt-auto pt-6 border-t border-[#E5E7EB] dark:border-[#2D2D2D]">
           <Link
-            href="/menu"
+            href="/restaurants"
             onClick={closeMobile}
             className="btn-primary w-full justify-center text-lg py-4 mt-2 shadow-[0_4px_14px_rgba(232,24,27,0.35)] block text-center"
           >

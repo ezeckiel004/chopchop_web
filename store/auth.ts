@@ -21,7 +21,7 @@ interface AuthState {
   setHasHydrated: (state: boolean) => void;
 }
 
-const API_URL = 'http://localhost:3001';
+export const API_URL = 'http://192.168.4.229:3001';
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -31,7 +31,7 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       _hasHydrated: false,
       setHasHydrated: (state) => set({ _hasHydrated: state }),
-      
+
       login: async (email, password) => {
         try {
           const res = await fetch(`${API_URL}/auth/login`, {
@@ -39,9 +39,9 @@ export const useAuthStore = create<AuthState>()(
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ identifier: email, password }),
           });
-          
+
           if (!res.ok) return false;
-          
+
           const data = await res.json();
           set({
             user: data.user,
@@ -54,7 +54,7 @@ export const useAuthStore = create<AuthState>()(
           return false;
         }
       },
-      
+
       register: async (data) => {
         try {
           const res = await fetch(`${API_URL}/auth/register`, {
@@ -62,14 +62,14 @@ export const useAuthStore = create<AuthState>()(
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
           });
-          
+
           return res.ok;
         } catch (error) {
           console.error('Register error:', error);
           return false;
         }
       },
-      
+
       logout: () => set({ user: null, accessToken: null, isAuthenticated: false }),
     }),
     {

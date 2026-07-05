@@ -1,14 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Plus, Edit2, Trash2, Mail, Phone, X, Check } from "lucide-react";
-
-const initialTeam = [
-  { id: "1", name: "Kwame Asante", role: "Manager", email: "kwame@restaurant.ci", phone: "+225 07 11 22 33", avatar: "/avatar_customer2_1783117565805.jpg", status: "active" },
-  { id: "2", name: "Aminata Koné", role: "Staff", email: "aminata@restaurant.ci", phone: "+225 05 22 33 44", avatar: "/avatar_customer1_1783116873430.jpg", status: "active" },
-  { id: "3", name: "Fatou Diallo", role: "Caissière", email: "fatou@restaurant.ci", phone: "+225 07 33 44 55", avatar: "/avatar_customer3_1783118103268.jpg", status: "inactive" },
-];
+import { useAuthStore, API_URL } from "@/store/auth";
 
 const ROLE_COLORS: Record<string, { bg: string; text: string }> = {
   "Manager": { bg: "bg-blue-100", text: "text-blue-600" },
@@ -17,13 +12,51 @@ const ROLE_COLORS: Record<string, { bg: string; text: string }> = {
 };
 
 export default function EquipeContent() {
-  const [members, setMembers] = useState(initialTeam);
+  const [members, setMembers] = useState<any[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newMember, setNewMember] = useState({ name: "", role: "Staff", email: "", phone: "" });
+  const { accessToken } = useAuthStore();
 
-  const handleDelete = (id: string) => {
-    setMembers(members.filter(m => m.id !== id));
+  const fetchTeam = async () => {
+    try {
+      const res = await fetch(`${API_URL}/manager/team`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const mapped = data.map((t: any) => ({
+          id: t.id,
+          name: t.user ? `${t.user.firstName} ${t.user.lastName}` : 'Unknown',
+          role: t.role === 'STAFF' ? 'Staff' : t.role === 'MANAGER' ? 'Manager' : 'Caissière',
+          email: t.user?.email || '',
+          phone: t.user?.phone || '',
+          avatar: "/avatar_customer1_1783116873430.jpg",
+          status: "active"
+        }));
+        setMembers(mapped);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    if (accessToken) fetchTeam();
+  }, [accessToken]);
+
+  const handleDelete = async (id: string) => {
+    try {
+      const res = await fetch(`${API_URL}/manager/team/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      if (res.ok) {
+        setMembers(members.filter(m => m.id !== id));
+      }
+    } catch (error) {
+      console.error(error);
+    }
   };
 
   const handleOpenModal = (memberToEdit?: any) => {
@@ -37,19 +70,34 @@ export default function EquipeContent() {
     setIsModalOpen(true);
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (editingId) {
-      setMembers(members.map(m => m.id === editingId ? { ...m, ...newMember } : m));
-    } else {
-      setMembers([...members, { 
-        ...newMember, 
-        id: Date.now().toString(), 
-        avatar: "/avatar_customer1_1783116873430.jpg", 
-        status: "active" 
-      }]);
+    try {
+      if (!editingId) {
+        const [firstName, ...rest] = newMember.name.split(' ');
+        const lastName = rest.join(' ') || ' ';
+        const res = await fetch(`${API_URL}/manager/team`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
+          },
+          body: JSON.stringify({
+            firstName,
+            lastName,
+            email: newMember.email,
+            phone: newMember.phone,
+            role: newMember.role.toUpperCase() === 'CAISSIÈRE' ? 'CASHIER' : newMember.role.toUpperCase()
+          })
+        });
+        if (res.ok) {
+          fetchTeam();
+        }
+      }
+      setIsModalOpen(false);
+    } catch (error) {
+      console.error(error);
     }
-    setIsModalOpen(false);
   };
 
   return (

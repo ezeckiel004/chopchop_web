@@ -1,11 +1,41 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TrendingUp, Users, ShoppingBag, Activity, ChevronDown, BarChart3, PieChart } from "lucide-react";
+import { useAuthStore, API_URL } from "@/store/auth";
 
 export default function AdminStatsContent() {
   const [timeRange, setTimeRange] = useState("30");
   const [activeTab, setActiveTab] = useState("overview");
+  const { accessToken } = useAuthStore();
+  const [stats, setStats] = useState({
+    totalRestaurants: 0,
+    activeRestaurants: 0,
+    totalMRR: 0,
+    totalUsers: 0,
+    recentOrders: 0
+  });
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await fetch(`${API_URL}/admin/stats`, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch stats", error);
+      }
+    };
+    if (accessToken) {
+      fetchStats();
+    }
+  }, [accessToken]);
 
   return (
     <div className="space-y-6">
@@ -35,9 +65,9 @@ export default function AdminStatsContent() {
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {[
-          { label: "GMV (Volume brut)", value: "12.4M FCFA", color: "text-blue-600", bg: "bg-blue-600/10", icon: <TrendingUp size={24} />, trend: "+15%" },
-          { label: "Commandes totales", value: "8 450", color: "text-[#E8181B]", bg: "bg-[#E8181B]/10", icon: <ShoppingBag size={24} />, trend: "+8%" },
-          { label: "Nouveaux clients", value: "1 240", color: "text-emerald-500", bg: "bg-emerald-500/10", icon: <Users size={24} />, trend: "+24%" },
+          { label: "MRR Global", value: `${stats.totalMRR.toLocaleString("fr-FR")} F`, color: "text-blue-600", bg: "bg-blue-600/10", icon: <TrendingUp size={24} />, trend: "+15%" },
+          { label: "Restaurants Actifs", value: `${stats.activeRestaurants} / ${stats.totalRestaurants}`, color: "text-[#E8181B]", bg: "bg-[#E8181B]/10", icon: <ShoppingBag size={24} />, trend: "+8%" },
+          { label: "Utilisateurs Inscrits", value: `${stats.totalUsers}`, color: "text-emerald-500", bg: "bg-emerald-500/10", icon: <Users size={24} />, trend: "+24%" },
         ].map((kpi, i) => (
           <div key={i} className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 group-hover:scale-110 transition-all duration-500">

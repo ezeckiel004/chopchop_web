@@ -1,41 +1,101 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Tag, Calendar, Percent, DollarSign } from 'lucide-react';
+import { useAuthStore, API_URL } from "@/store/auth";
 
 type Promotion = {
   id: string;
   name: string;
-  type: 'percent' | 'fixed';
-  value: number;
+  discountType: 'PERCENTAGE' | 'FIXED';
+  discountValue: number;
   startDate: string;
   endDate: string;
-  items: string[];
-  active: boolean;
+  applicableItems: string[];
+  isActive: boolean;
 };
 
 export default function PromotionsContent() {
-  const [promotions, setPromotions] = useState<Promotion[]>([
-    { id: '1', name: 'Promo Été', type: 'percent', value: 15, startDate: '2026-07-01', endDate: '2026-08-31', items: ['Tous les plats'], active: true },
-    { id: '2', name: 'Réduction Pizza', type: 'fixed', value: 3, startDate: '2026-07-10', endDate: '2026-07-20', items: ['Pizzas'], active: false },
-  ]);
+  const { accessToken } = useAuthStore();
+  const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [isAdding, setIsAdding] = useState(false);
-  const [newPromo, setNewPromo] = useState<Partial<Promotion>>({ type: 'percent', value: 0, items: [] });
+  const [newPromo, setNewPromo] = useState<Partial<Promotion>>({ discountType: 'PERCENTAGE', discountValue: 0, applicableItems: [] });
 
-  const handleAdd = () => {
-    if (newPromo.name) {
-      setPromotions([{ ...newPromo, id: Date.now().toString(), active: true } as Promotion, ...promotions]);
-      setIsAdding(false);
-      setNewPromo({ type: 'percent', value: 0, items: [] });
+  const fetchPromotions = async () => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`${API_URL}/manager/promotions`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setPromotions(data);
+      }
+    } catch (e) {
+      console.error(e);
     }
   };
 
-  const toggleActive = (id: string) => {
-    setPromotions(promotions.map(p => p.id === id ? { ...p, active: !p.active } : p));
+  useEffect(() => {
+    fetchPromotions();
+  }, [accessToken]);
+
+  const handleAdd = async () => {
+    if (newPromo.name && accessToken) {
+      try {
+        const payload = {
+          name: newPromo.name,
+          discountType: newPromo.discountType,
+          discountValue: Number(newPromo.discountValue),
+          startDate: newPromo.startDate,
+          endDate: newPromo.endDate,
+          items: newPromo.applicableItems || []
+        };
+        const res = await fetch(`${API_URL}/manager/promotions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${accessToken}`
+          },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          fetchPromotions();
+          setIsAdding(false);
+          setNewPromo({ discountType: 'PERCENTAGE', discountValue: 0, applicableItems: [] });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
   };
 
-  const deletePromo = (id: string) => {
+  const toggleActive = async (id: string) => {
+    if (!accessToken) return;
+    setPromotions(promotions.map(p => p.id === id ? { ...p, isActive: !p.isActive } : p));
+    try {
+      await fetch(`${API_URL}/manager/promotions/${id}/toggle`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+    } catch (e) {
+      console.error(e);
+      fetchPromotions(); // revert on fail
+    }
+  };
+
+  const deletePromo = async (id: string) => {
+    if (!accessToken) return;
     setPromotions(promotions.filter(p => p.id !== id));
+    try {
+      await fetch(`${API_URL}/manager/promotions/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+    } catch (e) {
+      console.error(e);
+      fetchPromotions(); // revert on fail
+    }
   };
 
   return (
@@ -73,15 +133,15 @@ export default function PromotionsContent() {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Type de réduction</label>
               <div className="flex gap-2">
                 <button
-                  onClick={() => setNewPromo({ ...newPromo, type: 'percent' })}
-                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl border transition-colors ${newPromo.type === 'percent' ? 'bg-red-50 dark:bg-red-950/30 border-[#E8181B] text-[#E8181B]' : 'bg-white dark:bg-[#1A1A1A] border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
+                  onClick={() => setNewPromo({ ...newPromo, discountType: 'PERCENTAGE' })}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl border transition-colors ${newPromo.discountType === 'PERCENTAGE' ? 'bg-red-50 dark:bg-red-950/30 border-[#E8181B] text-[#E8181B]' : 'bg-white dark:bg-[#1A1A1A] border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
                 >
                   <Percent size={18} />
                   <span>Pourcentage</span>
                 </button>
                 <button
-                  onClick={() => setNewPromo({ ...newPromo, type: 'fixed' })}
-                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl border transition-colors ${newPromo.type === 'fixed' ? 'bg-red-50 dark:bg-red-950/30 border-[#E8181B] text-[#E8181B]' : 'bg-white dark:bg-[#1A1A1A] border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
+                  onClick={() => setNewPromo({ ...newPromo, discountType: 'FIXED' })}
+                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-xl border transition-colors ${newPromo.discountType === 'FIXED' ? 'bg-red-50 dark:bg-red-950/30 border-[#E8181B] text-[#E8181B]' : 'bg-white dark:bg-[#1A1A1A] border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'}`}
                 >
                   <DollarSign size={18} />
                   <span>Prix fixe</span>
@@ -93,8 +153,8 @@ export default function PromotionsContent() {
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Valeur</label>
               <input
                 type="number"
-                value={newPromo.value || ''}
-                onChange={(e) => setNewPromo({ ...newPromo, value: Number(e.target.value) })}
+                value={newPromo.discountValue || ''}
+                onChange={(e) => setNewPromo({ ...newPromo, discountValue: Number(e.target.value) })}
                 className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-2 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#E8181B] focus:border-transparent outline-none transition-all"
                 placeholder="Ex: 15"
               />
@@ -131,7 +191,7 @@ export default function PromotionsContent() {
             </button>
             <button
               onClick={handleAdd}
-              disabled={!newPromo.name || !newPromo.value}
+              disabled={!newPromo.name || !newPromo.discountValue}
               className="px-6 py-2 bg-gray-900 dark:bg-white text-white dark:text-black rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Enregistrer
@@ -157,39 +217,36 @@ export default function PromotionsContent() {
                 <tr key={promo.id} className="hover:bg-gray-50/50 dark:hover:bg-black/20 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-lg ${promo.active ? 'bg-red-50 dark:bg-red-950/30 text-[#E8181B]' : 'bg-gray-100 dark:bg-[#1A1A1A] text-gray-500 dark:text-gray-400'}`}>
+                      <div className={`p-2 rounded-lg ${promo.isActive ? 'bg-red-50 dark:bg-red-950/30 text-[#E8181B]' : 'bg-gray-100 dark:bg-[#1A1A1A] text-gray-500 dark:text-gray-400'}`}>
                         <Tag size={18} />
                       </div>
                       <div>
                         <p className="font-medium text-gray-900 dark:text-white">{promo.name}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">{promo.items.join(', ')}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{(promo.applicableItems || []).join(', ')}</p>
                       </div>
                     </div>
                   </td>
                   <td className="px-6 py-4">
                     <span className="inline-flex items-center gap-1 font-semibold text-gray-900 dark:text-white">
-                      {promo.type === 'percent' ? `${promo.value}%` : `${promo.value}€`}
+                      {promo.discountType === 'PERCENTAGE' ? `${promo.discountValue}%` : `${promo.discountValue}€`}
                     </span>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300">
                       <Calendar size={14} className="text-gray-400" />
-                      <span>{promo.startDate} au {promo.endDate}</span>
+                      <span>{new Date(promo.startDate).toLocaleDateString()} au {new Date(promo.endDate).toLocaleDateString()}</span>
                     </div>
                   </td>
                   <td className="px-6 py-4">
                     <button
                       onClick={() => toggleActive(promo.id)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${promo.active ? 'bg-[#E8181B]' : 'bg-gray-200 dark:bg-[#2D2D2D]'}`}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${promo.isActive ? 'bg-[#E8181B]' : 'bg-gray-200 dark:bg-[#2D2D2D]'}`}
                     >
-                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${promo.active ? 'translate-x-6' : 'translate-x-1'}`} />
+                      <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${promo.isActive ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex justify-end gap-2">
-                      <button className="p-2 text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors">
-                        <Edit2 size={16} />
-                      </button>
                       <button onClick={() => deletePromo(promo.id)} className="p-2 text-gray-400 hover:text-[#E8181B] hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors">
                         <Trash2 size={16} />
                       </button>

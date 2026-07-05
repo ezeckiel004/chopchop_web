@@ -1,63 +1,141 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Plus, Edit2, ToggleLeft, ToggleRight, Search, Trash2, X, AlertTriangle, Check, Info, QrCode, Download } from "lucide-react";
-
-const initialDishes = [
-  { id: "1", name: "Burger Diallo Spécial", category: "burgers", price: 3500, image: "/hero_burger_1783116934740.jpg", active: true, stock: 24 },
-  { id: "2", name: "Jollof Rice Royal", category: "jollof", price: 2800, image: "/food_plate1_1783116969107.jpg", active: true, stock: 12 },
-  { id: "3", name: "Alloco Croustillant", category: "plantains", price: 1500, image: "/food_plate2_1783117008418.jpg", active: true, stock: 30 },
-  { id: "4", name: "Suya Royale", category: "brochettes", price: 4200, image: "/food_plate3_1783117052655.jpg", active: false, stock: 0 },
-  { id: "5", name: "Puff Puff Maison", category: "desserts", price: 1200, image: "/food_plate4_1783117192682.jpg", active: true, stock: 48 },
-  { id: "6", name: "Bowl Tropical", category: "desserts", price: 2200, image: "/food_plate5_1783117621160.jpg", active: true, stock: 15 },
-];
+import { useAuthStore, API_URL } from "@/store/auth";
 
 export default function MenuDashContent() {
-  const [dishes, setDishes] = useState(initialDishes);
+  const [dishes, setDishes] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<"add" | "edit">("add");
-  const [currentDish, setCurrentDish] = useState<typeof initialDishes[0] | null>(null);
+  const [currentDish, setCurrentDish] = useState<any>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+  const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [newCategoryIcon, setNewCategoryIcon] = useState("🍽️");
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const { accessToken } = useAuthStore();
 
-  const toggleActive = (id: string) => {
-    setDishes((d) => d.map((dish) => dish.id === id ? { ...dish, active: !dish.active } : dish));
+  const fetchMenu = async () => {
+    try {
+      const [pRes, cRes] = await Promise.all([
+        fetch(`${API_URL}/manager/products`, { headers: { 'Authorization': `Bearer ${accessToken}` } }),
+        fetch(`${API_URL}/manager/categories`, { headers: { 'Authorization': `Bearer ${accessToken}` } })
+      ]);
+      if (pRes.ok) {
+         const pData = await pRes.json();
+         setDishes(pData.map((p: any) => ({
+           id: p.id,
+           name: p.name,
+           category: p.category?.name || "Sans catégorie",
+           categoryId: p.categoryId,
+           price: Number(p.basePrice),
+           image: p.imageUrl || "/food_plate1_1783116969107.jpg",
+           active: p.isActive,
+           stock: p.stockQuantity || 10
+         })));
+      }
+      if (cRes.ok) setCategories(await cRes.json());
+    } catch (error) { console.error(error); }
   };
 
-  const handleDelete = (id: string) => {
-    setDishes((d) => d.filter((dish) => dish.id !== id));
-    setDeleteConfirm(null);
+  useEffect(() => {
+    if (accessToken) fetchMenu();
+  }, [accessToken]);
+
+  const toggleActive = async (id: string) => {
+    const dish = dishes.find(d => d.id === id);
+    if (!dish) return;
+    try {
+      await fetch(`${API_URL}/manager/products/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+        body: JSON.stringify({ isActive: !dish.active })
+      });
+      fetchMenu();
+    } catch (e) {}
   };
 
-  const handleSaveDish = (e: React.FormEvent) => {
+  const handleDelete = async (id: string) => {
+    try {
+      await fetch(`${API_URL}/manager/products/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      setDeleteConfirm(null);
+      fetchMenu();
+    } catch (e) {}
+  };
+
+  const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Dummy logic
-    if (modalMode === "add") {
-      const newDish = {
-        id: Date.now().toString(),
-        name: currentDish?.name || "Nouveau Plat",
-        category: currentDish?.category || "Nouveau",
-        price: currentDish?.price || 1000,
-        image: "/food_plate1_1783116969107.jpg",
-        active: true,
-        stock: currentDish?.stock || 10,
+    try {
+      await fetch(`${API_URL}/manager/categories`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+        body: JSON.stringify({ name: newCategoryName, icon: newCategoryIcon })
+      });
+      setIsCategoryModalOpen(false);
+      setNewCategoryName("");
+      fetchMenu();
+    } catch (e) {}
+  };
+
+  const handleSaveDish = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      let uploadedUrls: string[] = currentDish?.images || [];
+      
+      if (selectedFiles.length > 0) {
+        if (selectedFiles.length < 2) {
+           alert("Veuillez ajouter au moins deux photos pour le produit.");
+           return;
+        }
+        const uploadPromises = selectedFiles.map(file => {
+          const fd = new FormData();
+          fd.append('file', file);
+          return fetch(`${API_URL}/upload`, { method: 'POST', body: fd }).then(res => res.json());
+        });
+        const uploadResults = await Promise.all(uploadPromises);
+        uploadedUrls = uploadResults.map(r => r.url);
+      }
+
+      const payload = {
+        name: currentDish?.name,
+        categoryId: currentDish?.categoryId || (categories.length > 0 ? categories[0].id : null),
+        basePrice: currentDish?.price,
+        stockQuantity: currentDish?.stock,
+        isActive: true,
+        imageUrl: uploadedUrls.length > 0 ? uploadedUrls[0] : (currentDish?.image || "/food_plate1_1783116969107.jpg"),
+        images: uploadedUrls
       };
-      setDishes([newDish, ...dishes]);
-    } else if (modalMode === "edit" && currentDish) {
-      setDishes(dishes.map(d => d.id === currentDish.id ? { ...d, ...currentDish } : d));
-    }
-    setIsModalOpen(false);
+
+      const url = modalMode === "add" ? `${API_URL}/manager/products` : `${API_URL}/manager/products/${currentDish.id}`;
+      const method = modalMode === "add" ? 'POST' : 'PUT';
+
+      await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
+        body: JSON.stringify(payload)
+      });
+      
+      setIsModalOpen(false);
+      setSelectedFiles([]);
+      fetchMenu();
+    } catch (e) {}
   };
 
   const openAddModal = () => {
     setModalMode("add");
-    setCurrentDish({ id: "", name: "", category: "", price: 0, image: "", active: true, stock: 0 });
+    setCurrentDish({ id: "", name: "", categoryId: "", price: 0, image: "", active: true, stock: 0 });
     setIsModalOpen(true);
   };
 
-  const openEditModal = (dish: typeof initialDishes[0]) => {
+  const openEditModal = (dish: any) => {
     setModalMode("edit");
     setCurrentDish(dish);
     setIsModalOpen(true);
@@ -90,18 +168,25 @@ export default function MenuDashContent() {
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
             <button
+              onClick={() => setIsCategoryModalOpen(true)}
+              className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-[#111111] border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300 rounded-xl font-bold text-sm hover:bg-gray-50 dark:hover:bg-[#1A1A1A] transition-colors focus:outline-none focus:ring-2 focus:ring-gray-200"
+            >
+              <Plus size={18} strokeWidth={2.5} />
+              Catégorie
+            </button>
+            <button
               onClick={() => setIsQrModalOpen(true)}
               className="flex items-center justify-center gap-2 px-6 py-3 bg-white dark:bg-[#111111] border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300 rounded-xl font-bold text-sm hover:bg-gray-50 dark:hover:bg-[#1A1A1A] transition-colors focus:outline-none focus:ring-2 focus:ring-gray-200"
             >
               <QrCode size={18} strokeWidth={2.5} />
-              Générer QR Code
+              QR Code
             </button>
             <button
               onClick={openAddModal}
               className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-red-600 to-orange-500 text-white rounded-xl font-bold text-sm shadow-lg shadow-red-500/30 hover:shadow-xl hover:shadow-red-500/40 hover:-translate-y-0.5 transition-all focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
             >
               <Plus size={18} strokeWidth={2.5} />
-              Ajouter un plat
+              Plat
             </button>
           </div>
         </div>
@@ -259,7 +344,7 @@ export default function MenuDashContent() {
                     type="text"
                     required
                     value={currentDish?.name || ""}
-                    onChange={(e) => setCurrentDish(prev => prev ? { ...prev, name: e.target.value } : null)}
+                    onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, name: e.target.value } : null)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none"
                     placeholder="Ex: Burger Maison"
                   />
@@ -273,7 +358,7 @@ export default function MenuDashContent() {
                       required
                       min="0"
                       value={currentDish?.price || ""}
-                      onChange={(e) => setCurrentDish(prev => prev ? { ...prev, price: parseInt(e.target.value) || 0 } : null)}
+                      onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, price: parseInt(e.target.value) || 0 } : null)}
                       className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none"
                       placeholder="0"
                     />
@@ -285,7 +370,7 @@ export default function MenuDashContent() {
                       required
                       min="0"
                       value={currentDish?.stock || ""}
-                      onChange={(e) => setCurrentDish(prev => prev ? { ...prev, stock: parseInt(e.target.value) || 0 } : null)}
+                      onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, stock: parseInt(e.target.value) || 0 } : null)}
                       className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none"
                       placeholder="0"
                     />
@@ -295,23 +380,30 @@ export default function MenuDashContent() {
                 <div>
                   <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Catégorie</label>
                   <select
-                    value={currentDish?.category || ""}
-                    onChange={(e) => setCurrentDish(prev => prev ? { ...prev, category: e.target.value } : null)}
+                    value={currentDish?.categoryId || ""}
+                    onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, categoryId: e.target.value } : null)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none appearance-none"
                   >
                     <option value="">Sélectionner une catégorie</option>
-                    <option value="burgers">Burgers</option>
-                    <option value="jollof">Jollof</option>
-                    <option value="brochettes">Brochettes</option>
-                    <option value="plantains">Plantains</option>
-                    <option value="desserts">Desserts</option>
-                    <option value="boissons">Boissons</option>
+                    {categories.map((c: any) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
                   </select>
                 </div>
                 
-                <div className="bg-blue-50 text-blue-800 p-4 rounded-xl border border-blue-100 flex gap-3 items-start">
-                  <Info size={20} className="shrink-0 mt-0.5 text-blue-600" />
-                  <p className="text-sm font-medium">Pour l'image du plat, elle sera attribuée automatiquement dans cette démo.</p>
+                <div className="bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 p-4 rounded-xl border border-blue-100 dark:border-blue-900/50 flex gap-3 items-start">
+                  <Info size={20} className="shrink-0 mt-0.5 text-blue-600 dark:text-blue-400" />
+                  <div className="w-full">
+                    <p className="text-sm font-medium mb-2">Veuillez uploader au moins deux (2) photos de ce produit.</p>
+                    <input 
+                      type="file" 
+                      multiple 
+                      accept="image/*"
+                      onChange={(e) => setSelectedFiles(Array.from(e.target.files || []))}
+                      className="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-100 file:text-blue-700 hover:file:bg-blue-200 dark:file:bg-blue-900/40 dark:file:text-blue-300 dark:hover:file:bg-blue-900/60"
+                    />
+                    {selectedFiles.length > 0 && <p className="text-xs mt-2 text-blue-600 dark:text-blue-400">{selectedFiles.length} fichier(s) sélectionné(s)</p>}
+                  </div>
                 </div>
               </div>
               
@@ -330,6 +422,47 @@ export default function MenuDashContent() {
                   <Check size={18} strokeWidth={2.5} />
                   Enregistrer
                 </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Add Category Modal */}
+      {isCategoryModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl w-full max-w-sm shadow-2xl animate-in zoom-in-95 duration-200">
+            <div className="p-6 border-b border-gray-100 dark:border-[#2D2D2D] flex justify-between items-center bg-gray-50 dark:bg-[#111111]/50 rounded-t-2xl">
+              <h3 className="font-extrabold text-xl text-gray-900 dark:text-white uppercase font-['Barlow_Condensed',_sans-serif]">Nouvelle Catégorie</h3>
+              <button onClick={() => setIsCategoryModalOpen(false)} className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#2D2D2D] rounded-full transition-colors">
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSaveCategory} className="p-6 space-y-5">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Nom de la catégorie</label>
+                <input
+                  type="text"
+                  required
+                  value={newCategoryName}
+                  onChange={(e) => setNewCategoryName(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none"
+                  placeholder="Ex: Pizzas"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Emoji (Icône)</label>
+                <input
+                  type="text"
+                  value={newCategoryIcon}
+                  onChange={(e) => setNewCategoryIcon(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none text-2xl"
+                  placeholder="🍕"
+                />
+              </div>
+              <div className="flex gap-3 pt-4 border-t border-gray-100 dark:border-[#2D2D2D] mt-6">
+                <button type="button" onClick={() => setIsCategoryModalOpen(false)} className="flex-1 py-3 rounded-xl font-bold bg-gray-100 dark:bg-[#2D2D2D] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Annuler</button>
+                <button type="submit" className="flex-1 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-white font-bold shadow-lg shadow-red-500/30 hover:shadow-xl hover:shadow-red-500/40 hover:-translate-y-0.5 transition-all">Ajouter</button>
               </div>
             </form>
           </div>

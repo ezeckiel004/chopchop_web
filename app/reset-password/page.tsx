@@ -31,7 +31,7 @@ function ResetPasswordContent() {
     setLoading(true);
 
     try {
-      const res = await fetch("http://localhost:3001/auth/reset-password", {
+      const res = await fetch(" http://192.168.4.229:3001/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, newPassword: password }),
@@ -131,7 +131,7 @@ export default function ResetPasswordPage() {
   return (
     <main className="min-h-screen bg-[#FAFAF8] dark:bg-[#111111] flex items-center justify-center relative p-4">
       <div className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-red-500/5 blur-[100px] pointer-events-none"></div>
-      
+
       <Suspense fallback={<Loader2 className="animate-spin text-chopchop-red" />}>
         <ResetPasswordContent />
       </Suspense>

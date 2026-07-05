@@ -3,14 +3,26 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Store, User, FileText, CheckCircle, ArrowRight, ArrowLeft } from "lucide-react";
-import { useAuthStore } from "@/store/auth";
+import { Store, User, FileText, CheckCircle, ArrowRight, ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { useAuthStore, API_URL } from "@/store/auth";
+import Image from "next/image";
+
+const AVATAR_OPTIONS = [
+  "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
+  "https://api.dicebear.com/7.x/avataaars/svg?seed=Aneka",
+  "https://api.dicebear.com/7.x/avataaars/svg?seed=Oliver",
+  "https://api.dicebear.com/7.x/avataaars/svg?seed=Sophia",
+  "https://api.dicebear.com/7.x/avataaars/svg?seed=Leo"
+];
 
 export default function RegisterContent() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
   const [fileName, setFileName] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -19,18 +31,34 @@ export default function RegisterContent() {
     email: "",
     phone: "",
     password: "",
+    passwordConfirm: "",
     restaurantName: "",
     cuisineType: "",
     address: "",
     city: "",
+    country: "CI", // default
     registrationNumber: "",
+    avatarUrl: AVATAR_OPTIONS[0],
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const nextStep = () => setStep((s) => Math.min(s + 1, 3));
+  const nextStep = () => {
+    if (step === 1) {
+      if (formData.password !== formData.passwordConfirm) {
+        alert("Les mots de passe ne correspondent pas !");
+        return;
+      }
+      if (formData.password.length < 8) {
+        alert("Le mot de passe doit contenir au moins 8 caractères.");
+        return;
+      }
+    }
+    setStep((s) => Math.min(s + 1, 3));
+  };
+  
   const prevStep = () => setStep((s) => Math.max(s - 1, 1));
 
   const register = useAuthStore((s) => s.register);
@@ -42,13 +70,52 @@ export default function RegisterContent() {
       return;
     }
     setIsLoading(true);
+    let idDocumentUrl = "";
+
+    // Upload the document if a file was selected
+    if (selectedFile) {
+      try {
+        const formData = new FormData();
+        formData.append('file', selectedFile);
+
+        const uploadRes = await fetch(`${API_URL}/upload`, {
+          method: 'POST',
+          body: formData,
+        });
+
+        if (uploadRes.ok) {
+          const uploadData = await uploadRes.json();
+          idDocumentUrl = uploadData.url;
+        } else {
+          console.error("Erreur lors de l'upload du fichier");
+        }
+      } catch (err) {
+        console.error("Failed to upload file", err);
+      }
+    }
     
     // Appel à l'API via le store avec le rôle MANAGER forcé
-    const success = await register({ ...formData, role: "MANAGER" });
+    const payload = {
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      email: formData.email,
+      phone: formData.phone,
+      password: formData.password,
+      restaurantName: formData.restaurantName,
+      city: formData.city,
+      country: formData.country,
+      address: formData.address,
+      cuisineType: formData.cuisineType,
+      registrationNumber: formData.registrationNumber,
+      avatarUrl: formData.avatarUrl,
+      idDocumentUrl,
+      role: "MANAGER"
+    };
+
+    const success = await register(payload);
     
     setIsLoading(false);
     if (success) {
-      // Rediriger ou afficher un message de succès
       router.push("/login?registered=true");
     } else {
       alert("Une erreur est survenue lors de l'inscription. Vérifiez vos données.");
@@ -107,6 +174,22 @@ export default function RegisterContent() {
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Informations du gérant</h2>
+              
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Choisissez un avatar</label>
+                <div className="flex gap-4 overflow-x-auto pb-2">
+                  {AVATAR_OPTIONS.map((url, idx) => (
+                    <div 
+                      key={idx}
+                      onClick={() => setFormData({ ...formData, avatarUrl: url })}
+                      className={`relative w-16 h-16 rounded-full cursor-pointer overflow-hidden border-4 transition-all ${formData.avatarUrl === url ? 'border-chopchop-red scale-110 shadow-lg' : 'border-transparent hover:border-gray-300 dark:hover:border-gray-600 scale-100'}`}
+                    >
+                      <Image src={url} alt={`Avatar ${idx + 1}`} fill className="object-cover" unoptimized />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Prénom</label>
@@ -125,9 +208,21 @@ export default function RegisterContent() {
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Téléphone</label>
                 <input type="tel" name="phone" required value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="+225 00 00 00 00 00" />
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Mot de passe</label>
-                <input type="password" name="password" required value={formData.password} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="••••••••" />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="relative">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Mot de passe</label>
+                  <input type={showPassword ? "text" : "password"} name="password" required value={formData.password} onChange={handleChange} className="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="••••••••" />
+                  <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-[34px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+                <div className="relative">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Confirmer mot de passe</label>
+                  <input type={showPasswordConfirm ? "text" : "password"} name="passwordConfirm" required value={formData.passwordConfirm} onChange={handleChange} className="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="••••••••" />
+                  <button type="button" onClick={() => setShowPasswordConfirm(!showPasswordConfirm)} className="absolute right-3 top-[34px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+                    {showPasswordConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -155,9 +250,20 @@ export default function RegisterContent() {
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Adresse complète</label>
                 <input type="text" name="address" required value={formData.address} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Rue des Jardins, Abidjan" />
               </div>
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Ville</label>
-                <input type="text" name="city" required value={formData.city} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Abidjan" />
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Ville</label>
+                  <input type="text" name="city" required value={formData.city} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Abidjan" />
+                </div>
+                <div>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Pays</label>
+                  <select name="country" required value={formData.country} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all">
+                    <option value="CI">Côte d'Ivoire (CI)</option>
+                    <option value="SN">Sénégal (SN)</option>
+                    <option value="BJ">Bénin (BJ)</option>
+                    <option value="TG">Togo (TG)</option>
+                  </select>
+                </div>
               </div>
             </div>
           )}
@@ -178,7 +284,13 @@ export default function RegisterContent() {
                     type="file" 
                     accept=".pdf,.jpg,.jpeg,.png" 
                     className="hidden" 
-                    onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setFileName(file.name);
+                        setSelectedFile(file);
+                      }
+                    }}
                   />
                   <FileText className={`mx-auto mb-2 ${fileName ? 'text-chopchop-red' : 'text-gray-400'}`} size={24} />
                   <p className="text-sm text-gray-500 dark:text-gray-400">

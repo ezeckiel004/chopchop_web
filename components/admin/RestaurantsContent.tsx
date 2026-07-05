@@ -1,22 +1,74 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Search, MapPin, Star, MoreVertical, ShieldCheck, ShieldAlert, Filter, ChevronRight, CheckCircle, XCircle } from "lucide-react";
-
-const initialRestaurants = [
-  { id: "R1", name: "Le Bon Coin Abidjan", city: "Abidjan", country: "CI", plan: "Croissance", status: "active", mrr: 25000, rating: 4.8 },
-  { id: "R2", name: "Karim 24 Cotonou", city: "Cotonou", country: "BJ", plan: "Business", status: "active", mrr: 75000, rating: 4.9 },
-  { id: "R3", name: "Chez Fatou", city: "Dakar", country: "SN", plan: "Starter", status: "pending", mrr: 0, rating: 0 },
-  { id: "R4", name: "Burger King Lomé", city: "Lomé", country: "TG", plan: "Business", status: "active", mrr: 75000, rating: 4.5 },
-  { id: "R5", name: "Maquis Le Terminal", city: "Abidjan", country: "CI", plan: "Croissance", status: "suspended", mrr: 25000, rating: 3.2 },
-];
+import { useAuthStore, API_URL } from "@/store/auth";
 
 export default function RestaurantsContent() {
   const [search, setSearch] = useState("");
   const [countryFilter, setCountryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [restaurants, setRestaurants] = useState(initialRestaurants);
+  const [restaurants, setRestaurants] = useState<any[]>([]);
   const [selectedResto, setSelectedResto] = useState<any>(null);
+  const { accessToken } = useAuthStore();
+
+  useEffect(() => {
+    const fetchRestaurants = async () => {
+      try {
+        const res = await fetch(`${API_URL}/admin/restaurants`, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          // Map backend fields to frontend fields
+          const mapped = data.map((r: any) => ({
+            id: r.id,
+            name: r.name,
+            city: r.city,
+            country: r.country,
+            plan: r.currentPlan,
+            status: r.status.toLowerCase(),
+            mrr: Number(r.mrrContribution),
+            rating: r.averageRating,
+            address: r.address,
+            description: r.description || '',
+            speciality: r.speciality,
+            registrationNumber: r.registrationNumber,
+            documentUrl: r.documentUrl,
+            owner: r.owner,
+            createdAt: r.createdAt
+          }));
+          setRestaurants(mapped);
+        }
+      } catch (error) {
+        console.error("Failed to fetch restaurants", error);
+      }
+    };
+    if (accessToken) {
+      fetchRestaurants();
+    }
+  }, [accessToken]);
+
+  const updateStatus = async (id: string, newStatus: string) => {
+    try {
+      const res = await fetch(`${API_URL}/admin/restaurants/${id}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify({ status: newStatus.toUpperCase(), reason: `Changé par l'administrateur` })
+      });
+      if (res.ok) {
+        setRestaurants(restaurants.map(r => r.id === id ? { ...r, status: newStatus.toLowerCase() } : r));
+        setSelectedResto(null);
+      }
+    } catch (error) {
+      console.error("Failed to update status", error);
+    }
+  };
 
   const filtered = restaurants.filter(r => {
     const matchSearch = r.name.toLowerCase().includes(search.toLowerCase()) || r.city.toLowerCase().includes(search.toLowerCase());
@@ -24,16 +76,6 @@ export default function RestaurantsContent() {
     const matchStatus = statusFilter === "all" || r.status === statusFilter;
     return matchSearch && matchCountry && matchStatus;
   });
-
-  const handleApprove = (id: string) => {
-    setRestaurants(restaurants.map(r => r.id === id ? { ...r, status: "active" } : r));
-    setSelectedResto(null);
-  };
-
-  const handleSuspend = (id: string) => {
-    setRestaurants(restaurants.map(r => r.id === id ? { ...r, status: "suspended" } : r));
-    setSelectedResto(null);
-  };
 
   return (
     <div className="space-y-6">
@@ -109,7 +151,7 @@ export default function RestaurantsContent() {
                 <tr key={r.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors group cursor-pointer" onClick={() => setSelectedResto(r)}>
                   <td className="px-6 py-5">
                     <div className="font-bold text-gray-900 dark:text-white text-base mb-0.5">{r.name}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">ID: {r.id}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 font-medium">ID: {r.id.substring(0,8)}...</div>
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 font-medium">
@@ -119,9 +161,9 @@ export default function RestaurantsContent() {
                   </td>
                   <td className="px-6 py-5">
                     <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${
-                      r.plan === 'Business' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                      r.plan === 'Croissance' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
-                      'bg-gray-100 dark:bg-[#2D2D2D] text-gray-700 dark:bg-[#1A1A1A] dark:text-gray-300'
+                      r.plan === 'BUSINESS' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
+                      r.plan === 'CROISSANCE' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400' :
+                      'bg-gray-100 dark:bg-[#2D2D2D] text-gray-700 dark:text-gray-300'
                     }`}>
                       {r.plan}
                     </span>
@@ -173,7 +215,7 @@ export default function RestaurantsContent() {
         </div>
       </div>
 
-      {/* Modal / Side Panel (Dummy) */}
+      {/* Modal / Side Panel */}
       {selectedResto && (
         <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex justify-end">
           <div className="bg-white dark:bg-[#1A1A1A] w-full max-w-md h-full shadow-2xl animate-in slide-in-from-right duration-300 flex flex-col">
@@ -198,6 +240,23 @@ export default function RestaurantsContent() {
 
               <div className="bg-gray-50 dark:bg-[#111111]/50 p-4 rounded-2xl border border-gray-100 dark:border-[#2D2D2D]/50 space-y-3">
                 <div className="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium">Date d'inscription</span>
+                  <span className="font-bold text-gray-900 dark:text-white">
+                    {new Date(selectedResto.createdAt).toLocaleDateString("fr-FR")}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium">Adresse</span>
+                  <span className="font-bold text-gray-900 dark:text-white text-right max-w-[200px] truncate">{selectedResto.address}</span>
+                </div>
+                <div className="flex flex-col gap-2 pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium">Propriétaire (Gérant)</span>
+                  <div className="flex justify-between items-center">
+                    <span className="font-bold text-gray-900 dark:text-white">{selectedResto.owner?.firstName} {selectedResto.owner?.lastName}</span>
+                    <a href={`mailto:${selectedResto.owner?.email}`} className="text-[#E8181B] text-sm hover:underline">{selectedResto.owner?.email}</a>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
                   <span className="text-gray-500 dark:text-gray-400 font-medium">Plan Actuel</span>
                   <span className="font-bold text-gray-900 dark:text-white">{selectedResto.plan}</span>
                 </div>
@@ -205,11 +264,30 @@ export default function RestaurantsContent() {
                   <span className="text-gray-500 dark:text-gray-400 font-medium">Revenu (MRR)</span>
                   <span className="font-bold text-[#E8181B]">{selectedResto.mrr.toLocaleString('fr-FR')} FCFA</span>
                 </div>
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
                   <span className="text-gray-500 dark:text-gray-400 font-medium">Statut</span>
                   <span className={`font-bold ${selectedResto.status === 'active' ? 'text-emerald-500' : selectedResto.status === 'pending' ? 'text-amber-500' : 'text-red-500'}`}>
                     {selectedResto.status.toUpperCase()}
                   </span>
+                </div>
+                
+                <div className="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium">Spécialité</span>
+                  <span className="font-bold text-gray-900 dark:text-white max-w-[200px] truncate">{selectedResto.speciality || 'Non définie'}</span>
+                </div>
+                <div className="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium">Numéro d'immatriculation</span>
+                  <span className="font-bold text-gray-900 dark:text-white max-w-[200px] truncate">{selectedResto.registrationNumber || 'Non fourni'}</span>
+                </div>
+                <div className="flex justify-between items-center pb-3 border-b border-gray-200 dark:border-[#2D2D2D]">
+                  <span className="text-gray-500 dark:text-gray-400 font-medium">Pièce Jointe</span>
+                  {selectedResto.documentUrl ? (
+                    <a href={selectedResto.documentUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-blue-500 hover:underline">
+                      Voir le document
+                    </a>
+                  ) : (
+                    <span className="font-bold text-gray-500">Non fourni</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -217,7 +295,7 @@ export default function RestaurantsContent() {
             <div className="p-6 border-t border-gray-100 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] space-y-3">
               {selectedResto.status === 'pending' && (
                 <button 
-                  onClick={() => handleApprove(selectedResto.id)}
+                  onClick={() => updateStatus(selectedResto.id, 'ACTIVE')}
                   className="w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-inter font-bold shadow-lg shadow-emerald-500/30 transition-all flex justify-center items-center gap-2"
                 >
                   <CheckCircle size={20} /> Approuver l'inscription
@@ -225,7 +303,7 @@ export default function RestaurantsContent() {
               )}
               {selectedResto.status === 'active' && (
                 <button 
-                  onClick={() => handleSuspend(selectedResto.id)}
+                  onClick={() => updateStatus(selectedResto.id, 'SUSPENDED')}
                   className="w-full py-3.5 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 text-red-600 rounded-xl font-inter font-bold transition-all flex justify-center items-center gap-2"
                 >
                   <ShieldAlert size={20} /> Suspendre le compte
@@ -233,7 +311,7 @@ export default function RestaurantsContent() {
               )}
               {selectedResto.status === 'suspended' && (
                 <button 
-                  onClick={() => handleApprove(selectedResto.id)}
+                  onClick={() => updateStatus(selectedResto.id, 'ACTIVE')}
                   className="w-full py-3.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-900/20 dark:hover:bg-emerald-900/40 text-emerald-600 rounded-xl font-inter font-bold transition-all flex justify-center items-center gap-2"
                 >
                   <CheckCircle size={20} /> Réactiver le compte

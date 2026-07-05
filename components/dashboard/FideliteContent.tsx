@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Gift, Star, Award, TrendingUp, Save, CheckCircle } from 'lucide-react';
+import { useAuthStore, API_URL } from "@/store/auth";
 
 export default function FideliteContent() {
+  const { accessToken } = useAuthStore();
   const [settings, setSettings] = useState({
-    active: true,
-    pointsPerEuro: 10,
+    isActive: true,
+    pointsPerCurrency: 10,
     pointsToDiscount: 500,
     discountValue: 5,
     minOrderAmount: 15
@@ -14,9 +16,45 @@ export default function FideliteContent() {
 
   const [saved, setSaved] = useState(false);
 
-  const handleSave = () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+  useEffect(() => {
+    if (accessToken) {
+      fetch(`${API_URL}/manager/loyalty`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.id) {
+          setSettings({
+            isActive: data.isActive,
+            pointsPerCurrency: data.pointsPerCurrency,
+            pointsToDiscount: data.pointsToDiscount,
+            discountValue: Number(data.discountValue),
+            minOrderAmount: Number(data.minOrderAmount)
+          });
+        }
+      })
+      .catch(console.error);
+    }
+  }, [accessToken]);
+
+  const handleSave = async () => {
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`${API_URL}/manager/loyalty`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${accessToken}`
+        },
+        body: JSON.stringify(settings)
+      });
+      if (res.ok) {
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+      }
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   return (
@@ -29,10 +67,10 @@ export default function FideliteContent() {
         <div className="flex items-center gap-3">
           <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Programme activé</span>
           <button
-            onClick={() => setSettings({ ...settings, active: !settings.active })}
-            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.active ? 'bg-[#E8181B]' : 'bg-gray-200 dark:bg-[#2D2D2D]'}`}
+            onClick={() => setSettings({ ...settings, isActive: !settings.isActive })}
+            className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${settings.isActive ? 'bg-[#E8181B]' : 'bg-gray-200 dark:bg-[#2D2D2D]'}`}
           >
-            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.active ? 'translate-x-6' : 'translate-x-1'}`} />
+            <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${settings.isActive ? 'translate-x-6' : 'translate-x-1'}`} />
           </button>
         </div>
       </div>
@@ -73,17 +111,17 @@ export default function FideliteContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
               <label className="block">
-                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Points gagnés par Euro dépensé</span>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Combien de points un client gagne pour chaque euro.</p>
+                <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Points gagnés par Euro/FCFA dépensé</span>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Combien de points un client gagne par unité monétaire.</p>
                 <div className="relative">
                   <input
                     type="number"
-                    value={settings.pointsPerEuro}
-                    onChange={(e) => setSettings({ ...settings, pointsPerEuro: Number(e.target.value) })}
-                    disabled={!settings.active}
+                    value={settings.pointsPerCurrency}
+                    onChange={(e) => setSettings({ ...settings, pointsPerCurrency: Number(e.target.value) })}
+                    disabled={!settings.isActive}
                     className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#E8181B] focus:border-transparent outline-none transition-all disabled:opacity-50"
                   />
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">pts / €</div>
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">pts</div>
                 </div>
               </label>
 
@@ -95,10 +133,10 @@ export default function FideliteContent() {
                     type="number"
                     value={settings.minOrderAmount}
                     onChange={(e) => setSettings({ ...settings, minOrderAmount: Number(e.target.value) })}
-                    disabled={!settings.active}
+                    disabled={!settings.isActive}
                     className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#E8181B] focus:border-transparent outline-none transition-all disabled:opacity-50"
                   />
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">€</div>
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">FCFA</div>
                 </div>
               </label>
             </div>
@@ -112,7 +150,7 @@ export default function FideliteContent() {
                     type="number"
                     value={settings.pointsToDiscount}
                     onChange={(e) => setSettings({ ...settings, pointsToDiscount: Number(e.target.value) })}
-                    disabled={!settings.active}
+                    disabled={!settings.isActive}
                     className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#E8181B] focus:border-transparent outline-none transition-all disabled:opacity-50"
                   />
                   <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">pts</div>
@@ -127,10 +165,10 @@ export default function FideliteContent() {
                     type="number"
                     value={settings.discountValue}
                     onChange={(e) => setSettings({ ...settings, discountValue: Number(e.target.value) })}
-                    disabled={!settings.active}
+                    disabled={!settings.isActive}
                     className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#E8181B] focus:border-transparent outline-none transition-all disabled:opacity-50"
                   />
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">€</div>
+                  <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-medium">FCFA</div>
                 </div>
               </label>
             </div>
@@ -143,9 +181,9 @@ export default function FideliteContent() {
             <div>
               <p className="text-sm font-medium text-blue-900 dark:text-blue-300">Simulation pour le client :</p>
               <p className="text-sm text-blue-700 dark:text-blue-400 mt-1">
-                Un client devra dépenser <span className="font-bold">{Math.ceil(settings.pointsToDiscount / settings.pointsPerEuro)}€</span> 
-                {' '}pour obtenir <span className="font-bold">{settings.discountValue}€</span> de réduction 
-                (soit un retour d'environ {((settings.discountValue / Math.ceil(settings.pointsToDiscount / settings.pointsPerEuro)) * 100).toFixed(1)}%).
+                Un client devra dépenser <span className="font-bold">{Math.ceil(settings.pointsToDiscount / settings.pointsPerCurrency)} FCFA</span> 
+                {' '}pour obtenir <span className="font-bold">{settings.discountValue} FCFA</span> de réduction 
+                (soit un retour d'environ {((settings.discountValue / Math.ceil(settings.pointsToDiscount / settings.pointsPerCurrency)) * 100).toFixed(1)}%).
               </p>
             </div>
           </div>
@@ -153,7 +191,7 @@ export default function FideliteContent() {
           <div className="flex justify-end pt-4">
             <button
               onClick={handleSave}
-              disabled={!settings.active}
+              disabled={!settings.isActive}
               className={`flex items-center gap-2 px-6 py-2 rounded-xl text-white transition-all ${
                 saved ? 'bg-green-500' : 'bg-[#E8181B] hover:bg-red-700'
               } disabled:opacity-50 disabled:cursor-not-allowed`}

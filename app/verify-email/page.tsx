@@ -20,7 +20,7 @@ function VerifyEmailContent() {
 
     const verify = async () => {
       try {
-        const res = await fetch(`http://localhost:3001/auth/verify-email?token=${token}`);
+        const res = await fetch(` http://192.168.4.229:3001/auth/verify-email?token=${token}`);
         const data = await res.json();
 
         if (res.ok) {
@@ -44,7 +44,7 @@ function VerifyEmailContent() {
       <Link href="/" className="w-14 h-14 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-2xl flex items-center justify-center text-2xl font-black text-white font-display mx-auto mb-6 shadow-sm">
         CC
       </Link>
-      
+
       <h1 className="text-2xl font-bold font-display uppercase mb-6 text-gray-900 dark:text-white">
         Vérification de l'email
       </h1>
@@ -83,7 +83,7 @@ export default function VerifyEmailPage() {
   return (
     <main className="min-h-screen bg-[#FAFAF8] dark:bg-[#111111] flex items-center justify-center relative p-4">
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-red-500/5 blur-[100px] pointer-events-none"></div>
-      
+
       <Suspense fallback={<Loader2 className="animate-spin text-chopchop-red" />}>
         <VerifyEmailContent />
       </Suspense>

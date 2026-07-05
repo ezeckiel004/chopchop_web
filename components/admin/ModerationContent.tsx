@@ -1,21 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ShieldAlert, Check, X, AlertTriangle, MessageSquare, Image as ImageIcon, Search } from "lucide-react";
+import { useAuthStore, API_URL } from "@/store/auth";
 
 export default function ModerationContent() {
   const [activeTab, setActiveTab] = useState("reports");
   const [search, setSearch] = useState("");
-  
-  const initialReports = [
-    { id: 1, type: "review", title: "Avis signalé : \"Nourriture horrible\"", source: "Le Bon Coin Abidjan", date: "Il y a 2h", severity: "medium" },
-    { id: 2, type: "image", title: "Photo inappropriée dans le menu", source: "Maquis Le Terminal", date: "Il y a 4h", severity: "high" },
-    { id: 3, type: "spam", title: "Spam dans les descriptions", source: "Burger Express", date: "Hier", severity: "low" },
-  ];
+  const { accessToken } = useAuthStore();
+  const [reports, setReports] = useState<any[]>([]);
 
-  const [reports, setReports] = useState(initialReports);
+  useEffect(() => {
+    const fetchLogs = async () => {
+      try {
+        const res = await fetch(`${API_URL}/admin/moderation-logs`, {
+          headers: {
+            'Authorization': `Bearer ${accessToken}`
+          }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          // Map backend moderation logs to frontend format
+          const mapped = data.map((log: any) => {
+            const dateObj = new Date(log.createdAt);
+            const formattedDate = new Intl.DateTimeFormat('fr-FR', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            }).format(dateObj).replace(',', ' à');
 
-  const handleAction = (id: number) => {
+            return {
+              id: log.id,
+              type: "review", // We default to review or system
+              title: `Action: ${log.actionType} - ${log.reason || ''}`,
+              source: log.restaurant?.name || "Restaurant inconnu",
+              date: formattedDate,
+              severity: log.actionType === 'SUSPENDED' ? 'high' : log.actionType === 'REJECTED' ? 'medium' : 'low'
+            };
+          });
+          setReports(mapped);
+        }
+      } catch (error) {
+        console.error("Failed to fetch moderation logs", error);
+      }
+    };
+    if (accessToken) {
+      fetchLogs();
+    }
+  }, [accessToken]);
+
+  const handleAction = (id: string) => {
+    // Dans le vrai système, on ferait un appel API pour archiver ou supprimer le signalement
     setReports(reports.filter(r => r.id !== id));
   };
 
@@ -75,7 +112,7 @@ export default function ModerationContent() {
           <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]/50 overflow-hidden">
             <div className="p-6 border-b border-gray-100 dark:border-[#2D2D2D]/50 flex flex-col sm:flex-row justify-between gap-4 items-start sm:items-center">
               <h2 className="font-inter font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                <AlertTriangle className="text-amber-500" size={20} /> Signaux en attente
+                <AlertTriangle className="text-amber-500" size={20} /> Historique des Actions
               </h2>
               <div className="relative w-full sm:w-64">
                 <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
@@ -96,7 +133,7 @@ export default function ModerationContent() {
                     <Check size={32} />
                   </div>
                   <h3 className="font-barlow font-bold text-xl text-gray-900 dark:text-white">Tout est en ordre !</h3>
-                  <p className="font-inter text-gray-500 dark:text-gray-400 mt-2">Aucun signalement en attente pour le moment.</p>
+                  <p className="font-inter text-gray-500 dark:text-gray-400 mt-2">Aucun signalement ou log en attente.</p>
                 </div>
               ) : (
                 filteredReports.map((report) => (
@@ -105,9 +142,9 @@ export default function ModerationContent() {
                       <div className={`mt-1 w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                         report.severity === 'high' ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' :
                         report.severity === 'medium' ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400' :
-                        'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
+                        'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400'
                       }`}>
-                        {report.type === 'review' ? <MessageSquare size={20} /> : report.type === 'image' ? <ImageIcon size={20} /> : <AlertTriangle size={20} />}
+                        {report.severity === 'high' ? <ShieldAlert size={20} /> : <AlertTriangle size={20} />}
                       </div>
                       <div>
                         <div className="font-inter font-bold text-base text-gray-900 dark:text-white mb-1">{report.title}</div>
@@ -123,13 +160,7 @@ export default function ModerationContent() {
                         onClick={() => handleAction(report.id)}
                         className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gray-100 dark:bg-[#2D2D2D] text-gray-700 dark:text-gray-200 font-semibold text-sm hover:bg-emerald-500 hover:text-white dark:hover:bg-emerald-500 transition-colors"
                       >
-                        <Check size={16} /> <span className="hidden sm:inline">Maintenir</span>
-                      </button>
-                      <button 
-                        onClick={() => handleAction(report.id)}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 font-semibold text-sm hover:bg-red-600 hover:text-white transition-colors"
-                      >
-                        <X size={16} /> <span className="hidden sm:inline">Supprimer</span>
+                        <Check size={16} /> <span className="hidden sm:inline">Vu</span>
                       </button>
                     </div>
                   </div>
