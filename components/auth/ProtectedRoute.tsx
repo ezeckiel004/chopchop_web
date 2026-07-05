@@ -7,29 +7,39 @@ import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles: ("staff" | "manager" | "superadmin")[];
+  allowedRoles: ("STAFF" | "MANAGER" | "SUPERADMIN" | "CLIENT")[];
 }
 
 export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, _hasHydrated } = useAuthStore();
   const router = useRouter();
   const [isChecking, setIsChecking] = useState(true);
 
+  // We stringify allowedRoles to prevent infinite re-renders due to array reference changes
+  const allowedRolesStr = allowedRoles.join(',');
+
   useEffect(() => {
+    if (!_hasHydrated) return;
+
     // Basic protection logic relying on client store
     if (!isAuthenticated || !user) {
-      router.push("/login");
-    } else if (!allowedRoles.includes(user.role as any)) {
-      // User is authenticated but doesn't have the right role
-      if (user.role === "superadmin") {
-        router.push("/admin/restaurants");
-      } else {
-        router.push("/dashboard/commandes");
-      }
+      window.location.href = "/login";
     } else {
-      setIsChecking(false);
+      const userRole = user.role?.toUpperCase()?.trim() || "";
+      if (!allowedRolesStr.split(',').includes(userRole)) {
+        // User is authenticated but doesn't have the right role
+        if (userRole === "SUPERADMIN") {
+          window.location.href = "/admin/restaurants";
+        } else if (userRole === "STAFF" || userRole === "MANAGER") {
+          window.location.href = "/dashboard/commandes";
+        } else {
+          window.location.href = "/";
+        }
+      } else {
+        setIsChecking(false);
+      }
     }
-  }, [isAuthenticated, user, router, allowedRoles]);
+  }, [isAuthenticated, user, router, allowedRolesStr, _hasHydrated]);
 
   if (isChecking) {
     return (

@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Store, User, FileText, CheckCircle, ArrowRight, ArrowLeft } from "lucide-react";
+import { useAuthStore } from "@/store/auth";
 
 export default function RegisterContent() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [fileName, setFileName] = useState("");
 
   // Form State
   const [formData, setFormData] = useState({
@@ -31,18 +33,26 @@ export default function RegisterContent() {
   const nextStep = () => setStep((s) => Math.min(s + 1, 3));
   const prevStep = () => setStep((s) => Math.max(s - 1, 1));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const register = useAuthStore((s) => s.register);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (step < 3) {
       nextStep();
       return;
     }
     setIsLoading(true);
-    // Simulate API call
-    setTimeout(() => {
-      setIsLoading(false);
-      router.push("/dashboard/overview");
-    }, 1500);
+    
+    // Appel à l'API via le store avec le rôle MANAGER forcé
+    const success = await register({ ...formData, role: "MANAGER" });
+    
+    setIsLoading(false);
+    if (success) {
+      // Rediriger ou afficher un message de succès
+      router.push("/login?registered=true");
+    } else {
+      alert("Une erreur est survenue lors de l'inscription. Vérifiez vos données.");
+    }
   };
 
   return (
@@ -163,10 +173,22 @@ export default function RegisterContent() {
               
               <div className="pt-2">
                 <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Pièce d'identité du gérant (PDF, JPG)</label>
-                <div className="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-6 text-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer">
-                  <FileText className="mx-auto text-gray-400 mb-2" size={24} />
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Cliquez pour importer un fichier</p>
-                </div>
+                <label className="block border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-6 text-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer">
+                  <input 
+                    type="file" 
+                    accept=".pdf,.jpg,.jpeg,.png" 
+                    className="hidden" 
+                    onChange={(e) => setFileName(e.target.files?.[0]?.name || "")}
+                  />
+                  <FileText className={`mx-auto mb-2 ${fileName ? 'text-chopchop-red' : 'text-gray-400'}`} size={24} />
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    {fileName ? (
+                      <span className="font-semibold text-gray-900 dark:text-white">{fileName}</span>
+                    ) : (
+                      "Cliquez pour importer un fichier"
+                    )}
+                  </p>
+                </label>
               </div>
 
               <div className="flex items-start gap-3 pt-4">

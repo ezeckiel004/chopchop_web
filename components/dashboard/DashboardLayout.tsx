@@ -45,7 +45,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useAuthStore();
-  const isManager = user?.role === 'manager';
+  const isManager = user?.role === 'MANAGER';
   
   // Close mobile menu when route changes
   useEffect(() => {
@@ -55,7 +55,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const filteredNavItems = navItems.filter(item => isManager || !item.managerOnly);
 
   return (
-    <ProtectedRoute allowedRoles={["staff", "manager"]}>
+    <ProtectedRoute allowedRoles={["STAFF", "MANAGER"]}>
       <div className="flex min-h-screen bg-gray-50 dark:bg-[#111111] font-sans text-gray-900 dark:text-white selection:bg-red-500/30">
         
         {/* Mobile Header */}

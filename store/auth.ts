@@ -1,58 +1,82 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-type Role = 'staff' | 'manager' | 'superadmin' | null;
+type Role = 'CLIENT' | 'STAFF' | 'MANAGER' | 'SUPERADMIN' | null;
 
 interface AuthState {
   user: {
     id: string;
-    name: string;
+    firstName: string;
+    lastName: string;
     role: Role;
     email: string;
-    restaurantId?: string;
+    avatarUrl?: string;
   } | null;
+  accessToken: string | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<boolean>;
+  register: (data: any) => Promise<boolean>;
   logout: () => void;
+  _hasHydrated: boolean;
+  setHasHydrated: (state: boolean) => void;
 }
+
+const API_URL = 'http://localhost:3001';
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
       user: null,
+      accessToken: null,
       isAuthenticated: false,
+      _hasHydrated: false,
+      setHasHydrated: (state) => set({ _hasHydrated: state }),
+      
       login: async (email, password) => {
-        // Mock authentication
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            if (email === 'admin@chopchop.africa' && password === 'admin') {
-              set({
-                user: { id: '0', name: 'Super Admin', role: 'superadmin', email },
-                isAuthenticated: true,
-              });
-              resolve(true);
-            } else if (email === 'manager@restaurant.ci' && password === 'manager') {
-              set({
-                user: { id: '1', name: 'Manager Resto', role: 'manager', email, restaurantId: 'r1' },
-                isAuthenticated: true,
-              });
-              resolve(true);
-            } else if (email === 'staff@restaurant.ci' && password === 'staff') {
-              set({
-                user: { id: '2', name: 'Staff Resto', role: 'staff', email, restaurantId: 'r1' },
-                isAuthenticated: true,
-              });
-              resolve(true);
-            } else {
-              resolve(false);
-            }
-          }, 800);
-        });
+        try {
+          const res = await fetch(`${API_URL}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identifier: email, password }),
+          });
+          
+          if (!res.ok) return false;
+          
+          const data = await res.json();
+          set({
+            user: data.user,
+            accessToken: data.accessToken,
+            isAuthenticated: true,
+          });
+          return true;
+        } catch (error) {
+          console.error('Login error:', error);
+          return false;
+        }
       },
-      logout: () => set({ user: null, isAuthenticated: false }),
+      
+      register: async (data) => {
+        try {
+          const res = await fetch(`${API_URL}/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+          });
+          
+          return res.ok;
+        } catch (error) {
+          console.error('Register error:', error);
+          return false;
+        }
+      },
+      
+      logout: () => set({ user: null, accessToken: null, isAuthenticated: false }),
     }),
     {
       name: 'chopchop-auth',
+      onRehydrateStorage: () => (state) => {
+        state?.setHasHydrated(true);
+      }
     }
   )
 );

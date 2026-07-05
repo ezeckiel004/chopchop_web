@@ -23,10 +23,13 @@ export default function LoginContent() {
     
     if (success) {
       const user = useAuthStore.getState().user;
-      if (user?.role === "superadmin") {
-        router.push("/admin/restaurants");
+      const role = user?.role?.toUpperCase()?.trim();
+      if (role === "SUPERADMIN") {
+        window.location.href = "/admin/restaurants";
+      } else if (role === "MANAGER" || role === "STAFF") {
+        window.location.href = "/dashboard/commandes";
       } else {
-        router.push("/dashboard/commandes");
+        window.location.href = "/";
       }
     } else {
       setError("Identifiants incorrects. Veuillez réessayer.");
@@ -59,16 +62,16 @@ export default function LoginContent() {
 
           <div>
             <label className="block text-[13px] font-semibold text-gray-900 dark:text-gray-200 mb-1.5 font-body">
-              Adresse Email
+              Adresse Email ou Téléphone
             </label>
             <div className="relative">
               <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
               <input
-                type="email"
+                type="text"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@chopchop.africa"
+                placeholder="kantchiezeckiel@gmail.com"
                 className="w-full py-3 pr-3.5 pl-10 rounded-xl border-1.5 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white font-body text-sm outline-none transition-colors focus:border-[#E8181B] dark:focus:border-[#E8181B] placeholder:text-gray-400 dark:placeholder:text-gray-600"
               />
             </div>
@@ -79,9 +82,9 @@ export default function LoginContent() {
               <label className="text-[13px] font-semibold text-gray-900 dark:text-gray-200 font-body">
                 Mot de passe
               </label>
-              <a href="#" className="text-[12px] text-[#E8181B] hover:underline font-semibold font-body">
+              <Link href="/forgot-password" className="text-[12px] text-[#E8181B] hover:underline font-semibold font-body">
                 Mot de passe oublié ?
-              </a>
+              </Link>
             </div>
             <div className="relative">
               <Lock size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
@@ -124,9 +127,8 @@ export default function LoginContent() {
 
       {/* Helper text for the prompt */}
       <div className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400 font-body bg-white dark:bg-[#1A1A1A] p-3 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
-        <p className="font-semibold mb-1">Comptes de test :</p>
-        <p className="my-0.5">Super Admin: <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">admin@chopchop.africa</code> / <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">admin</code></p>
-        <p className="my-0.5">Manager: <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">manager@restaurant.ci</code> / <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">manager</code></p>
+        <p className="font-semibold mb-1">Accès Super Admin :</p>
+        <p className="my-0.5"><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">kantchiezeckiel@gmail.com</code> / <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">ChopChop2026!</code></p>
       </div>
     </div>
   );
