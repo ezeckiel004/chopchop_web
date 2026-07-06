@@ -25,6 +25,39 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const deliveryFee = deliveryOptions.find((d) => d.id === deliveryMode)?.price || 0;
   const finalTotal = total + deliveryFee - discount;
 
+  const [isCheckout, setIsCheckout] = useState(false);
+  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+  const [orderNumber, setOrderNumber] = useState('');
+
+  const handleCheckout = async () => {
+    setIsCheckout(true);
+    try {
+      const res = await fetch(`${API_URL}/restaurants/${slug}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items,
+          totalAmount: finalTotal,
+          orderMode: deliveryMode,
+          paymentMethod: 'MOBILE_MONEY',
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setOrderNumber(data.orderNumber);
+        setCheckoutSuccess(true);
+        clearCart();
+      } else {
+        alert("Erreur lors de la validation de la commande");
+      }
+    } catch (e) {
+      alert("Erreur réseau");
+    } finally {
+      setIsCheckout(false);
+    }
+  };
+
   useEffect(() => {
     fetch(`${API_URL}/restaurants/${slug}`)
       .then(res => res.ok ? res.json() : null)
@@ -77,7 +110,27 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
         <div className="font-bold text-gray-900 dark:text-white truncate">{restaurant.name} - Panier</div>
       </nav>
 
-      {items.length === 0 ? (
+      {checkoutSuccess ? (
+        <section className="py-20 px-6 text-center flex-1 flex flex-col items-center justify-center animate-in fade-in zoom-in duration-500">
+          <div className="max-w-[450px] mx-auto bg-white dark:bg-[#1A1A1A] p-10 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
+            <div className="w-24 h-24 bg-green-100 dark:bg-green-900/30 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
+              <ShoppingBag size={48} />
+            </div>
+            <h1 className="font-black text-3xl text-[#1A1A1A] dark:text-white m-0 mb-3">
+              Commande Validée !
+            </h1>
+            <p className="text-gray-500 dark:text-gray-400 mb-2 leading-relaxed text-lg">
+              Votre commande <strong style={{ color: themeColor }}>{orderNumber}</strong> a été enregistrée avec succès.
+            </p>
+            <p className="text-sm text-gray-400 dark:text-gray-500 mb-8">
+              Paiement simulé validé. Le restaurant a été notifié.
+            </p>
+            <Link href={`/${slug}`} className="inline-flex items-center justify-center gap-2 px-6 py-4 text-white rounded-full font-bold transition-transform hover:scale-105 w-full shadow-lg" style={{ backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}40` }}>
+              Retour au menu
+            </Link>
+          </div>
+        </section>
+      ) : items.length === 0 ? (
         <section className="py-20 px-6 text-center flex-1 flex flex-col items-center justify-center">
           <div className="max-w-[400px] mx-auto bg-white dark:bg-[#1A1A1A] p-10 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
             <div className="text-[72px] mb-6">🛒</div>
@@ -262,12 +315,20 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                 </div>
 
                 <button
-                  className="w-full flex items-center justify-center gap-2 p-4 text-white rounded-full font-bold text-[15px] border-none cursor-pointer transition-transform hover:scale-[1.02] shadow-lg"
+                  onClick={handleCheckout}
+                  disabled={isCheckout}
+                  className="w-full flex items-center justify-center gap-2 p-4 text-white rounded-full font-bold text-[15px] border-none cursor-pointer transition-all hover:scale-[1.02] shadow-lg disabled:opacity-70 disabled:hover:scale-100"
                   style={{ backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}50` }}
                 >
-                  <ShoppingBag size={18} />
-                  Valider ma commande
-                  <ArrowRight size={16} />
+                  {isCheckout ? (
+                    <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  ) : (
+                    <>
+                      <ShoppingBag size={18} />
+                      Valider et payer (Simulation)
+                      <ArrowRight size={16} />
+                    </>
+                  )}
                 </button>
 
                 <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center mt-3">
