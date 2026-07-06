@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     try {
-      const res = await fetch(" http://192.168.4.229:3001/auth/forgot-password", {
+      const res = await fetch("https://chopchopapi.isroot.in//auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -97,8 +97,8 @@ export default function ForgotPasswordPage() {
               type="submit"
               disabled={loading}
               className={`w-full p-3.5 rounded-xl font-body font-bold text-[15px] flex items-center justify-center gap-2 mt-2 transition-all duration-200 ${loading
-                  ? "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed shadow-none"
-                  : "bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white shadow-[0_4px_14px_rgba(232,24,27,0.35)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(232,24,27,0.45)]"
+                ? "bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 cursor-not-allowed shadow-none"
+                : "bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white shadow-[0_4px_14px_rgba(232,24,27,0.35)] hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(232,24,27,0.45)]"
                 }`}
             >
               {loading ? <Loader2 size={18} className="animate-spin" /> : "Envoyer le lien"}

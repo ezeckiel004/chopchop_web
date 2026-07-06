@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     domains: [],
     unoptimized: true,
   },
-  allowedDevOrigins: ["192.168.4.229"],
+  allowedDevOrigins: ["192.168.4.229", "192.168.100.7"],
 };
 
 export default nextConfig;

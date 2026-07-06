@@ -20,7 +20,7 @@ function VerifyEmailContent() {
 
     const verify = async () => {
       try {
-        const res = await fetch(` http://192.168.4.229:3001/auth/verify-email?token=${token}`);
+        const res = await fetch(`https://chopchopapi.isroot.in//auth/verify-email?token=${token}`);
         const data = await res.json();
 
         if (res.ok) {

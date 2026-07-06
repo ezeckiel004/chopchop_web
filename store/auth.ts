@@ -21,7 +21,7 @@ interface AuthState {
   setHasHydrated: (state: boolean) => void;
 }
 
-export const API_URL = 'http://192.168.4.229:3001';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://chopchopapi.isroot.in';
 
 export const useAuthStore = create<AuthState>()(
   persist(
