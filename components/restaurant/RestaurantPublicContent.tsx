@@ -13,9 +13,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [openFaq, setOpenFaq] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<any>(null);
-  const [selectedPost, setSelectedPost] = useState<any>(null);
-  const [legalModal, setLegalModal] = useState<'mentions' | 'privacy' | null>(null);
+
   
   const cartStore = useCartStore();
   const cartCount = cartStore.items.reduce((acc, i) => acc + i.qty, 0);
@@ -219,7 +217,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
                     const cartItem = cartStore.items.find((i) => i.id === product.id);
                     return (
                       <div key={product.id} className="bg-white dark:bg-[#1A1A1A] rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl border border-gray-100 dark:border-[#2D2D2D] transition-all group flex flex-col hover:-translate-y-1" style={{ boxShadow: 'var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), 0 25px 50px -12px rgba(var(--theme-primary-rgb), 0.1)' }}>
-                        <div className="h-56 bg-gray-100 dark:bg-black relative overflow-hidden cursor-pointer" onClick={() => setSelectedProduct(product)}>
+                        <Link href={`/${slug}/item/${product.id}`} className="h-56 bg-gray-100 dark:bg-black relative overflow-hidden block">
                           {product.imageUrl ? (
                             <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                           ) : (
@@ -228,10 +226,12 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
                           <div className="absolute top-4 right-4 bg-white/95 dark:bg-black/95 backdrop-blur-md px-4 py-2 rounded-2xl font-black text-lg text-theme shadow-lg">
                             {product.basePrice} FCFA
                           </div>
-                        </div>
+                        </Link>
                         <div className="p-6 flex-1 flex flex-col">
-                          <h3 className="font-black text-xl text-gray-900 dark:text-white mb-3 line-clamp-1 cursor-pointer hover-text-theme transition-colors" onClick={() => setSelectedProduct(product)}>{product.name}</h3>
-                          <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-6 flex-1 leading-relaxed cursor-pointer" onClick={() => setSelectedProduct(product)}>{product.description}</p>
+                          <Link href={`/${slug}/item/${product.id}`}>
+                            <h3 className="font-black text-xl text-gray-900 dark:text-white mb-3 line-clamp-1 hover-text-theme transition-colors">{product.name}</h3>
+                            <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mb-6 flex-1 leading-relaxed">{product.description}</p>
+                          </Link>
                           
                           <div className="mt-auto">
                             {!cartItem ? (
@@ -325,7 +325,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {restaurant.posts.slice(0, 3).map((post: any) => (
-                <div key={post.id} onClick={() => setSelectedPost(post)} className="bg-white dark:bg-[#1A1A1A] rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-[#2D2D2D] group cursor-pointer hover:-translate-y-2 transition-all">
+                <Link href={`/${slug}/post/${post.id}`} key={post.id} className="bg-white dark:bg-[#1A1A1A] rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-[#2D2D2D] group hover:-translate-y-2 transition-all block">
                   {post.imageUrl && (
                     <div className="h-60 w-full relative overflow-hidden">
                       <img src={post.imageUrl} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
@@ -336,7 +336,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
                     <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-4 hover-text-theme transition-colors line-clamp-2">{post.title}</h3>
                     <div className="prose prose-sm dark:prose-invert max-w-none text-gray-600 dark:text-gray-400 line-clamp-3" dangerouslySetInnerHTML={{ __html: post.content }} />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
@@ -467,100 +467,19 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
         
         <div className="max-w-4xl mx-auto px-5 mt-8 pt-8 border-t border-white/5 flex flex-wrap justify-center gap-6">
           {restaurant.settings?.legalMentions && (
-            <button onClick={() => setLegalModal('mentions')} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">
+            <Link href={`/${slug}/legal/mentions`} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">
               Mentions Légales
-            </button>
+            </Link>
           )}
           {restaurant.settings?.privacyPolicy && (
-            <button onClick={() => setLegalModal('privacy')} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">
+            <Link href={`/${slug}/legal/privacy`} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">
               Politique de Confidentialité
-            </button>
+            </Link>
           )}
         </div>
       </footer>
 
-      {/* Modals */}
-      {selectedProduct && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedProduct(null)}>
-          <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl overflow-hidden shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col animate-in zoom-in-95" onClick={e => e.stopPropagation()}>
-            <div className="relative h-64 md:h-80 bg-gray-100 dark:bg-black shrink-0">
-              {selectedProduct.imageUrl ? (
-                <img src={selectedProduct.imageUrl} alt={selectedProduct.name} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-gray-400">Pas d'image</div>
-              )}
-              <button onClick={() => setSelectedProduct(null)} className="absolute top-4 right-4 w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-full flex items-center justify-center backdrop-blur-md transition-colors">
-                <ArrowLeft className="w-5 h-5 rotate-180" />
-              </button>
-            </div>
-            <div className="p-8 overflow-y-auto">
-              <div className="flex justify-between items-start gap-4 mb-4">
-                <h3 className="text-3xl font-black text-gray-900 dark:text-white">{selectedProduct.name}</h3>
-                <span className="font-black text-2xl text-theme whitespace-nowrap">{selectedProduct.basePrice} FCFA</span>
-              </div>
-              <p className="text-gray-600 dark:text-gray-300 text-lg leading-relaxed mb-8">{selectedProduct.description}</p>
-              
-              <button 
-                onClick={() => {
-                  cartStore.addItem({
-                    id: selectedProduct.id,
-                    name: selectedProduct.name,
-                    price: Number(selectedProduct.basePrice),
-                    image: selectedProduct.imageUrl,
-                    restaurantId: restaurant.id,
-                    restaurantName: restaurant.name,
-                    qty: 1
-                  } as any);
-                  setSelectedProduct(null);
-                }}
-                className="w-full py-4 bg-theme text-white font-black rounded-2xl hover:brightness-110 transition-all flex items-center justify-center gap-2 text-lg shadow-lg shadow-theme/30"
-              >
-                <Plus className="w-6 h-6" /> Ajouter au panier
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
-      {selectedPost && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedPost(null)}>
-          <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl overflow-hidden shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col animate-in zoom-in-95" onClick={e => e.stopPropagation()}>
-            <div className="p-6 border-b border-gray-100 dark:border-[#2D2D2D] flex justify-between items-center shrink-0">
-              <div className="text-sm font-black text-theme uppercase tracking-wider">{new Date(selectedPost.createdAt).toLocaleDateString()}</div>
-              <button onClick={() => setSelectedPost(null)} className="w-10 h-10 bg-gray-100 dark:bg-[#2D2D2D] hover:bg-gray-200 dark:hover:bg-[#3D3D3D] text-gray-600 dark:text-gray-300 rounded-full flex items-center justify-center transition-colors">
-                <ArrowLeft className="w-5 h-5 rotate-180" />
-              </button>
-            </div>
-            <div className="overflow-y-auto">
-              {selectedPost.imageUrl && (
-                <div className="h-64 md:h-96 w-full relative">
-                  <img src={selectedPost.imageUrl} alt={selectedPost.title} className="w-full h-full object-cover" />
-                </div>
-              )}
-              <div className="p-8">
-                <h3 className="text-3xl font-black text-gray-900 dark:text-white mb-8">{selectedPost.title}</h3>
-                <div className="prose prose-lg dark:prose-invert max-w-none text-gray-600 dark:text-gray-300" dangerouslySetInnerHTML={{ __html: selectedPost.content }} />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {legalModal && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setLegalModal(null)}>
-          <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl overflow-hidden shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col animate-in zoom-in-95" onClick={e => e.stopPropagation()}>
-            <div className="p-6 border-b border-gray-100 dark:border-[#2D2D2D] flex justify-between items-center shrink-0">
-              <h3 className="text-2xl font-black text-gray-900 dark:text-white">{legalModal === 'mentions' ? 'Mentions Légales' : 'Politique de Confidentialité'}</h3>
-              <button onClick={() => setLegalModal(null)} className="w-10 h-10 bg-gray-100 dark:bg-[#2D2D2D] hover:bg-gray-200 dark:hover:bg-[#3D3D3D] text-gray-600 dark:text-gray-300 rounded-full flex items-center justify-center transition-colors">
-                <ArrowLeft className="w-5 h-5 rotate-180" />
-              </button>
-            </div>
-            <div className="p-8 overflow-y-auto">
-              <div className="prose prose-lg dark:prose-invert max-w-none text-gray-600 dark:text-gray-300" dangerouslySetInnerHTML={{ __html: legalModal === 'mentions' ? restaurant.settings?.legalMentions : restaurant.settings?.privacyPolicy }} />
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 }
