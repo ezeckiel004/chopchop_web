@@ -1,0 +1,283 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag } from "lucide-react";
+import { API_URL } from "@/store/auth";
+import { useCartStore } from "@/store/cart";
+
+const deliveryOptions = [
+  { id: "sur-place", label: "Sur place", icon: "🪑", price: 0, time: "Immédiat" },
+  { id: "emporter", label: "À emporter", icon: "🛍️", price: 0, time: "~10 min" },
+  { id: "livraison", label: "Livraison", icon: "🛵", price: 500, time: "~25 min" },
+];
+
+export default function RestaurantCartClient({ slug }: { slug: string }) {
+  const [restaurant, setRestaurant] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  const { items, updateQty, removeItem, clearCart } = useCartStore();
+  const total = useCartStore((s) => s.total());
+  const [deliveryMode, setDeliveryMode] = useState("emporter");
+  const [promoCode, setPromoCode] = useState("");
+  const [discount, setDiscount] = useState(0);
+
+  const deliveryFee = deliveryOptions.find((d) => d.id === deliveryMode)?.price || 0;
+  const finalTotal = total + deliveryFee - discount;
+
+  useEffect(() => {
+    fetch(`${API_URL}/restaurants/${slug}`)
+      .then(res => res.ok ? res.json() : null)
+      .then(data => {
+        setRestaurant(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, [slug]);
+
+  const handlePromo = () => {
+    if (promoCode.toUpperCase() === "CHOPCHOP10") {
+      setDiscount(Math.floor(total * 0.1));
+    } else {
+      alert("Code promo invalide");
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-[#111111] flex justify-center items-center">
+        <div className="w-16 h-16 border-4 border-gray-200 rounded-full animate-spin border-t-theme" style={{ borderTopColor: 'var(--theme-primary, #E8181B)' }}></div>
+      </div>
+    );
+  }
+
+  if (!restaurant) {
+    return (
+      <div className="min-h-screen bg-white dark:bg-[#111111] flex flex-col justify-center items-center p-5 text-center">
+        <div className="text-8xl mb-6">🤷‍♂️</div>
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Restaurant Introuvable</h1>
+        <Link href={`/`} className="px-6 py-3 bg-gray-900 dark:bg-gray-800 text-white rounded-xl">
+          <ArrowLeft className="mr-2 w-5 h-5 inline" /> Retour
+        </Link>
+      </div>
+    );
+  }
+
+  const themeColor = restaurant.settings?.themeColor || "#E8181B";
+
+  return (
+    <main className="min-h-screen bg-gray-50 dark:bg-[#111111]" style={{ '--theme-primary': themeColor } as any}>
+      <nav className="bg-white dark:bg-[#1A1A1A] p-4 flex items-center shadow-sm sticky top-0 z-50 gap-4">
+        <Link href={`/${slug}`} className="w-10 h-10 bg-gray-100 dark:bg-[#2D2D2D] hover:bg-gray-200 dark:hover:bg-[#3D3D3D] transition-colors text-gray-900 dark:text-white rounded-full flex items-center justify-center shrink-0">
+          <ArrowLeft className="w-5 h-5" />
+        </Link>
+        <div className="font-bold text-gray-900 dark:text-white truncate">{restaurant.name} - Panier</div>
+      </nav>
+
+      {items.length === 0 ? (
+        <section className="py-20 px-6 text-center flex-1 flex flex-col items-center justify-center">
+          <div className="max-w-[400px] mx-auto bg-white dark:bg-[#1A1A1A] p-10 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
+            <div className="text-[72px] mb-6">🛒</div>
+            <h1 className="font-black text-3xl uppercase text-[#1A1A1A] dark:text-white m-0 mb-3">
+              Votre panier est <span style={{ color: themeColor }}>vide</span>
+            </h1>
+            <p className="text-gray-500 dark:text-gray-400 mb-8 leading-relaxed">
+              Ajoutez des plats depuis le menu de {restaurant.name} pour commencer votre commande.
+            </p>
+            <Link href={`/${slug}#menu`} className="inline-flex items-center justify-center gap-2 px-6 py-3 text-white rounded-full font-bold transition-transform hover:scale-105" style={{ backgroundColor: themeColor }}>
+              Voir le menu <ArrowRight size={16} />
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <section className="px-4 sm:px-6 pt-10 pb-20">
+          <div className="max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
+            {/* Left column - Cart items */}
+            <div>
+              <div className="flex justify-between items-center mb-6">
+                <h1 className="font-black text-3xl sm:text-[40px] uppercase text-[#1A1A1A] dark:text-white m-0 tracking-tight">
+                  MON <span style={{ color: themeColor }}>PANIER</span>
+                </h1>
+                <button
+                  onClick={clearCart}
+                  className="flex items-center gap-1.5 text-[13px] text-gray-500 dark:text-gray-400 bg-transparent border-none cursor-pointer transition-colors hover:text-red-500"
+                >
+                  <Trash2 size={15} />
+                  Vider le panier
+                </button>
+              </div>
+
+              {/* Delivery mode */}
+              <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl p-5 mb-5 shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
+                <h3 className="font-bold text-[15px] text-[#1A1A1A] dark:text-white m-0 mb-4">
+                  Mode de service
+                </h3>
+                <div className="flex flex-col sm:flex-row gap-3">
+                  {deliveryOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      onClick={() => setDeliveryMode(opt.id)}
+                      className={`flex-1 p-3.5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col items-center gap-1 ${
+                        deliveryMode === opt.id
+                          ? "bg-opacity-5"
+                          : "border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A]"
+                      }`}
+                      style={deliveryMode === opt.id ? { borderColor: themeColor, backgroundColor: `${themeColor}0A` } : {}}
+                    >
+                      <span className="text-[22px]">{opt.icon}</span>
+                      <span className="font-semibold text-[13px]" style={deliveryMode === opt.id ? { color: themeColor } : {}}>
+                        {opt.label}
+                      </span>
+                      <span className="text-[11px] text-gray-500 dark:text-gray-400">{opt.time}</span>
+                      {opt.price > 0 && (
+                        <span className="text-[11px] font-semibold" style={{ color: themeColor }}>+{opt.price} FCFA</span>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Cart items */}
+              <div className="flex flex-col gap-3">
+                {items.map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white dark:bg-[#1A1A1A] rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-[#2D2D2D] flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                  >
+                    <div className="flex items-center gap-4 w-full sm:w-auto">
+                      <div className="w-[72px] h-[72px] rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-black">
+                        {item.image ? (
+                          <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-gray-300">Pas d'image</div>
+                        )}
+                      </div>
+                      <div className="flex-1 sm:hidden">
+                        <h4 className="font-bold text-[17px] text-[#1A1A1A] dark:text-white m-0 mb-1">
+                          {item.name}
+                        </h4>
+                        <div className="font-extrabold text-[16px]" style={{ color: themeColor }}>
+                          {item.price.toLocaleString("fr-FR")} FCFA
+                        </div>
+                      </div>
+                    </div>
+                    <div className="hidden sm:block flex-1">
+                      <h4 className="font-bold text-[17px] text-[#1A1A1A] dark:text-white m-0 mb-1">
+                        {item.name}
+                      </h4>
+                      <div className="font-extrabold text-[16px]" style={{ color: themeColor }}>
+                        {item.price.toLocaleString("fr-FR")} FCFA
+                      </div>
+                    </div>
+                    {/* Qty controls */}
+                    <div className="flex items-center justify-between w-full sm:w-auto mt-2 sm:mt-0 gap-4">
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => updateQty(item.id, item.qty - 1)}
+                          className="w-8 h-8 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#2D2D2D] flex items-center justify-center cursor-pointer transition-colors hover:border-theme text-[#1A1A1A] dark:text-white"
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <span className="font-extrabold text-[18px] min-w-[20px] text-center text-[#1A1A1A] dark:text-white">
+                          {item.qty}
+                        </span>
+                        <button
+                          onClick={() => updateQty(item.id, item.qty + 1)}
+                          className="w-8 h-8 rounded-full border-none flex items-center justify-center cursor-pointer transition-transform hover:scale-110 text-white"
+                          style={{ backgroundColor: themeColor }}
+                        >
+                          <Plus size={14} strokeWidth={2.5} />
+                        </button>
+                      </div>
+                      <div className="font-extrabold text-[17px] text-[#1A1A1A] dark:text-white sm:min-w-[90px] text-right">
+                        {(item.price * item.qty).toLocaleString("fr-FR")} FCFA
+                      </div>
+                      <button
+                        onClick={() => removeItem(item.id)}
+                        className="w-9 h-9 rounded-full bg-red-500/10 border-none flex items-center justify-center cursor-pointer transition-colors hover:bg-red-500/20 text-red-500"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Right column - Summary */}
+            <div className="sticky top-[90px] w-full">
+              <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl p-7 shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
+                <h3 className="font-black text-[24px] uppercase text-[#1A1A1A] dark:text-white m-0 mb-6 tracking-tight">
+                  Récapitulatif
+                </h3>
+
+                <div className="mb-6">
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <Tag size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
+                      <input
+                        type="text"
+                        placeholder="Code promo"
+                        value={promoCode}
+                        onChange={(e) => setPromoCode(e.target.value)}
+                        className="w-full py-2.5 pr-3 pl-9 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white text-[13px] outline-none transition-colors"
+                      />
+                    </div>
+                    <button
+                      onClick={handlePromo}
+                      className="py-2.5 px-4 rounded-full bg-[#1A1A1A] dark:bg-white text-white dark:text-[#1A1A1A] border-none cursor-pointer font-semibold text-[13px] transition-colors"
+                    >
+                      Appliquer
+                    </button>
+                  </div>
+                  {discount > 0 && (
+                    <p className="text-[12px] text-[#10B981] mt-2">
+                      ✓ Code CHOPCHOP10 appliqué — -{discount.toLocaleString("fr-FR")} FCFA
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-3 mb-6">
+                  {[
+                    { label: `Sous-total (${items.length} article${items.length > 1 ? "s" : ""})`, value: total, color: "text-[#2D2D2D] dark:text-gray-300" },
+                    { label: "Livraison", value: deliveryFee, color: "text-[#2D2D2D] dark:text-gray-300" },
+                    ...(discount > 0 ? [{ label: "Réduction", value: -discount, color: "text-[#10B981]" }] : []),
+                  ].map((line, idx) => (
+                    <div key={idx} className="flex justify-between items-center">
+                      <span className="text-sm text-gray-500 dark:text-gray-400">{line.label}</span>
+                      <span className={`font-bold text-base ${line.color}`}>
+                        {line.value === 0 ? "Gratuit" : `${line.value > 0 ? "" : "-"}${Math.abs(line.value).toLocaleString("fr-FR")} FCFA`}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="border-t-2 border-gray-100 dark:border-[#2D2D2D] pt-3 flex justify-between items-center">
+                    <span className="font-bold text-base text-[#1A1A1A] dark:text-white">Total</span>
+                    <span className="font-black text-2xl" style={{ color: themeColor }}>
+                      {finalTotal.toLocaleString("fr-FR")} FCFA
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  className="w-full flex items-center justify-center gap-2 p-4 text-white rounded-full font-bold text-[15px] border-none cursor-pointer transition-transform hover:scale-[1.02] shadow-lg"
+                  style={{ backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}50` }}
+                >
+                  <ShoppingBag size={18} />
+                  Valider ma commande
+                  <ArrowRight size={16} />
+                </button>
+
+                <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center mt-3">
+                  🔒 Paiement sécurisé · Mobile Money · Carte
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+  );
+}

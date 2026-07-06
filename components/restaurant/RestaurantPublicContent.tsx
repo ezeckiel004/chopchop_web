@@ -115,7 +115,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
             <div className={`p-1 rounded-full ${scrolled ? 'bg-gray-100 dark:bg-[#2D2D2D]' : 'bg-white/20 backdrop-blur-sm'}`}>
               <ThemeToggle />
             </div>
-            <Link href="/panier" className={`relative flex items-center p-3 rounded-full transition-colors ${scrolled ? 'bg-gray-100 dark:bg-[#2D2D2D] text-gray-900 dark:text-white hover-text-theme' : 'bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm'}`}>
+            <Link href={`/${slug}/panier`} className={`relative flex items-center p-3 rounded-full transition-colors ${scrolled ? 'bg-gray-100 dark:bg-[#2D2D2D] text-gray-900 dark:text-white hover-text-theme' : 'bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm'}`}>
               <ShoppingCart className="w-6 h-6" />
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-theme text-white text-[11px] font-extrabold w-6 h-6 rounded-full flex items-center justify-center border-2 border-white dark:border-[#1A1A1A] shadow-md animate-in zoom-in">

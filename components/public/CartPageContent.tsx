@@ -50,13 +50,13 @@ export default function CartPageContent() {
   }
 
   return (
-    <section className="px-6 pt-10 pb-20">
-      <div className="cart-layout max-w-[1100px] mx-auto grid grid-cols-[1fr_380px] gap-8 items-start">
+    <section className="px-4 sm:px-6 pt-10 pb-20">
+      <div className="max-w-[1100px] mx-auto grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-8 items-start">
         {/* Left column - Cart items */}
         <div>
           {/* Header */}
           <div className="flex justify-between items-center mb-6">
-            <h1 className="font-['Barlow_Condensed'] font-black text-[40px] uppercase text-[#1A1A1A] dark:text-white m-0 tracking-tight">
+            <h1 className="font-['Barlow_Condensed'] font-black text-3xl sm:text-[40px] uppercase text-[#1A1A1A] dark:text-white m-0 tracking-tight">
               MON <span className="text-[#E8181B]">PANIER</span>
             </h1>
             <button
@@ -74,7 +74,7 @@ export default function CartPageContent() {
             <h3 className="font-inter font-bold text-[15px] text-[#1A1A1A] dark:text-white m-0 mb-4">
               Mode de service
             </h3>
-            <div className="flex gap-3">
+            <div className="flex flex-col sm:flex-row gap-3">
               {deliveryOptions.map((opt) => (
                 <button
                   key={opt.id}
@@ -104,12 +104,22 @@ export default function CartPageContent() {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="bg-white dark:bg-[#1A1A1A] rounded-2xl p-4 shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-gray-100 dark:border-[#2D2D2D] flex items-center gap-4"
+                className="bg-white dark:bg-[#1A1A1A] rounded-2xl p-4 shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-gray-100 dark:border-[#2D2D2D] flex flex-col sm:flex-row items-start sm:items-center gap-4"
               >
-                <div className="w-[72px] h-[72px] rounded-xl overflow-hidden shrink-0">
-                  <Image src={item.image} alt={item.name} width={72} height={72} className="object-cover w-full h-full" />
+                <div className="flex items-center gap-4 w-full sm:w-auto">
+                  <div className="w-[72px] h-[72px] rounded-xl overflow-hidden shrink-0">
+                    <Image src={item.image} alt={item.name} width={72} height={72} className="object-cover w-full h-full" />
+                  </div>
+                  <div className="flex-1 sm:hidden">
+                    <h4 className="font-['Barlow_Condensed'] font-bold text-[17px] text-[#1A1A1A] dark:text-white m-0 mb-1">
+                      {item.name}
+                    </h4>
+                    <div className="font-['Barlow_Condensed'] font-extrabold text-[16px] text-[#E8181B]">
+                      {item.price.toLocaleString("fr-FR")} FCFA
+                    </div>
+                  </div>
                 </div>
-                <div className="flex-1">
+                <div className="hidden sm:block flex-1">
                   <h4 className="font-['Barlow_Condensed'] font-bold text-[17px] text-[#1A1A1A] dark:text-white m-0 mb-1">
                     {item.name}
                   </h4>
@@ -118,42 +128,44 @@ export default function CartPageContent() {
                   </div>
                 </div>
                 {/* Qty controls */}
-                <div className="flex items-center gap-3">
+                <div className="flex items-center justify-between w-full sm:w-auto mt-2 sm:mt-0 gap-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      id={`cart-minus-${item.id}`}
+                      onClick={() => updateQty(item.id, item.qty - 1)}
+                      className="w-8 h-8 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#2D2D2D] flex items-center justify-center cursor-pointer transition-colors hover:border-[#E8181B] dark:hover:border-[#E8181B] text-[#1A1A1A] dark:text-white"
+                    >
+                      <Minus size={14} />
+                    </button>
+                    <span className="font-['Barlow_Condensed'] font-extrabold text-[18px] min-w-[20px] text-center text-[#1A1A1A] dark:text-white">
+                      {item.qty}
+                    </span>
+                    <button
+                      id={`cart-plus-${item.id}`}
+                      onClick={() => updateQty(item.id, item.qty + 1)}
+                      className="w-8 h-8 rounded-full bg-[#E8181B] border-none flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
+                    >
+                      <Plus size={14} color="white" strokeWidth={2.5} />
+                    </button>
+                  </div>
+                  <div className="font-['Barlow_Condensed'] font-extrabold text-[17px] text-[#1A1A1A] dark:text-white sm:min-w-[90px] text-right">
+                    {(item.price * item.qty).toLocaleString("fr-FR")} FCFA
+                  </div>
                   <button
-                    id={`cart-minus-${item.id}`}
-                    onClick={() => updateQty(item.id, item.qty - 1)}
-                    className="w-8 h-8 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#2D2D2D] flex items-center justify-center cursor-pointer transition-colors hover:border-[#E8181B] dark:hover:border-[#E8181B] text-[#1A1A1A] dark:text-white"
+                    id={`cart-remove-${item.id}`}
+                    onClick={() => removeItem(item.id)}
+                    className="w-9 h-9 rounded-full bg-red-500/10 border-none flex items-center justify-center cursor-pointer transition-colors hover:bg-red-500/20 text-red-500"
                   >
-                    <Minus size={14} />
-                  </button>
-                  <span className="font-['Barlow_Condensed'] font-extrabold text-[18px] min-w-[20px] text-center text-[#1A1A1A] dark:text-white">
-                    {item.qty}
-                  </span>
-                  <button
-                    id={`cart-plus-${item.id}`}
-                    onClick={() => updateQty(item.id, item.qty + 1)}
-                    className="w-8 h-8 rounded-full bg-[#E8181B] border-none flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
-                  >
-                    <Plus size={14} color="white" strokeWidth={2.5} />
+                    <Trash2 size={15} />
                   </button>
                 </div>
-                <div className="font-['Barlow_Condensed'] font-extrabold text-[17px] text-[#1A1A1A] dark:text-white min-w-[90px] text-right">
-                  {(item.price * item.qty).toLocaleString("fr-FR")} FCFA
-                </div>
-                <button
-                  id={`cart-remove-${item.id}`}
-                  onClick={() => removeItem(item.id)}
-                  className="w-9 h-9 rounded-full bg-red-500/10 border-none flex items-center justify-center cursor-pointer transition-colors hover:bg-red-500/20 text-red-500"
-                >
-                  <Trash2 size={15} />
-                </button>
               </div>
             ))}
           </div>
         </div>
 
         {/* Right column - Summary */}
-        <div className="cart-summary sticky top-[90px]">
+        <div className="sticky top-[90px] w-full">
           <div className="bg-white dark:bg-[#1A1A1A] rounded-[20px] p-7 shadow-[0_4px_24px_rgba(0,0,0,0.1)] border border-gray-100 dark:border-[#2D2D2D]">
             <h3 className="font-['Barlow_Condensed'] font-black text-[24px] uppercase text-[#1A1A1A] dark:text-white m-0 mb-6 tracking-tight">
               Récapitulatif
@@ -226,18 +238,6 @@ export default function CartPageContent() {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .cart-layout {
-            grid-template-columns: 1fr !important;
-          }
-          .cart-summary {
-            position: relative !important;
-            top: 0 !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

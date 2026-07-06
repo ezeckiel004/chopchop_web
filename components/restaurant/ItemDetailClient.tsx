@@ -61,7 +61,7 @@ export default function ItemDetailClient({ slug, itemId }: { slug: string, itemI
           <ArrowLeft className="w-5 h-5" />
         </Link>
         <div className="font-bold text-gray-900 dark:text-white">{restaurant.name}</div>
-        <Link href="/panier" className="relative p-2 text-gray-900 dark:text-white hover:text-theme transition-colors">
+        <Link href={`/${slug}/panier`} className="relative p-2 text-gray-900 dark:text-white hover:text-theme transition-colors">
           <ShoppingCart className="w-6 h-6" />
           {cartStore.items.length > 0 && (
             <span className="absolute -top-1 -right-1 bg-theme text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full" style={{ backgroundColor: themeColor }}>
