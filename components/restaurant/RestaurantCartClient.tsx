@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag } from "lucide-react";
-import { API_URL } from "@/store/auth";
+import { API_URL, useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
+import AuthModal from "@/components/public/AuthModal";
 
 const deliveryOptions = [
   { id: "sur-place", label: "Sur place", icon: "🪑", price: 0, time: "Immédiat" },
@@ -28,14 +29,28 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const [isCheckout, setIsCheckout] = useState(false);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+
+  const { isAuthenticated, accessToken, user } = useAuthStore();
 
   const handleCheckout = async () => {
+    // Demander l'auth si non connecté
+    if (!isAuthenticated || !accessToken) {
+      setAuthModalOpen(true);
+      return;
+    }
+
     setIsCheckout(true);
     try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+
       const res = await fetch(`${API_URL}/restaurants/${slug}/orders`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify({
+          customerId: user?.id,
+          customerName: user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Client',
           items,
           totalAmount: finalTotal,
           orderMode: deliveryMode,
@@ -325,11 +340,18 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                   ) : (
                     <>
                       <ShoppingBag size={18} />
-                      Valider et payer (Simulation)
+                      {isAuthenticated ? "Valider et payer" : "Se connecter pour commander"}
                       <ArrowRight size={16} />
                     </>
                   )}
                 </button>
+
+                <AuthModal
+                  isOpen={authModalOpen}
+                  onClose={() => setAuthModalOpen(false)}
+                  onSuccess={() => setAuthModalOpen(false)}
+                  reason="Connectez-vous pour valider votre commande"
+                />
 
                 <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center mt-3">
                   🔒 Paiement sécurisé · Mobile Money · Carte

@@ -74,10 +74,14 @@ export default function Header() {
             ))}
             {isAuthenticated ? (
               <Link
-                href={user?.role === "SUPERADMIN" ? "/admin/restaurants" : "/dashboard"}
+                href={
+                  user?.role === "SUPERADMIN" ? "/admin/restaurants" :
+                  user?.role === "CLIENT" ? "/compte/commandes" :
+                  "/dashboard"
+                }
                 className="font-body font-semibold text-[15px] text-[#E8181B] flex items-center gap-1.5 hover:text-[#C41114] transition-colors"
               >
-                <User size={18} /> Tableau de Bord
+                <User size={18} /> {user?.role === "CLIENT" ? "Mon compte" : "Tableau de Bord"}
               </Link>
             ) : (
               <Link
@@ -155,11 +159,15 @@ export default function Header() {
 
           {isAuthenticated ? (
             <Link
-              href={user?.role === "SUPERADMIN" ? "/admin/restaurants" : "/dashboard"}
+              href={
+                user?.role === "SUPERADMIN" ? "/admin/restaurants" :
+                user?.role === "CLIENT" ? "/compte/commandes" :
+                "/dashboard"
+              }
               onClick={closeMobile}
               className="font-body font-semibold text-[17px] text-[#E8181B] hover:bg-red-50 p-3 rounded-xl flex items-center gap-3 transition-colors"
             >
-              <User size={20} /> Tableau de Bord
+              <User size={20} /> {user?.role === "CLIENT" ? "Mon compte" : "Tableau de Bord"}
             </Link>
           ) : (
             <Link

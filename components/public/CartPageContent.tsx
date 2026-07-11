@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag } from "lucide-react";
 import { useCartStore } from "@/store/cart";
+import { useAuthStore } from "@/store/auth";
+import AuthModal from "@/components/public/AuthModal";
 
 const deliveryOptions = [
   { id: "sur-place", label: "Sur place", icon: "🪑", price: 0, time: "Immédiat" },
@@ -18,6 +20,50 @@ export default function CartPageContent() {
   const [deliveryMode, setDeliveryMode] = useState("emporter");
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const { isAuthenticated, user, accessToken } = useAuthStore();
+  const [isCheckout, setIsCheckout] = useState(false);
+
+  const handleCheckout = async () => {
+    const isClient = isAuthenticated && (user?.role === "CLIENT" || user?.role === null);
+    if (!isAuthenticated || (!isClient && user?.role !== "CLIENT")) {
+      setAuthModalOpen(true);
+      return;
+    }
+
+    // Le panier global ne sait pas nécessairement de quel restaurant viennent les articles.
+    // Idéalement on prend le premier ou on stocke le restaurant dans le panier.
+    // Pour l'instant, on prend 'le-bistrot' par défaut.
+    setIsCheckout(true);
+    try {
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+
+      const res = await fetch(`${API_URL}/restaurants/le-bistrot/orders`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          customerId: user?.id,
+          customerName: user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Client',
+          items,
+          totalAmount: finalTotal,
+          orderMode: deliveryMode,
+          paymentMethod: 'MOBILE_MONEY',
+        })
+      });
+
+      if (res.ok) {
+        clearCart();
+        window.location.href = "/compte/commandes";
+      } else {
+        alert("Erreur lors de la validation de la commande");
+      }
+    } catch (e) {
+      alert("Erreur réseau");
+    } finally {
+      setIsCheckout(false);
+    }
+  };
 
   const deliveryFee = deliveryOptions.find((d) => d.id === deliveryMode)?.price || 0;
   const finalTotal = total + deliveryFee - discount;
@@ -222,15 +268,29 @@ export default function CartPageContent() {
               </div>
             </div>
 
-            {/* CTA */}
             <button
               id="cart-checkout-btn"
-              className="w-full flex items-center justify-center gap-2 p-4 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white rounded-full font-inter font-bold text-[15px] border-none cursor-pointer shadow-[0_8px_24px_rgba(232,24,27,0.3)] transition-transform hover:scale-[1.02]"
+              onClick={handleCheckout}
+              disabled={isCheckout}
+              className="w-full flex items-center justify-center gap-2 p-4 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white rounded-full font-inter font-bold text-[15px] border-none cursor-pointer shadow-[0_8px_24px_rgba(232,24,27,0.3)] transition-transform hover:scale-[1.02] disabled:opacity-70 disabled:hover:scale-100"
             >
-              <ShoppingBag size={18} />
-              Valider ma commande
-              <ArrowRight size={16} />
+              {isCheckout ? (
+                <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              ) : (
+                <>
+                  <ShoppingBag size={18} />
+                  {isAuthenticated ? "Valider ma commande" : "Se connecter pour commander"}
+                  <ArrowRight size={16} />
+                </>
+              )}
             </button>
+
+            <AuthModal
+              isOpen={authModalOpen}
+              onClose={() => setAuthModalOpen(false)}
+              onSuccess={() => setAuthModalOpen(false)}
+              reason="Connectez-vous pour valider votre commande"
+            />
 
             <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center mt-3 font-inter">
               🔒 Paiement sécurisé · Mobile Money · Carte

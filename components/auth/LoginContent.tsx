@@ -28,6 +28,8 @@ export default function LoginContent() {
         window.location.href = "/admin/restaurants";
       } else if (role === "MANAGER" || role === "STAFF") {
         window.location.href = "/dashboard/commandes";
+      } else if (role === "CLIENT") {
+        window.location.href = "/compte/commandes";
       } else {
         window.location.href = "/";
       }

@@ -32,6 +32,8 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
           window.location.href = "/admin/restaurants";
         } else if (userRole === "STAFF" || userRole === "MANAGER") {
           window.location.href = "/dashboard/commandes";
+        } else if (userRole === "CLIENT") {
+          window.location.href = "/compte/commandes";
         } else {
           window.location.href = "/";
         }
