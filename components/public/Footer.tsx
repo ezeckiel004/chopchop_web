@@ -1,8 +1,9 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Share2, MessageCircle, Globe, MapPin, Phone, Mail } from "lucide-react";
+import { Share2, MessageCircle, Globe, MapPin, Phone, Mail, ArrowUp } from "lucide-react";
 
 const footerLinks = {
   "Plateforme": [
@@ -25,6 +26,24 @@ const footerLinks = {
 };
 
 export default function Footer() {
+  const [showScroll, setShowScroll] = useState(false);
+
+  useEffect(() => {
+    const checkScrollTop = () => {
+      if (!showScroll && window.scrollY > 400) {
+        setShowScroll(true);
+      } else if (showScroll && window.scrollY <= 400) {
+        setShowScroll(false);
+      }
+    };
+    window.addEventListener('scroll', checkScrollTop);
+    return () => window.removeEventListener('scroll', checkScrollTop);
+  }, [showScroll]);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <footer className="bg-[#1A1A1A] text-white pt-16">
       <div className="max-w-[1280px] mx-auto px-6">
@@ -122,11 +141,22 @@ export default function Footer() {
           <p className="text-[13px] text-white/40 font-body m-0">
             © 2026 ChopChop Africa. Tous droits réservés.
           </p>
-          <p className="text-[13px] text-white/40 font-body m-0">
-            Fait avec ❤️ en Afrique pour l'Afrique
-          </p>
+          <div className="flex gap-4">
+            {/* Links or empty space can go here if needed */}
+          </div>
         </div>
       </div>
+
+      {/* Floating Scroll to Top Button */}
+      <button
+        onClick={scrollToTop}
+        className={`fixed bottom-6 right-6 z-50 p-3.5 rounded-full bg-[#E8181B] text-white shadow-[0_4px_14px_rgba(232,24,27,0.4)] hover:-translate-y-1 transition-all duration-300 ${
+          showScroll ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
+        }`}
+        aria-label="Retour en haut"
+      >
+        <ArrowUp size={22} />
+      </button>
     </footer>
   );
 }
