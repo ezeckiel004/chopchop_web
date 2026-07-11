@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  ShoppingBag, User, Star, LogOut, Menu, X, ChevronRight, Home
+  ShoppingBag, User, Star, LogOut, Menu, X, ChevronRight, Home, Settings
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -14,6 +14,7 @@ const navItems = [
   { icon: <ShoppingBag size={20} />, label: "Mes commandes", href: "/compte/commandes" },
   { icon: <User size={20} />, label: "Mon profil", href: "/compte/profil" },
   { icon: <Star size={20} />, label: "Mes points", href: "/compte/fidelite" },
+  { icon: <Settings size={20} />, label: "Paramètres", href: "/compte/parametres" },
 ];
 
 export default function ClientLayout({ children }: { children: React.ReactNode }) {
