@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag } from "lucide-react";
 import { useCartStore } from "@/store/cart";
-import { useAuthStore } from "@/store/auth";
+import { useAuthStore, API_URL } from "@/store/auth";
 import AuthModal from "@/components/public/AuthModal";
 
 const deliveryOptions = [
