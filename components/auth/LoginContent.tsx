@@ -73,7 +73,7 @@ export default function LoginContent() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="kantchiezeckiel@gmail.com"
+                placeholder="exemple@email.com"
                 className="w-full py-3 pr-3.5 pl-10 rounded-xl border-1.5 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white font-body text-sm outline-none transition-colors focus:border-[#E8181B] dark:focus:border-[#E8181B] placeholder:text-gray-400 dark:placeholder:text-gray-600"
               />
             </div>
@@ -127,11 +127,7 @@ export default function LoginContent() {
         </Link>
       </div>
 
-      {/* Helper text for the prompt */}
-      <div className="mt-6 text-center text-xs text-gray-500 dark:text-gray-400 font-body bg-white dark:bg-[#1A1A1A] p-3 rounded-xl border border-dashed border-gray-200 dark:border-gray-700">
-        <p className="font-semibold mb-1">Accès Super Admin :</p>
-        <p className="my-0.5"><code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">kantchiezeckiel@gmail.com</code> / <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">ChopChop2026!</code></p>
-      </div>
+
     </div>
   );
 }
