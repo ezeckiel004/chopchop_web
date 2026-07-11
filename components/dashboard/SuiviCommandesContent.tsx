@@ -1,0 +1,799 @@
+"use client";
+
+import { useState, useEffect, useCallback, useRef } from "react";
+import {
+  RefreshCw, Filter, Printer, Wifi, WifiOff, Bell, BellOff,
+  ChevronDown, ChevronUp, X, Eye, Clock, CheckCircle2,
+  ShoppingBag, Bike, UtensilsCrossed, Package, AlertCircle
+} from "lucide-react";
+import { useAuthStore, API_URL } from "@/store/auth";
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+type OrderStatus = "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED";
+type OrderMode = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
+
+interface OrderItem {
+  id: string;
+  productNameSnapshot: string;
+  quantity: number;
+  unitPriceSnapshot: number;
+}
+
+interface Order {
+  id: string;
+  orderNumber: string;
+  customerName: string;
+  customer?: { firstName: string; lastName: string } | null;
+  status: OrderStatus;
+  orderMode: OrderMode;
+  totalAmount: number;
+  items: OrderItem[];
+  createdAt: string;
+  updatedAt: string;
+  paymentMethod: string;
+}
+
+// ─── Constants ────────────────────────────────────────────────────────────────
+
+const STATUS_CONFIG: Record<OrderStatus, { label: string; emoji: string; bg: string; text: string; border: string; next: OrderStatus | null }> = {
+  PENDING:    { label: "Reçue",         emoji: "📥", bg: "bg-amber-50 dark:bg-amber-900/20",    text: "text-amber-700 dark:text-amber-400",   border: "border-amber-200 dark:border-amber-700",   next: "PREPARING" },
+  PREPARING:  { label: "En préparation",emoji: "🍳", bg: "bg-blue-50 dark:bg-blue-900/20",      text: "text-blue-700 dark:text-blue-400",     border: "border-blue-200 dark:border-blue-700",     next: "READY"     },
+  READY:      { label: "Prête",         emoji: "✅", bg: "bg-emerald-50 dark:bg-emerald-900/20",text: "text-emerald-700 dark:text-emerald-400",border: "border-emerald-200 dark:border-emerald-700",next: "DELIVERED" },
+  DELIVERED:  { label: "Livrée",        emoji: "🛵", bg: "bg-gray-100 dark:bg-gray-800",        text: "text-gray-600 dark:text-gray-400",     border: "border-gray-200 dark:border-gray-700",     next: null        },
+  CANCELLED:  { label: "Annulée",       emoji: "❌", bg: "bg-red-50 dark:bg-red-900/20",        text: "text-red-700 dark:text-red-400",       border: "border-red-200 dark:border-red-700",       next: null        },
+};
+
+const MODE_CONFIG: Record<OrderMode, { label: string; icon: React.ReactNode }> = {
+  DINE_IN:  { label: "Sur place",   icon: <UtensilsCrossed size={14} /> },
+  TAKEAWAY: { label: "À emporter",  icon: <Package size={14} /> },
+  DELIVERY: { label: "Livraison",   icon: <Bike size={14} /> },
+};
+
+const ACTIVE_STATUSES: OrderStatus[] = ["PENDING", "PREPARING", "READY"];
+const ALL_STATUSES: (OrderStatus | "ALL")[] = ["ALL", "PENDING", "PREPARING", "READY", "DELIVERED", "CANCELLED"];
+const ALL_MODES: (OrderMode | "ALL")[] = ["ALL", "DINE_IN", "TAKEAWAY", "DELIVERY"];
+
+// ─── IndexedDB helpers (hors-ligne) ──────────────────────────────────────────
+
+const DB_NAME = "chopchop_offline";
+const DB_VERSION = 1;
+const STORE_PENDING = "pending_status_updates";
+
+function openDB(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      req.result.createObjectStore(STORE_PENDING, { keyPath: "id", autoIncrement: true });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function savePendingUpdate(orderId: string, status: string) {
+  const db = await openDB();
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_PENDING, "readwrite");
+    tx.objectStore(STORE_PENDING).add({ orderId, status, queuedAt: new Date().toISOString() });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function getPendingUpdates(): Promise<Array<{ id: number; orderId: string; status: string }>> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_PENDING, "readonly");
+    const req = tx.objectStore(STORE_PENDING).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function removePendingUpdate(id: number) {
+  const db = await openDB();
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_PENDING, "readwrite");
+    tx.objectStore(STORE_PENDING).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+// ─── Ticket Print ─────────────────────────────────────────────────────────────
+
+function printTicket(order: Order) {
+  const customerName =
+    order.customerName ||
+    (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : "Client Inconnu");
+  const modeLabel = MODE_CONFIG[order.orderMode]?.label ?? order.orderMode;
+  const lines = order.items
+    .map((i) => `  ${i.quantity}x ${i.productNameSnapshot.padEnd(24)} ${(i.quantity * Number(i.unitPriceSnapshot)).toLocaleString("fr-FR")} F`)
+    .join("\n");
+
+  const ticketHtml = `
+    <html><head><title>Ticket #${order.orderNumber}</title>
+    <style>
+      body { font-family: 'Courier New', monospace; font-size: 13px; width: 300px; margin: auto; padding: 16px; }
+      h2 { text-align: center; font-size: 18px; margin: 0; letter-spacing: 2px; }
+      .sep { border-top: 1px dashed #000; margin: 8px 0; }
+      .row { display: flex; justify-content: space-between; }
+      .total { font-size: 16px; font-weight: bold; }
+      @media print { @page { margin: 0; } body { width: 100%; } }
+    </style></head>
+    <body>
+      <h2>🍴 ChopChop</h2>
+      <p style="text-align:center;font-size:11px;margin:2px 0">${new Date(order.createdAt).toLocaleString("fr-FR")}</p>
+      <div class="sep"></div>
+      <div class="row"><span><b>Commande :</b></span><span>${order.orderNumber}</span></div>
+      <div class="row"><span><b>Client :</b></span><span>${customerName}</span></div>
+      <div class="row"><span><b>Mode :</b></span><span>${modeLabel}</span></div>
+      <div class="row"><span><b>Paiement :</b></span><span>${order.paymentMethod}</span></div>
+      <div class="sep"></div>
+      <b>Articles :</b>
+      <pre style="margin:4px 0">${lines}</pre>
+      <div class="sep"></div>
+      <div class="row total"><span>TOTAL</span><span>${Number(order.totalAmount).toLocaleString("fr-FR")} FCFA</span></div>
+      <div class="sep"></div>
+      <p style="text-align:center;font-size:11px">Merci de votre commande !</p>
+    </body></html>
+  `;
+
+  const win = window.open("", "_blank", "width=380,height=600");
+  if (win) {
+    win.document.write(ticketHtml);
+    win.document.close();
+    win.focus();
+    win.print();
+    win.close();
+  }
+}
+
+// ─── Main Component ───────────────────────────────────────────────────────────
+
+export default function SuiviCommandesContent() {
+  const { accessToken } = useAuthStore();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [isOnline, setIsOnline] = useState(true);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [newOrderAlert, setNewOrderAlert] = useState(false);
+  const [newOrderCount, setNewOrderCount] = useState(0);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
+  const [showFilters, setShowFilters] = useState(false);
+  const [filterStatus, setFilterStatus] = useState<OrderStatus | "ALL">("ALL");
+  const [filterMode, setFilterMode] = useState<OrderMode | "ALL">("ALL");
+  const [filterMinAmount, setFilterMinAmount] = useState("");
+  const [filterMaxAmount, setFilterMaxAmount] = useState("");
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [pendingSyncCount, setPendingSyncCount] = useState(0);
+  const [syncing, setSyncing] = useState(false);
+
+  const prevOrderIds = useRef<Set<string>>(new Set());
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // ── Sound alert ──────────────────────────────────────────────────────────────
+  const playAlert = useCallback(() => {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtxRef.current) {
+        audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+      const ctx = audioCtxRef.current;
+      const playTone = (freq: number, start: number, duration: number) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = freq;
+        osc.type = "sine";
+        gain.gain.setValueAtTime(0.3, ctx.currentTime + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + start + duration);
+        osc.start(ctx.currentTime + start);
+        osc.stop(ctx.currentTime + start + duration);
+      };
+      playTone(523, 0, 0.2);
+      playTone(659, 0.22, 0.2);
+      playTone(784, 0.44, 0.3);
+    } catch (e) {
+      console.warn("Audio playback failed", e);
+    }
+  }, [soundEnabled]);
+
+  // ── Fetch live orders ─────────────────────────────────────────────────────────
+  const fetchOrders = useCallback(async (showLoading = false) => {
+    if (!accessToken) return;
+    if (showLoading) setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (filterStatus !== "ALL") params.set("status", filterStatus);
+      if (filterMode !== "ALL") params.set("mode", filterMode);
+      if (filterMinAmount) params.set("minAmount", filterMinAmount);
+      if (filterMaxAmount) params.set("maxAmount", filterMaxAmount);
+
+      const res = await fetch(`${API_URL}/manager/orders/live?${params}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) throw new Error("Erreur réseau");
+      const data: Order[] = await res.json();
+
+      // Detect new orders
+      const fetchedIds = new Set(data.map((o) => o.id));
+      if (prevOrderIds.current.size > 0) {
+        const newIds = [...fetchedIds].filter((id) => !prevOrderIds.current.has(id));
+        if (newIds.length > 0) {
+          setNewOrderAlert(true);
+          setNewOrderCount(newIds.length);
+          playAlert();
+          setTimeout(() => setNewOrderAlert(false), 5000);
+        }
+      }
+      prevOrderIds.current = fetchedIds;
+
+      setOrders(data);
+      setIsOnline(true);
+      setLastSync(new Date());
+    } catch {
+      setIsOnline(false);
+      // Load cached orders from IndexedDB if offline
+      try {
+        const pending = await getPendingUpdates();
+        setPendingSyncCount(pending.length);
+      } catch {}
+    } finally {
+      setLoading(false);
+    }
+  }, [accessToken, filterStatus, filterMode, filterMinAmount, filterMaxAmount, playAlert]);
+
+  // ── Sync pending offline updates ──────────────────────────────────────────────
+  const syncPendingUpdates = useCallback(async () => {
+    if (!accessToken || syncing) return;
+    setSyncing(true);
+    try {
+      const pending = await getPendingUpdates();
+      for (const update of pending) {
+        try {
+          const res = await fetch(`${API_URL}/manager/orders/${update.orderId}/status`, {
+            method: "PATCH",
+            headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ status: update.status }),
+          });
+          if (res.ok) await removePendingUpdate(update.id);
+        } catch {}
+      }
+      const remaining = await getPendingUpdates();
+      setPendingSyncCount(remaining.length);
+      if (remaining.length === 0) await fetchOrders();
+    } finally {
+      setSyncing(false);
+    }
+  }, [accessToken, syncing, fetchOrders]);
+
+  // ── Update order status ───────────────────────────────────────────────────────
+  const updateStatus = useCallback(async (orderId: string, newStatus: OrderStatus) => {
+    if (!accessToken) return;
+    setUpdatingId(orderId);
+
+    // Optimistic update
+    setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status: newStatus } : o));
+
+    try {
+      const res = await fetch(`${API_URL}/manager/orders/${orderId}/status`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (!res.ok) throw new Error();
+      setIsOnline(true);
+    } catch {
+      // Save to IndexedDB for offline sync
+      try {
+        await savePendingUpdate(orderId, newStatus);
+        const pending = await getPendingUpdates();
+        setPendingSyncCount(pending.length);
+      } catch {}
+      setIsOnline(false);
+    } finally {
+      setUpdatingId(null);
+    }
+  }, [accessToken]);
+
+  // ── Online/Offline detection ──────────────────────────────────────────────────
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      syncPendingUpdates();
+    };
+    const handleOffline = () => setIsOnline(false);
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [syncPendingUpdates]);
+
+  // ── Load pending count on mount ───────────────────────────────────────────────
+  useEffect(() => {
+    getPendingUpdates().then((p) => setPendingSyncCount(p.length)).catch(() => {});
+  }, []);
+
+  // ── Initial fetch ─────────────────────────────────────────────────────────────
+  useEffect(() => {
+    fetchOrders(true);
+  }, [fetchOrders]);
+
+  // ── Polling every 12 seconds ──────────────────────────────────────────────────
+  useEffect(() => {
+    if (pollingRef.current) clearInterval(pollingRef.current);
+    pollingRef.current = setInterval(() => fetchOrders(false), 12000);
+    return () => { if (pollingRef.current) clearInterval(pollingRef.current); };
+  }, [fetchOrders]);
+
+  // ── Derived data ──────────────────────────────────────────────────────────────
+  const activeOrders = orders.filter((o) => ACTIVE_STATUSES.includes(o.status));
+  const allOrders = orders;
+
+  const counts: Record<string, number> = { ALL: allOrders.length };
+  ALL_STATUSES.forEach((s) => { if (s !== "ALL") counts[s] = allOrders.filter((o) => o.status === s).length; });
+
+  // ─── Render ───────────────────────────────────────────────────────────────────
+  return (
+    <div className="min-h-screen bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white font-sans pb-10">
+      
+      {/* ── New order alert banner ── */}
+      {newOrderAlert && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 bg-gradient-to-r from-red-600 to-orange-500 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-red-500/40 animate-bounce">
+          <Bell size={22} className="animate-pulse" />
+          <span className="font-bold text-lg">
+            🎉 {newOrderCount} nouvelle{newOrderCount > 1 ? "s" : ""} commande{newOrderCount > 1 ? "s" : ""} !
+          </span>
+          <button onClick={() => setNewOrderAlert(false)} className="ml-2 opacity-70 hover:opacity-100"><X size={18} /></button>
+        </div>
+      )}
+
+      {/* ── Header ── */}
+      <div className="bg-white dark:bg-[#1A1A1A] border-b border-gray-200 dark:border-[#2D2D2D] px-6 py-5 sticky top-0 z-30 shadow-sm">
+        <div className="max-w-7xl mx-auto flex flex-wrap gap-4 items-center justify-between">
+          <div>
+            <h1 className="font-extrabold text-3xl uppercase tracking-tight font-['Barlow_Condensed',sans-serif] text-gray-900 dark:text-white">
+              Suivi des commandes
+            </h1>
+            <div className="flex items-center gap-3 mt-1">
+              {isOnline ? (
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                  <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+                  <Wifi size={13} /> En ligne
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5 text-xs font-semibold text-orange-500">
+                  <WifiOff size={13} /> Hors-ligne
+                  {pendingSyncCount > 0 && <span className="bg-orange-100 dark:bg-orange-900/30 text-orange-600 px-1.5 py-0.5 rounded text-[10px] font-bold">{pendingSyncCount} en attente</span>}
+                </span>
+              )}
+              {lastSync && (
+                <span className="text-xs text-gray-400">
+                  Mis à jour {lastSync.toLocaleTimeString("fr-FR")}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Sync pending button */}
+            {pendingSyncCount > 0 && isOnline && (
+              <button
+                onClick={syncPendingUpdates}
+                disabled={syncing}
+                className="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-60"
+              >
+                <RefreshCw size={15} className={syncing ? "animate-spin" : ""} />
+                Synchroniser ({pendingSyncCount})
+              </button>
+            )}
+
+            {/* Sound toggle */}
+            <button
+              onClick={() => setSoundEnabled((v) => !v)}
+              title={soundEnabled ? "Désactiver l'alerte sonore" : "Activer l'alerte sonore"}
+              className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center transition-all ${
+                soundEnabled
+                  ? "border-emerald-300 bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30"
+                  : "border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-400"
+              }`}
+            >
+              {soundEnabled ? <Bell size={16} /> : <BellOff size={16} />}
+            </button>
+
+            {/* Filter toggle */}
+            <button
+              onClick={() => setShowFilters((v) => !v)}
+              className={`px-4 py-2 rounded-xl border-2 text-sm font-semibold flex items-center gap-2 transition-all ${
+                showFilters || filterStatus !== "ALL" || filterMode !== "ALL" || filterMinAmount || filterMaxAmount
+                  ? "border-red-500 bg-red-50 dark:bg-red-900/20 text-red-600"
+                  : "border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-400"
+              }`}
+            >
+              <Filter size={16} /> Filtres
+              {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+            </button>
+
+            {/* Manual refresh */}
+            <button
+              onClick={() => fetchOrders(false)}
+              className="w-10 h-10 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-400 flex items-center justify-center hover:border-red-400 hover:text-red-600 transition-all"
+              title="Actualiser"
+            >
+              <RefreshCw size={16} />
+            </button>
+          </div>
+        </div>
+
+        {/* ── Filters panel ── */}
+        {showFilters && (
+          <div className="max-w-7xl mx-auto mt-4 p-4 bg-gray-50 dark:bg-[#111111] rounded-2xl border border-gray-200 dark:border-[#2D2D2D] grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {/* Status filter */}
+            <div>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Statut</label>
+              <select
+                value={filterStatus}
+                onChange={(e) => setFilterStatus(e.target.value as any)}
+                className="w-full py-2 px-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-sm font-semibold focus:outline-none focus:border-red-400 transition-colors"
+              >
+                {ALL_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {s === "ALL" ? "Tous les statuts" : `${STATUS_CONFIG[s as OrderStatus].emoji} ${STATUS_CONFIG[s as OrderStatus].label}`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Mode filter */}
+            <div>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Mode</label>
+              <select
+                value={filterMode}
+                onChange={(e) => setFilterMode(e.target.value as any)}
+                className="w-full py-2 px-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-sm font-semibold focus:outline-none focus:border-red-400 transition-colors"
+              >
+                {ALL_MODES.map((m) => (
+                  <option key={m} value={m}>
+                    {m === "ALL" ? "Tous les modes" : MODE_CONFIG[m as OrderMode].label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Min amount */}
+            <div>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Montant min (FCFA)</label>
+              <input
+                type="number"
+                value={filterMinAmount}
+                onChange={(e) => setFilterMinAmount(e.target.value)}
+                placeholder="0"
+                className="w-full py-2 px-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-sm font-semibold focus:outline-none focus:border-red-400 transition-colors"
+              />
+            </div>
+
+            {/* Max amount */}
+            <div>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Montant max (FCFA)</label>
+              <input
+                type="number"
+                value={filterMaxAmount}
+                onChange={(e) => setFilterMaxAmount(e.target.value)}
+                placeholder="∞"
+                className="w-full py-2 px-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-sm font-semibold focus:outline-none focus:border-red-400 transition-colors"
+              />
+            </div>
+
+            <div className="col-span-2 sm:col-span-4 flex gap-2 justify-end">
+              <button
+                onClick={() => { setFilterStatus("ALL"); setFilterMode("ALL"); setFilterMinAmount(""); setFilterMaxAmount(""); }}
+                className="px-4 py-2 rounded-xl border border-gray-200 dark:border-[#2D2D2D] text-sm font-semibold text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#2D2D2D] transition-colors"
+              >
+                Réinitialiser
+              </button>
+              <button
+                onClick={() => { setShowFilters(false); fetchOrders(false); }}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition-colors"
+              >
+                Appliquer
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+
+        {/* ── Status count pills ── */}
+        <div className="flex gap-2 flex-wrap mb-6">
+          {(["PENDING", "PREPARING", "READY"] as OrderStatus[]).map((s) => {
+            const cfg = STATUS_CONFIG[s];
+            return (
+              <button
+                key={s}
+                onClick={() => setFilterStatus(filterStatus === s ? "ALL" : s)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-full border-2 text-sm font-bold transition-all ${
+                  filterStatus === s
+                    ? `${cfg.bg} ${cfg.text} ${cfg.border}`
+                    : "border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-400 hover:border-gray-300"
+                }`}
+              >
+                <span>{cfg.emoji}</span>
+                <span>{cfg.label}</span>
+                <span className={`min-w-[22px] h-5 flex items-center justify-center rounded-full text-xs px-1.5 font-black ${cfg.bg} ${cfg.text}`}>
+                  {counts[s] ?? 0}
+                </span>
+              </button>
+            );
+          })}
+          <span className="flex items-center ml-auto text-sm font-medium text-gray-400">{allOrders.length} total</span>
+        </div>
+
+        {/* ── Offline warning ── */}
+        {!isOnline && (
+          <div className="mb-6 flex items-center gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 text-orange-700 dark:text-orange-400 rounded-2xl px-5 py-4">
+            <AlertCircle size={20} />
+            <div>
+              <p className="font-bold text-sm">Mode hors-ligne actif</p>
+              <p className="text-xs mt-0.5">Les commandes affichées sont en cache local. Les changements de statut seront synchronisés dès le retour de la connexion.</p>
+            </div>
+          </div>
+        )}
+
+        {/* ── Loading skeleton ── */}
+        {loading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {[1,2,3,4,5,6].map((i) => (
+              <div key={i} className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-gray-100 dark:border-[#2D2D2D] p-5 animate-pulse">
+                <div className="h-4 bg-gray-200 dark:bg-[#2D2D2D] rounded w-1/3 mb-3" />
+                <div className="h-3 bg-gray-100 dark:bg-[#2D2D2D] rounded w-2/3 mb-2" />
+                <div className="h-8 bg-gray-100 dark:bg-[#2D2D2D] rounded w-full mt-4" />
+              </div>
+            ))}
+          </div>
+        ) : allOrders.length === 0 ? (
+          <div className="text-center py-24 text-gray-400">
+            <ShoppingBag size={56} className="mx-auto mb-4 opacity-30" />
+            <p className="font-bold text-xl">Aucune commande</p>
+            <p className="text-sm mt-1">Les nouvelles commandes apparaîtront ici en temps réel</p>
+          </div>
+        ) : (
+          /* ── Orders grid ── */
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            {allOrders.map((order) => {
+              const cfg = STATUS_CONFIG[order.status];
+              const nextStatus = cfg.next;
+              const modeCfg = MODE_CONFIG[order.orderMode];
+              const customerName =
+                order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : "Client Inconnu");
+              const isUpdating = updatingId === order.id;
+              const isActive = ACTIVE_STATUSES.includes(order.status);
+
+              return (
+                <div
+                  key={order.id}
+                  className={`relative bg-white dark:bg-[#1A1A1A] rounded-2xl border-2 ${cfg.border} shadow-sm hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden ${
+                    isActive ? "ring-1 ring-inset " + cfg.border : ""
+                  }`}
+                >
+                  {/* Status strip */}
+                  <div className={`h-1.5 w-full ${order.status === "PENDING" ? "bg-amber-400" : order.status === "PREPARING" ? "bg-blue-500" : order.status === "READY" ? "bg-emerald-500" : order.status === "DELIVERED" ? "bg-gray-300" : "bg-red-400"}`} />
+
+                  <div className="p-5 flex flex-col gap-3 flex-1">
+                    {/* Top row */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="font-extrabold text-lg text-gray-900 dark:text-white font-['Barlow_Condensed',sans-serif]">
+                          #{order.orderNumber}
+                        </span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${cfg.bg} ${cfg.text} border ${cfg.border}`}>
+                            {cfg.emoji} {cfg.label}
+                          </span>
+                          <span className="flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
+                            {modeCfg?.icon} {modeCfg?.label}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <div className="font-extrabold text-xl text-gray-900 dark:text-white font-['Barlow_Condensed',sans-serif]">
+                          {Number(order.totalAmount).toLocaleString("fr-FR")}
+                          <span className="text-xs font-medium text-gray-400 ml-1">F</span>
+                        </div>
+                        <div className="text-[11px] text-gray-400 mt-0.5">
+                          {new Date(order.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Customer */}
+                    <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                      <div className="w-7 h-7 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 flex items-center justify-center font-bold text-xs shrink-0">
+                        {customerName.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="font-semibold truncate">{customerName}</span>
+                    </div>
+
+                    {/* Items preview */}
+                    <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
+                      <ul className="space-y-1">
+                        {order.items.slice(0, 3).map((item) => (
+                          <li key={item.id} className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-400">
+                            <span className="truncate">{item.quantity}× {item.productNameSnapshot}</span>
+                            <span className="font-bold ml-2 shrink-0">{(item.quantity * Number(item.unitPriceSnapshot)).toLocaleString("fr-FR")} F</span>
+                          </li>
+                        ))}
+                        {order.items.length > 3 && (
+                          <li className="text-xs text-gray-400 italic">+ {order.items.length - 3} autre(s)…</li>
+                        )}
+                      </ul>
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="flex items-center gap-2 mt-auto pt-1">
+                      {/* Next status button */}
+                      {nextStatus && (
+                        <button
+                          onClick={() => updateStatus(order.id, nextStatus)}
+                          disabled={isUpdating}
+                          className={`flex-1 py-2.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all disabled:opacity-60 disabled:cursor-not-allowed ${
+                            nextStatus === "PREPARING"
+                              ? "bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-500/20"
+                              : nextStatus === "READY"
+                              ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20"
+                              : "bg-gray-800 hover:bg-gray-900 dark:bg-white dark:hover:bg-gray-100 dark:text-black text-white"
+                          }`}
+                        >
+                          {isUpdating ? (
+                            <RefreshCw size={14} className="animate-spin" />
+                          ) : (
+                            <>
+                              <span>{STATUS_CONFIG[nextStatus].emoji}</span>
+                              <span>→ {STATUS_CONFIG[nextStatus].label}</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+                      {/* Detail */}
+                      <button
+                        onClick={() => setSelectedOrder(order)}
+                        className="w-10 h-10 rounded-xl border border-gray-200 dark:border-[#2D2D2D] flex items-center justify-center text-gray-500 dark:text-gray-400 hover:border-red-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all shrink-0"
+                        title="Voir les détails"
+                      >
+                        <Eye size={16} />
+                      </button>
+                      {/* Print */}
+                      <button
+                        onClick={() => printTicket(order)}
+                        className="w-10 h-10 rounded-xl border border-gray-200 dark:border-[#2D2D2D] flex items-center justify-center text-gray-500 dark:text-gray-400 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all shrink-0"
+                        title="Imprimer le ticket"
+                      >
+                        <Printer size={16} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* ── Order detail modal ── */}
+      {selectedOrder && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm"
+          onClick={() => setSelectedOrder(null)}
+        >
+          <div
+            className="bg-white dark:bg-[#1A1A1A] rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal header */}
+            <div className={`p-5 border-b border-gray-100 dark:border-[#2D2D2D] ${STATUS_CONFIG[selectedOrder.status].bg} flex justify-between items-center`}>
+              <div>
+                <h3 className="font-extrabold text-2xl font-['Barlow_Condensed',sans-serif] text-gray-900 dark:text-white">
+                  Commande #{selectedOrder.orderNumber}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+                  {new Date(selectedOrder.createdAt).toLocaleString("fr-FR")}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedOrder(null)}
+                className="w-9 h-9 rounded-full bg-white dark:bg-[#2D2D2D] border border-gray-200 dark:border-[#2D2D2D] flex items-center justify-center text-gray-500 hover:text-red-600 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-6 flex flex-col gap-5">
+              {/* Info row */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Statut</div>
+                  <div className={`font-bold text-sm ${STATUS_CONFIG[selectedOrder.status].text}`}>
+                    {STATUS_CONFIG[selectedOrder.status].emoji} {STATUS_CONFIG[selectedOrder.status].label}
+                  </div>
+                </div>
+                <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Mode</div>
+                  <div className="font-bold text-sm text-gray-700 dark:text-gray-300 flex items-center gap-1">
+                    {MODE_CONFIG[selectedOrder.orderMode]?.icon}
+                    {MODE_CONFIG[selectedOrder.orderMode]?.label}
+                  </div>
+                </div>
+                <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Paiement</div>
+                  <div className="font-bold text-sm text-gray-700 dark:text-gray-300">{selectedOrder.paymentMethod}</div>
+                </div>
+              </div>
+
+              {/* Customer */}
+              <div className="flex items-center gap-3 bg-gray-50 dark:bg-[#111111] rounded-xl p-4 border border-gray-100 dark:border-[#2D2D2D]">
+                <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 flex items-center justify-center font-black text-sm">
+                  {(selectedOrder.customerName || "?").charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Client</div>
+                  <div className="font-bold text-gray-900 dark:text-white">
+                    {selectedOrder.customerName || (selectedOrder.customer ? `${selectedOrder.customer.firstName} ${selectedOrder.customer.lastName}` : "Client Inconnu")}
+                  </div>
+                </div>
+              </div>
+
+              {/* Items */}
+              <div>
+                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Articles</div>
+                <div className="rounded-xl border border-gray-100 dark:border-[#2D2D2D] overflow-hidden">
+                  {selectedOrder.items.map((item, i) => (
+                    <div key={item.id} className={`flex items-center justify-between px-4 py-3 ${i % 2 === 0 ? "bg-gray-50 dark:bg-[#111111]" : "bg-white dark:bg-[#1A1A1A]"}`}>
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{item.quantity}× {item.productNameSnapshot}</span>
+                      <span className="text-sm font-bold text-gray-900 dark:text-white">{(item.quantity * Number(item.unitPriceSnapshot)).toLocaleString("fr-FR")} F</span>
+                    </div>
+                  ))}
+                  <div className="flex items-center justify-between px-4 py-3 bg-gray-900 dark:bg-white/10">
+                    <span className="font-bold text-white text-sm">Total</span>
+                    <span className="font-extrabold text-xl text-red-400 font-['Barlow_Condensed',sans-serif]">
+                      {Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Status progress + buttons */}
+              <div className="flex gap-2">
+                {STATUS_CONFIG[selectedOrder.status].next && (
+                  <button
+                    onClick={() => {
+                      const next = STATUS_CONFIG[selectedOrder.status].next!;
+                      updateStatus(selectedOrder.id, next);
+                      setSelectedOrder({ ...selectedOrder, status: next });
+                    }}
+                    className="flex-1 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-white font-bold text-sm hover:shadow-lg hover:shadow-red-500/30 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+                  >
+                    <span>{STATUS_CONFIG[STATUS_CONFIG[selectedOrder.status].next!].emoji}</span>
+                    <span>→ {STATUS_CONFIG[STATUS_CONFIG[selectedOrder.status].next!].label}</span>
+                  </button>
+                )}
+                <button
+                  onClick={() => printTicket(selectedOrder)}
+                  className="px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all flex items-center gap-2"
+                >
+                  <Printer size={16} /> Ticket
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

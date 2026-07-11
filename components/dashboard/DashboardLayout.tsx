@@ -20,7 +20,8 @@ import {
   Store,
   Gift,
   CreditCard,
-  HelpCircle
+  HelpCircle,
+  Radio
 } from "lucide-react";
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -30,6 +31,7 @@ import { useAuthStore, API_URL } from "@/store/auth";
 
 const navItems = [
   // { icon: <Store size={20} />, label: "Établissements", href: "/dashboard/etablissements", managerOnly: true },
+  { icon: <Radio size={20} />, label: "Suivi en direct", href: "/dashboard/suivi", managerOnly: false },
   { icon: <ShoppingBag size={20} />, label: "Commandes", href: "/dashboard/commandes", managerOnly: false },
   { icon: <LayoutGrid size={20} />, label: "Menu", href: "/dashboard/menu", managerOnly: false },
   { icon: <Tag size={20} />, label: "Promotions", href: "/dashboard/promotions", managerOnly: true },
