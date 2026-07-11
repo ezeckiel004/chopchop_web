@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { X, Phone, Lock, Eye, EyeOff, User, MapPin, ArrowRight, Loader2, CheckCircle } from "lucide-react";
+import { X, Phone, Lock, Eye, EyeOff, User, MapPin, ArrowRight, Loader2, CheckCircle, Mail } from "lucide-react";
 import { useAuthStore, API_URL } from "@/store/auth";
 
 interface AuthModalProps {
@@ -26,6 +26,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPwd, setShowPwd] = useState(false);
   const [registerError, setRegisterError] = useState("");
@@ -48,7 +49,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
     if (!isOpen) {
       setTab("login");
       setLoginPhone(""); setLoginPassword(""); setLoginError("");
-      setFirstName(""); setLastName(""); setPhone(""); setPassword("");
+      setFirstName(""); setLastName(""); setPhone(""); setPassword(""); setEmail("");
       setRegisterError(""); setLocationStep(false); setLocationGranted(null); setSuccess(false);
     }
   }, [isOpen]);
@@ -88,6 +89,8 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
     setRegisterError("");
     if (password.length < 6) { setRegisterError("Le mot de passe doit contenir au moins 6 caractères."); return; }
     if (!phone.trim()) { setRegisterError("Le numéro de téléphone est obligatoire."); return; }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email.trim())) { setRegisterError("Veuillez entrer une adresse email valide."); return; }
 
     // Passer à l'étape localisation
     setLocationStep(true);
@@ -113,6 +116,7 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           phone: phone.trim(),
+          email: email.trim(),
           password,
           role: "CLIENT",
           ...(coords ? { locationLat: coords.lat, locationLng: coords.lng } : {}),
@@ -365,6 +369,24 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Kouamé"
                   className="w-full px-3 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[#E8181B] transition-colors"
+                />
+              </div>
+            </div>
+
+            {/* Email */}
+            <div>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">
+                Adresse Email <span className="text-[#E8181B]">*</span>
+              </label>
+              <div className="relative">
+                <Mail size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="nom@exemple.com"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[#E8181B] transition-colors"
                 />
               </div>
             </div>
