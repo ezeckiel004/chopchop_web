@@ -31,6 +31,7 @@ export default function MenuDashContent() {
          setDishes(pData.map((p: any) => ({
            id: p.id,
            name: p.name,
+           description: p.description || "",
            category: p.category?.name || "Sans catégorie",
            categoryId: p.categoryId,
            price: Number(p.basePrice),
@@ -106,6 +107,7 @@ export default function MenuDashContent() {
 
       const payload = {
         name: currentDish?.name,
+        description: currentDish?.description || "",
         categoryId: currentDish?.categoryId || (categories.length > 0 ? categories[0].id : null),
         basePrice: currentDish?.price,
         stockQuantity: currentDish?.stock,
@@ -131,7 +133,7 @@ export default function MenuDashContent() {
 
   const openAddModal = () => {
     setModalMode("add");
-    setCurrentDish({ id: "", name: "", categoryId: "", price: 0, image: "", active: true, stock: 0 });
+    setCurrentDish({ id: "", name: "", description: "", categoryId: "", price: 0, image: "", active: true, stock: 0 });
     setIsModalOpen(true);
   };
 
@@ -347,6 +349,17 @@ export default function MenuDashContent() {
                     onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, name: e.target.value } : null)}
                     className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none"
                     placeholder="Ex: Burger Maison"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Description</label>
+                  <textarea
+                    rows={3}
+                    value={currentDish?.description || ""}
+                    onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, description: e.target.value } : null)}
+                    className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none resize-none"
+                    placeholder="Décrivez ce plat : ingrédients, goût, spécialités..."
                   />
                 </div>
                 

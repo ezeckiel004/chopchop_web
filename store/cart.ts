@@ -7,6 +7,7 @@ export interface CartItem {
   price: number;
   image: string;
   qty: number;
+  note?: string;
 }
 
 interface CartStore {
@@ -14,6 +15,7 @@ interface CartStore {
   addItem: (item: CartItem) => void;
   removeItem: (id: string) => void;
   updateQty: (id: string, qty: number) => void;
+  updateNote: (id: string, note: string) => void;
   clearCart: () => void;
   total: () => number;
 }
@@ -44,6 +46,11 @@ export const useCartStore = create<CartStore>()(
             items: get().items.map((i) => (i.id === id ? { ...i, qty } : i)),
           });
         }
+      },
+      updateNote: (id, note) => {
+        set({
+          items: get().items.map((i) => (i.id === id ? { ...i, note } : i)),
+        });
       },
       clearCart: () => set({ items: [] }),
       total: () =>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag } from "lucide-react";
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare } from "lucide-react";
 import { API_URL, useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import AuthModal from "@/components/public/AuthModal";
@@ -17,11 +17,12 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const [restaurant, setRestaurant] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  const { items, updateQty, removeItem, clearCart } = useCartStore();
+  const { items, updateQty, removeItem, clearCart, updateNote } = useCartStore();
   const total = useCartStore((s) => s.total());
   const [deliveryMode, setDeliveryMode] = useState("emporter");
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
+  const [openNoteId, setOpenNoteId] = useState<string | null>(null);
 
   const deliveryFee = deliveryOptions.find((d) => d.id === deliveryMode)?.price || 0;
   const finalTotal = total + deliveryFee - discount;
@@ -51,7 +52,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
         body: JSON.stringify({
           customerId: user?.id,
           customerName: user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Client',
-          items,
+          items: items.map(i => ({ ...i, note: i.note || undefined })),
           totalAmount: finalTotal,
           orderMode: deliveryMode,
           paymentMethod: 'MOBILE_MONEY',
@@ -213,17 +214,27 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                 {items.map((item) => (
                   <div
                     key={item.id}
-                    className="bg-white dark:bg-[#1A1A1A] rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-[#2D2D2D] flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                    className="bg-white dark:bg-[#1A1A1A] rounded-3xl p-4 shadow-sm border border-gray-100 dark:border-[#2D2D2D] flex flex-col gap-3"
                   >
-                    <div className="flex items-center gap-4 w-full sm:w-auto">
-                      <div className="w-[72px] h-[72px] rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-black">
-                        {item.image ? (
-                          <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-gray-300">Pas d'image</div>
-                        )}
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                      <div className="flex items-center gap-4 w-full sm:w-auto">
+                        <div className="w-[72px] h-[72px] rounded-xl overflow-hidden shrink-0 bg-gray-100 dark:bg-black">
+                          {item.image ? (
+                            <img src={item.image} alt={item.name} className="object-cover w-full h-full" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-gray-300">Pas d'image</div>
+                          )}
+                        </div>
+                        <div className="flex-1 sm:hidden">
+                          <h4 className="font-bold text-[17px] text-[#1A1A1A] dark:text-white m-0 mb-1">
+                            {item.name}
+                          </h4>
+                          <div className="font-extrabold text-[16px]" style={{ color: themeColor }}>
+                            {item.price.toLocaleString("fr-FR")} FCFA
+                          </div>
+                        </div>
                       </div>
-                      <div className="flex-1 sm:hidden">
+                      <div className="hidden sm:block flex-1">
                         <h4 className="font-bold text-[17px] text-[#1A1A1A] dark:text-white m-0 mb-1">
                           {item.name}
                         </h4>
@@ -231,44 +242,73 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                           {item.price.toLocaleString("fr-FR")} FCFA
                         </div>
                       </div>
-                    </div>
-                    <div className="hidden sm:block flex-1">
-                      <h4 className="font-bold text-[17px] text-[#1A1A1A] dark:text-white m-0 mb-1">
-                        {item.name}
-                      </h4>
-                      <div className="font-extrabold text-[16px]" style={{ color: themeColor }}>
-                        {item.price.toLocaleString("fr-FR")} FCFA
-                      </div>
-                    </div>
-                    {/* Qty controls */}
-                    <div className="flex items-center justify-between w-full sm:w-auto mt-2 sm:mt-0 gap-4">
-                      <div className="flex items-center gap-3">
+                      {/* Qty controls */}
+                      <div className="flex items-center justify-between w-full sm:w-auto mt-2 sm:mt-0 gap-4">
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => updateQty(item.id, item.qty - 1)}
+                            className="w-8 h-8 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#2D2D2D] flex items-center justify-center cursor-pointer transition-colors hover:border-theme text-[#1A1A1A] dark:text-white"
+                          >
+                            <Minus size={14} />
+                          </button>
+                          <span className="font-extrabold text-[18px] min-w-[20px] text-center text-[#1A1A1A] dark:text-white">
+                            {item.qty}
+                          </span>
+                          <button
+                            onClick={() => updateQty(item.id, item.qty + 1)}
+                            className="w-8 h-8 rounded-full border-none flex items-center justify-center cursor-pointer transition-transform hover:scale-110 text-white"
+                            style={{ backgroundColor: themeColor }}
+                          >
+                            <Plus size={14} strokeWidth={2.5} />
+                          </button>
+                        </div>
+                        <div className="font-extrabold text-[17px] text-[#1A1A1A] dark:text-white sm:min-w-[90px] text-right">
+                          {(item.price * item.qty).toLocaleString("fr-FR")} FCFA
+                        </div>
                         <button
-                          onClick={() => updateQty(item.id, item.qty - 1)}
-                          className="w-8 h-8 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#2D2D2D] flex items-center justify-center cursor-pointer transition-colors hover:border-theme text-[#1A1A1A] dark:text-white"
+                          onClick={() => removeItem(item.id)}
+                          className="w-9 h-9 rounded-full bg-red-500/10 border-none flex items-center justify-center cursor-pointer transition-colors hover:bg-red-500/20 text-red-500"
                         >
-                          <Minus size={14} />
+                          <Trash2 size={15} />
                         </button>
-                        <span className="font-extrabold text-[18px] min-w-[20px] text-center text-[#1A1A1A] dark:text-white">
-                          {item.qty}
-                        </span>
+                      </div>
+                    </div>
+
+                    {/* Note section per item */}
+                    <div className="border-t border-gray-100 dark:border-[#2D2D2D] pt-3">
+                      {openNoteId === item.id ? (
+                        <div className="animate-in slide-in-from-top-1 duration-150">
+                          <textarea
+                            rows={2}
+                            value={item.note || ""}
+                            onChange={(e) => updateNote(item.id, e.target.value)}
+                            placeholder="Instructions spéciales (sans oignons, bien cuit...)"
+                            className="w-full px-3.5 py-2.5 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-800 dark:text-white text-sm focus:outline-none resize-none transition-colors"
+                            style={{ borderColor: item.note ? themeColor : undefined }}
+                            onFocus={(e) => { e.currentTarget.style.borderColor = themeColor; }}
+                            onBlur={(e) => { if (!item.note) e.currentTarget.style.borderColor = ''; }}
+                            autoFocus
+                          />
+                          <button
+                            onClick={() => setOpenNoteId(null)}
+                            className="mt-1.5 text-xs font-semibold text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                          >
+                            Fermer
+                          </button>
+                        </div>
+                      ) : (
                         <button
-                          onClick={() => updateQty(item.id, item.qty + 1)}
-                          className="w-8 h-8 rounded-full border-none flex items-center justify-center cursor-pointer transition-transform hover:scale-110 text-white"
-                          style={{ backgroundColor: themeColor }}
+                          onClick={() => setOpenNoteId(item.id)}
+                          className="flex items-center gap-1.5 text-xs font-medium text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
                         >
-                          <Plus size={14} strokeWidth={2.5} />
+                          <MessageSquare size={12} />
+                          {item.note ? (
+                            <span className="italic text-gray-600 dark:text-gray-300 truncate max-w-[260px]">📝 {item.note}</span>
+                          ) : (
+                            <span>Ajouter des instructions spéciales</span>
+                          )}
                         </button>
-                      </div>
-                      <div className="font-extrabold text-[17px] text-[#1A1A1A] dark:text-white sm:min-w-[90px] text-right">
-                        {(item.price * item.qty).toLocaleString("fr-FR")} FCFA
-                      </div>
-                      <button
-                        onClick={() => removeItem(item.id)}
-                        className="w-9 h-9 rounded-full bg-red-500/10 border-none flex items-center justify-center cursor-pointer transition-colors hover:bg-red-500/20 text-red-500"
-                      >
-                        <Trash2 size={15} />
-                      </button>
+                      )}
                     </div>
                   </div>
                 ))}
