@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 
 import { ThemeProvider } from "@/components/ThemeProvider";
 import FloatingBottles from "@/components/FloatingBottles";
+import ErrorBoundary from "@/components/ui/ErrorBoundary";
 
 export default function RootLayout({
   children,
@@ -32,8 +33,10 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <FloatingBottles />
-          {children}
+          <ErrorBoundary>
+            <FloatingBottles />
+            {children}
+          </ErrorBoundary>
         </ThemeProvider>
       </body>
     </html>

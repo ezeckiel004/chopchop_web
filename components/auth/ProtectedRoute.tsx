@@ -21,21 +21,19 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
   useEffect(() => {
     if (!_hasHydrated) return;
 
-    // Basic protection logic relying on client store
     if (!isAuthenticated || !user) {
-      window.location.href = "/login";
+      router.push("/login");
     } else {
       const userRole = user.role?.toUpperCase()?.trim() || "";
       if (!allowedRolesStr.split(',').includes(userRole)) {
-        // User is authenticated but doesn't have the right role
         if (userRole === "SUPERADMIN") {
-          window.location.href = "/admin/restaurants";
+          router.push("/admin/restaurants");
         } else if (userRole === "STAFF" || userRole === "MANAGER") {
-          window.location.href = "/dashboard/commandes";
+          router.push("/dashboard/commandes");
         } else if (userRole === "CLIENT") {
-          window.location.href = "/compte/commandes";
+          router.push("/compte/commandes");
         } else {
-          window.location.href = "/";
+          router.push("/");
         }
       } else {
         setIsChecking(false);

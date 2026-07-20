@@ -12,6 +12,9 @@ export interface CartItem {
 
 interface CartStore {
   items: CartItem[];
+  restaurantSlug: string | null;
+  restaurantName: string | null;
+  setRestaurant: (slug: string, name: string) => void;
   addItem: (item: CartItem) => void;
   removeItem: (id: string) => void;
   updateQty: (id: string, qty: number) => void;
@@ -24,6 +27,9 @@ export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
       items: [],
+      restaurantSlug: null,
+      restaurantName: null,
+      setRestaurant: (slug, name) => set({ restaurantSlug: slug, restaurantName: name }),
       addItem: (item) => {
         const existing = get().items.find((i) => i.id === item.id);
         if (existing) {
@@ -36,8 +42,14 @@ export const useCartStore = create<CartStore>()(
           set({ items: [...get().items, { ...item, qty: 1 }] });
         }
       },
-      removeItem: (id) =>
-        set({ items: get().items.filter((i) => i.id !== id) }),
+      removeItem: (id) => {
+        const newItems = get().items.filter((i) => i.id !== id);
+        if (newItems.length === 0) {
+          set({ items: [], restaurantSlug: null, restaurantName: null });
+        } else {
+          set({ items: newItems });
+        }
+      },
       updateQty: (id, qty) => {
         if (qty <= 0) {
           get().removeItem(id);
@@ -52,7 +64,7 @@ export const useCartStore = create<CartStore>()(
           items: get().items.map((i) => (i.id === id ? { ...i, note } : i)),
         });
       },
-      clearCart: () => set({ items: [] }),
+      clearCart: () => set({ items: [], restaurantSlug: null, restaurantName: null }),
       total: () =>
         get().items.reduce((sum, item) => sum + item.price * item.qty, 0),
     }),

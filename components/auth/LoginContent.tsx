@@ -25,13 +25,13 @@ export default function LoginContent() {
       const user = useAuthStore.getState().user;
       const role = user?.role?.toUpperCase()?.trim();
       if (role === "SUPERADMIN") {
-        window.location.href = "/admin/restaurants";
+        router.push("/admin/restaurants");
       } else if (role === "MANAGER" || role === "STAFF") {
-        window.location.href = "/dashboard/commandes";
+        router.push("/dashboard/commandes");
       } else if (role === "CLIENT") {
-        window.location.href = "/compte/commandes";
+        router.push("/compte/commandes");
       } else {
-        window.location.href = "/";
+        router.push("/");
       }
     } else {
       setError("Identifiants incorrects. Veuillez réessayer.");
