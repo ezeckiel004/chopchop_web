@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Share2, Globe, Camera, MessageCircle, FileText, CheckCircle, Image as ImageIcon } from 'lucide-react';
 import { useAuthStore, API_URL } from "@/store/auth";
+import SafeHtml from "@/components/ui/SafeHtml";
 import dynamic from 'next/dynamic';
 import 'react-quill-new/dist/quill.snow.css';
 
@@ -192,9 +193,9 @@ export default function PostsContent() {
             <div className="p-5 flex-1 flex flex-col">
               <div className="text-xs text-gray-500 dark:text-gray-400 mb-2">{new Date(post.createdAt).toLocaleDateString()}</div>
               <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-2 line-clamp-1">{post.title}</h3>
-              <div 
+              <SafeHtml 
+                html={post.content} 
                 className="text-gray-600 dark:text-gray-300 text-sm line-clamp-3 mb-4 flex-1 prose prose-sm dark:prose-invert max-w-none" 
-                dangerouslySetInnerHTML={{ __html: post.content }} 
               />
               
               <div className="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-[#2D2D2D] mt-auto">

@@ -13,10 +13,12 @@ interface AuthState {
     avatarUrl?: string;
   } | null;
   accessToken: string | null;
+  refreshToken: string | null;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<boolean>;
   register: (data: any) => Promise<boolean>;
   logout: () => void;
+  refreshAccessToken: () => Promise<boolean>;
   _hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
 }
@@ -28,6 +30,7 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       accessToken: null,
+      refreshToken: null,
       isAuthenticated: false,
       _hasHydrated: false,
       setHasHydrated: (state) => set({ _hasHydrated: state }),
@@ -46,6 +49,7 @@ export const useAuthStore = create<AuthState>()(
           set({
             user: data.user,
             accessToken: data.accessToken,
+            refreshToken: data.refreshToken,
             isAuthenticated: true,
           });
           return true;
@@ -70,7 +74,32 @@ export const useAuthStore = create<AuthState>()(
         }
       },
 
-      logout: () => set({ user: null, accessToken: null, isAuthenticated: false }),
+      logout: () => set({ user: null, accessToken: null, refreshToken: null, isAuthenticated: false }),
+
+      refreshAccessToken: async () => {
+        const { refreshToken } = useAuthStore.getState();
+        if (!refreshToken) return false;
+
+        try {
+          const res = await fetch(`${API_URL}/auth/refresh`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refreshToken }),
+          });
+
+          if (!res.ok) return false;
+
+          const data = await res.json();
+          set({
+            accessToken: data.accessToken,
+            refreshToken: data.refreshToken,
+          });
+          return true;
+        } catch (error) {
+          console.error('Refresh token error:', error);
+          return false;
+        }
+      },
     }),
     {
       name: 'chopchop-auth',

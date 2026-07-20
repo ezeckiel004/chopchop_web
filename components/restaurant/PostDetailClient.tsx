@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { API_URL } from "@/store/auth";
+import SafeHtml from "@/components/ui/SafeHtml";
 
 export default function PostDetailClient({ slug, postId }: { slug: string, postId: string }) {
   const [restaurant, setRestaurant] = useState<any>(null);
@@ -70,7 +71,7 @@ export default function PostDetailClient({ slug, postId }: { slug: string, postI
             {new Date(post.createdAt).toLocaleDateString()}
           </div>
           <h1 className="text-3xl md:text-5xl font-black text-gray-900 dark:text-white leading-tight mb-8">{post.title}</h1>
-          <div className="prose prose-lg dark:prose-invert max-w-none text-gray-600 dark:text-gray-300" dangerouslySetInnerHTML={{ __html: post.content }} />
+          <SafeHtml html={post.content} className="prose prose-lg dark:prose-invert max-w-none text-gray-600 dark:text-gray-300" />
         </div>
       </div>
     </main>

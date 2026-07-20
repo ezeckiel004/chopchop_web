@@ -10,6 +10,7 @@ import {
 import { API_URL, useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import SafeHtml from "@/components/ui/SafeHtml";
 
 // ─── Product Drawer ──────────────────────────────────────────────────────────
 function ProductDrawer({
@@ -786,7 +787,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
                   <div className="p-8">
                     <div className="text-xs font-black text-theme mb-3 uppercase tracking-wider">{new Date(post.createdAt).toLocaleDateString()}</div>
                     <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-4 hover-text-theme transition-colors line-clamp-2">{post.title}</h3>
-                    <div className="prose prose-sm dark:prose-invert max-w-none text-gray-600 dark:text-gray-400 line-clamp-3" dangerouslySetInnerHTML={{ __html: post.content }} />
+                    <SafeHtml html={post.content} className="prose prose-sm dark:prose-invert max-w-none text-gray-600 dark:text-gray-400 line-clamp-3" />
                   </div>
                 </Link>
               ))}

@@ -29,7 +29,26 @@ class ApiClient {
       headers,
     });
 
-    if (res.status === 401) {
+    if (res.status === 401 && !path.includes('/auth/refresh')) {
+      const refreshed = await useAuthStore.getState().refreshAccessToken();
+      if (refreshed) {
+        const retryHeaders = {
+          ...this.getHeaders(),
+          ...(options.headers as Record<string, string> || {}),
+        };
+        const retryRes = await fetch(`${this.baseUrl}${path}`, {
+          ...options,
+          headers: retryHeaders,
+        });
+
+        if (!retryRes.ok) {
+          const error = await retryRes.json().catch(() => ({ message: 'Erreur serveur' }));
+          throw new Error(error.message || `Erreur ${retryRes.status}`);
+        }
+
+        return retryRes.json();
+      }
+
       useAuthStore.getState().logout();
       if (typeof window !== 'undefined') {
         window.location.href = '/login';
