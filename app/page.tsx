@@ -4,8 +4,7 @@ import Header from "@/components/public/Header";
 import HeroSection from "@/components/public/HeroSection";
 import StatsSection from "@/components/public/StatsSection";
 import QrFeatureSection from "@/components/public/QrFeatureSection";
-import CategoriesSection from "@/components/public/CategoriesSection";
-import ProductsGrid from "@/components/public/ProductsGrid";
+import HowItWorksSection from "@/components/public/HowItWorksSection";
 import TestimonialsSection from "@/components/public/TestimonialsSection";
 import MomentsGallery from "@/components/public/MomentsGallery";
 import Footer from "@/components/public/Footer";
@@ -17,8 +16,7 @@ export default function HomePage() {
       <HeroSection />
       <StatsSection />
       <QrFeatureSection />
-      <CategoriesSection />
-      <ProductsGrid />
+      <HowItWorksSection />
       <TestimonialsSection />
       <MomentsGallery />
       <Footer />
