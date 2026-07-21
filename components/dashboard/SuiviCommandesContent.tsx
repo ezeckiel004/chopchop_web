@@ -6,7 +6,8 @@ import {
   ChevronDown, ChevronUp, X, Eye, Clock, CheckCircle2,
   ShoppingBag, Bike, UtensilsCrossed, Package, AlertCircle
 } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -214,11 +215,8 @@ export default function SuiviCommandesContent() {
       if (filterMinAmount) params.set("minAmount", filterMinAmount);
       if (filterMaxAmount) params.set("maxAmount", filterMaxAmount);
 
-      const res = await fetch(`${API_URL}/manager/orders/live?${params}`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!res.ok) throw new Error("Erreur réseau");
-      const data: Order[] = await res.json();
+      const queryStr = params.toString();
+      const data = await api.get<Order[]>(`/manager/orders/live${queryStr ? `?${queryStr}` : ''}`);
 
       // Detect new orders
       const fetchedIds = new Set(data.map((o) => o.id));
@@ -256,12 +254,8 @@ export default function SuiviCommandesContent() {
       const pending = await getPendingUpdates();
       for (const update of pending) {
         try {
-          const res = await fetch(`${API_URL}/manager/orders/${update.orderId}/status`, {
-            method: "PATCH",
-            headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-            body: JSON.stringify({ status: update.status }),
-          });
-          if (res.ok) await removePendingUpdate(update.id);
+          await api.patch(`/manager/orders/${update.orderId}/status`, { status: update.status });
+          await removePendingUpdate(update.id);
         } catch {}
       }
       const remaining = await getPendingUpdates();
@@ -281,12 +275,7 @@ export default function SuiviCommandesContent() {
     setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status: newStatus } : o));
 
     try {
-      const res = await fetch(`${API_URL}/manager/orders/${orderId}/status`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (!res.ok) throw new Error();
+      await api.patch(`/manager/orders/${orderId}/status`, { status: newStatus });
       setIsOnline(true);
     } catch {
       // Save to IndexedDB for offline sync

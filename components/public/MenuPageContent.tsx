@@ -1,48 +1,104 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Plus, Star, Clock, Search, SlidersHorizontal } from "lucide-react";
 import { useCartStore } from "@/store/cart";
-
-const categories = [
-  { id: "all", label: "Tout", icon: "🍽️" },
-  { id: "burgers", label: "Burgers", icon: "🍔" },
-  { id: "jollof", label: "Jollof", icon: "🍛" },
-  { id: "brochettes", label: "Suya", icon: "🥩" },
-  { id: "plantains", label: "Alloco", icon: "🍌" },
-  { id: "desserts", label: "Desserts", icon: "🍩" },
-  { id: "boissons", label: "Boissons", icon: "🥤" },
-];
-
-const allProducts = [
-  { id: "1", name: "Burger Diallo Spécial", category: "burgers", price: 3500, rating: 4.9, prepTime: "15-20 min", image: "/hero_burger_1783116934740.jpg", tags: ["Best seller"], description: "Steak bœuf 180g, cheddar fondu, salade, tomates, sauce maison" },
-  { id: "2", name: "Jollof Rice Royal", category: "jollof", price: 2800, rating: 4.8, prepTime: "20-25 min", image: "/food_plate1_1783116969107.jpg", tags: ["Traditionnel"], description: "Riz jollof sauce tomate avec poulet grillé et légumes sautés" },
-  { id: "3", name: "Alloco Croustillant", category: "plantains", price: 1500, rating: 4.7, prepTime: "10-15 min", image: "/food_plate2_1783117008418.jpg", tags: ["Végétarien"], description: "Bananes plantains frites à la perfection, sauce pimentée" },
-  { id: "4", name: "Suya Royale", category: "brochettes", price: 4200, rating: 5.0, prepTime: "25-30 min", image: "/food_plate3_1783117052655.jpg", tags: ["Top Chef"], description: "Brochettes de bœuf marinées aux épices suya" },
-  { id: "5", name: "Puff Puff Maison", category: "desserts", price: 1200, rating: 4.6, prepTime: "10-15 min", image: "/food_plate4_1783117192682.jpg", tags: ["Sucré"], description: "Beignets moelleux traditionnels au sucre et à la vanille" },
-  { id: "6", name: "Bowl Tropical", category: "desserts", price: 2200, rating: 4.8, prepTime: "5-10 min", image: "/food_plate5_1783117621160.jpg", tags: ["Sain"], description: "Bowl de fruits tropicaux, mangue et noix de coco" },
-  { id: "7", name: "Pepper Soup Royale", category: "brochettes", price: 3800, rating: 4.9, prepTime: "20-25 min", image: "/food_plate6_1783118028352.jpg", tags: ["Épicé"], description: "Soupe pimentée traditionnelle nigériane au poisson" },
-  { id: "8", name: "Double Cheeseburger", category: "burgers", price: 4800, rating: 4.7, prepTime: "15-20 min", image: "/hero_burger_1783116934740.jpg", tags: ["XL"], description: "Double steak, double cheddar, sauce BBQ maison" },
-  { id: "9", name: "Jus de Gingembre", category: "boissons", price: 800, rating: 4.5, prepTime: "5 min", image: "/food_plate5_1783117621160.jpg", tags: ["Frais"], description: "Jus de gingembre frais pressé, citron et miel" },
-];
+import { api } from "@/lib/api";
 
 export default function MenuPageContent() {
+  const [restaurants, setRestaurants] = useState<any[]>([]);
+  const [selectedSlug, setSelectedSlug] = useState<string>("");
+  const [restaurant, setRestaurant] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMenu, setLoadingMenu] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("popular");
   const addItem = useCartStore((s) => s.addItem);
 
-  const filtered = allProducts.filter((p) => {
-    const matchCat = activeCategory === "all" || p.category === activeCategory;
+  useEffect(() => {
+    api.get<any[]>("/restaurants")
+      .then(data => {
+        setRestaurants(data);
+        if (data.length > 0) {
+          setSelectedSlug(data[0].slug);
+        }
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setError("Impossible de charger les restaurants.");
+        setLoading(false);
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!selectedSlug) return;
+    setLoadingMenu(true);
+    setError(null);
+    api.get<any>(`/restaurants/${selectedSlug}`)
+      .then(data => {
+        setRestaurant(data);
+        setActiveCategory("all");
+        setLoadingMenu(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setError("Impossible de charger le menu.");
+        setLoadingMenu(false);
+      });
+  }, [selectedSlug]);
+
+  const categories = restaurant?.categories || [];
+  const allProducts = categories.flatMap((c: any) => c.products || []);
+  const categoryList = [
+    { id: "all", label: "Tout", icon: "🍽️" },
+    ...categories.map((c: any) => ({ id: c.id, label: c.name, icon: c.icon || "📦" })),
+  ];
+
+  const filtered = allProducts.filter((p: any) => {
+    const matchCat = activeCategory === "all" || p.categoryId === activeCategory;
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
-  }).sort((a, b) => {
-    if (sortBy === "price-asc") return a.price - b.price;
-    if (sortBy === "price-desc") return b.price - a.price;
-    if (sortBy === "rating") return b.rating - a.rating;
+  }).sort((a: any, b: any) => {
+    if (sortBy === "price-asc") return a.basePrice - b.basePrice;
+    if (sortBy === "price-desc") return b.basePrice - a.basePrice;
+    const aRating = a.reviews?.length ? a.reviews.reduce((s: number, r: any) => s + r.rating, 0) / a.reviews.length : 0;
+    const bRating = b.reviews?.length ? b.reviews.reduce((s: number, r: any) => s + r.rating, 0) / b.reviews.length : 0;
+    if (sortBy === "rating") return bRating - aRating;
     return 0;
   });
+
+  if (loading) {
+    return (
+      <section className="px-6 pt-10 pb-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-gradient-to-br from-[#E8181B] via-[#C41114] to-[#FF6B35] rounded-3xl py-16 px-12 mb-10 text-center">
+            <div className="w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-white/85 text-base font-inter">Chargement des restaurants...</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error && restaurants.length === 0) {
+    return (
+      <section className="px-6 pt-10 pb-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="bg-gradient-to-br from-[#E8181B] via-[#C41114] to-[#FF6B35] rounded-3xl py-16 px-12 mb-10 text-center">
+            <div className="text-5xl mb-4">⚠️</div>
+            <h2 className="font-['Barlow_Condensed'] font-black text-[clamp(28px,4vw,40px)] text-white uppercase mb-2">Erreur</h2>
+            <p className="text-white/85 text-base font-inter">{error}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const totalProducts = restaurant ? categories.reduce((s: number, c: any) => s + (c.products?.length || 0), 0) : 0;
 
   return (
     <section className="px-6 pt-10 pb-20">
@@ -53,13 +109,29 @@ export default function MenuPageContent() {
           <h1 className="font-['Barlow_Condensed'] font-black text-[clamp(40px,6vw,64px)] text-white uppercase tracking-tight mb-2 leading-none">
             NOTRE <span className="text-white/70">MENU</span>
           </h1>
-          <p className="text-white/85 text-base font-inter m-0">
-            {allProducts.length} plats disponibles • Livraison ~25 min
+          <p className="text-white/85 text-base font-inter m-0 mb-4">
+            {restaurant ? `${restaurant.name} • ${totalProducts} plats disponibles` : "Chargement..."}
           </p>
+          {/* Restaurant selector */}
+          <div className="flex flex-wrap gap-2">
+            {restaurants.map((r: any) => (
+              <button
+                key={r.slug}
+                onClick={() => setSelectedSlug(r.slug)}
+                className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${
+                  selectedSlug === r.slug
+                    ? "bg-white text-[#E8181B] shadow-lg"
+                    : "bg-white/20 text-white hover:bg-white/30 backdrop-blur-sm"
+                }`}
+              >
+                {r.name}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Search + Sort bar */}
-        <div className="menu-toolbar flex flex-wrap gap-3 mb-7">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-7">
           <div className="flex-1 min-w-[200px] relative flex items-center">
             <Search
               size={18}
@@ -74,13 +146,13 @@ export default function MenuPageContent() {
               className="w-full py-3 pr-4 pl-[46px] rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] font-inter text-sm outline-none transition-colors box-border focus:border-[#E8181B] dark:focus:border-[#E8181B] text-[#1A1A1A] dark:text-white"
             />
           </div>
-          <div className="menu-sort-group flex items-center gap-2">
+          <div className="flex items-center gap-2 max-sm:w-full">
             <SlidersHorizontal size={16} className="text-gray-500 dark:text-gray-400" />
             <select
               id="menu-sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="py-3 px-4 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white font-inter text-sm outline-none cursor-pointer max-w-[180px] focus:border-[#E8181B] dark:focus:border-[#E8181B] transition-colors"
+              className="py-3 px-4 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white font-inter text-sm outline-none cursor-pointer max-w-[180px] max-sm:max-w-full max-sm:w-full focus:border-[#E8181B] dark:focus:border-[#E8181B] transition-colors"
             >
               <option value="popular">Populaires</option>
               <option value="rating">Mieux notés</option>
@@ -89,25 +161,12 @@ export default function MenuPageContent() {
             </select>
           </div>
 
-          <style>{`
-            @media (max-width: 600px) {
-              .menu-toolbar {
-                flex-direction: column !important;
-              }
-              .menu-sort-group {
-                width: 100% !important;
-              }
-              .menu-sort-group select {
-                max-width: 100% !important;
-                width: 100% !important;
-              }
-            }
-          `}</style>
+
         </div>
 
         {/* Category filters */}
         <div className="menu-categories flex gap-2.5 overflow-x-auto pb-4 mb-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [-webkit-overflow-scrolling:touch]">
-          {categories.map((cat) => (
+          {categoryList.map((cat: any) => (
             <button
               key={cat.id}
               id={`menu-cat-${cat.id}`}
@@ -129,18 +188,41 @@ export default function MenuPageContent() {
           {filtered.length} plat{filtered.length > 1 ? "s" : ""} trouvé{filtered.length > 1 ? "s" : ""}
         </p>
 
-        {/* Products grid */}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
-          {filtered.map((product) => (
+        {/* Loading overlay for menu */}
+      {loadingMenu && (
+        <div className="flex justify-center py-12">
+          <div className="w-10 h-10 border-4 border-gray-200 rounded-full animate-spin border-t-[#E8181B]" />
+        </div>
+      )}
+
+      {!loadingMenu && error && (
+        <div className="text-center py-16">
+          <div className="text-5xl mb-4">⚠️</div>
+          <h3 className="font-['Barlow_Condensed'] text-[28px] text-[#1A1A1A] dark:text-white m-0 mb-2">Erreur de chargement</h3>
+          <p className="text-gray-500 dark:text-gray-400 font-inter">{error}</p>
+        </div>
+      )}
+
+      {!loadingMenu && !error && filtered.length > 0 && (
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-6">
+        {filtered.map((product: any) => {
+          const avgRating = product.reviews?.length > 0
+            ? (product.reviews.reduce((s: number, r: any) => s + r.rating, 0) / product.reviews.length).toFixed(1)
+            : null;
+          const prepTime = product.preparationTimeMinutes ? `${product.preparationTimeMinutes} min` : null;
+          const tags: string[] = product.tags || [];
+          const imageUrl = product.imageUrl || "/hero_burger_1783116934740.jpg";
+
+          return (
             <div key={product.id} className="card bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] overflow-hidden flex flex-col">
               <div className="relative h-[200px] overflow-hidden rounded-t-2xl shrink-0">
                 <Image
-                  src={product.image}
+                  src={imageUrl}
                   alt={product.name}
                   fill
                   className="object-cover"
                 />
-                {product.tags.map((tag) => (
+                {tags.slice(0, 2).map((tag: string) => (
                   <span
                     key={tag}
                     className="absolute top-2.5 left-2.5 bg-[#E8181B] text-white text-[11px] font-bold py-[3px] px-2 rounded-full"
@@ -152,10 +234,14 @@ export default function MenuPageContent() {
               <div className="p-4 flex flex-col gap-2 flex-1">
                 <div className="flex items-center gap-1.5">
                   <Star size={13} className="text-[#F59E0B] fill-[#F59E0B]" />
-                  <span className="text-[13px] font-semibold text-[#1A1A1A] dark:text-white">{product.rating}</span>
-                  <span className="text-gray-200 dark:text-gray-700">·</span>
-                  <Clock size={12} className="text-gray-500 dark:text-gray-400" />
-                  <span className="text-[12px] text-gray-500 dark:text-gray-400">{product.prepTime}</span>
+                  <span className="text-[13px] font-semibold text-[#1A1A1A] dark:text-white">{avgRating || "—"}</span>
+                  {prepTime && (
+                    <>
+                      <span className="text-gray-200 dark:text-gray-700">·</span>
+                      <Clock size={12} className="text-gray-500 dark:text-gray-400" />
+                      <span className="text-[12px] text-gray-500 dark:text-gray-400">{prepTime}</span>
+                    </>
+                  )}
                 </div>
                 <h3 className="font-['Barlow_Condensed'] font-bold text-[19px] text-[#1A1A1A] dark:text-white m-0">
                   {product.name}
@@ -166,13 +252,13 @@ export default function MenuPageContent() {
                 <div className="flex items-center justify-between mt-2">
                   <div>
                     <span className="font-['Barlow_Condensed'] font-extrabold text-[22px] text-[#1A1A1A] dark:text-white">
-                      {product.price.toLocaleString("fr-FR")}
+                      {Number(product.basePrice).toLocaleString("fr-FR")}
                     </span>
                     <span className="text-[12px] text-gray-500 dark:text-gray-400 ml-0.5">FCFA</span>
                   </div>
                   <button
                     id={`menu-add-${product.id}`}
-                    onClick={() => addItem({ id: product.id, name: product.name, price: product.price, image: product.image, qty: 1 })}
+                    onClick={() => addItem({ id: product.id, name: product.name, price: Number(product.basePrice), image: imageUrl, qty: 1 })}
                     className="w-[38px] h-[38px] rounded-full bg-[#E8181B] border-none flex items-center justify-center cursor-pointer shadow-[0_4px_12px_rgba(232,24,27,0.3)] transition-transform hover:scale-110 shrink-0"
                   >
                     <Plus size={18} color="white" strokeWidth={2.5} />
@@ -180,20 +266,22 @@ export default function MenuPageContent() {
                 </div>
               </div>
             </div>
-          ))}
-        </div>
+          );
+        })}
+      </div>
+      )}
 
-        {filtered.length === 0 && (
-          <div className="text-center py-20">
-            <div className="text-5xl mb-4">🔍</div>
-            <h3 className="font-['Barlow_Condensed'] text-[28px] text-[#1A1A1A] dark:text-white m-0 mb-2">
-              Aucun plat trouvé
-            </h3>
-            <p className="text-gray-500 dark:text-gray-400 font-inter">
-              Essayez un autre terme de recherche ou une autre catégorie.
-            </p>
-          </div>
-        )}
+      {!loadingMenu && !error && filtered.length === 0 && restaurant && (
+        <div className="text-center py-20">
+          <div className="text-5xl mb-4">🔍</div>
+          <h3 className="font-['Barlow_Condensed'] text-[28px] text-[#1A1A1A] dark:text-white m-0 mb-2">
+            Aucun plat trouvé
+          </h3>
+          <p className="text-gray-500 dark:text-gray-400 font-inter">
+            Essayez un autre terme de recherche ou une autre catégorie.
+          </p>
+        </div>
+      )}
       </div>
     </section>
   );

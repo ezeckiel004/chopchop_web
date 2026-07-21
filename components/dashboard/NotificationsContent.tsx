@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Bell, ShoppingBag, Star, AlertTriangle, CheckCircle, Trash2, Check } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 type NotificationType = "order" | "review" | "system" | "billing";
 
@@ -22,8 +23,8 @@ export default function NotificationsContent() {
 
   const fetchNotifications = async () => {
     try {
-      const res = await fetch(`${API_URL}/manager/notifications`, { headers: { 'Authorization': `Bearer ${accessToken}` } });
-      if (res.ok) setNotifications(await res.json());
+      const data = await api.get<Notification[]>('/manager/notifications');
+      setNotifications(data);
     } catch (e) { console.error(e); }
   };
 
@@ -40,30 +41,21 @@ export default function NotificationsContent() {
 
   const markAsRead = async (id: string) => {
     try {
-      await fetch(`${API_URL}/manager/notifications/${id}/read`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
+      await api.patch(`/manager/notifications/${id}/read`);
       fetchNotifications();
     } catch (e) { console.error(e); }
   };
 
   const markAllAsRead = async () => {
     try {
-      await fetch(`${API_URL}/manager/notifications/read-all`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
+      await api.patch('/manager/notifications/read-all');
       fetchNotifications();
     } catch (e) { console.error(e); }
   };
 
   const deleteNotification = async (id: string) => {
     try {
-      await fetch(`${API_URL}/manager/notifications/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
+      await api.delete(`/manager/notifications/${id}`);
       fetchNotifications();
     } catch (e) { console.error(e); }
   };

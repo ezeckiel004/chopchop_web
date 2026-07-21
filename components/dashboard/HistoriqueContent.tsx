@@ -6,7 +6,8 @@ import {
   Eye, Filter, Printer, RefreshCw, Bike, Package, UtensilsCrossed,
   ChefHat, Truck
 } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 type OrderStatus = "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED";
 type OrderMode = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
@@ -86,13 +87,8 @@ export default function HistoriqueContent() {
     if (!accessToken) return;
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/manager/orders`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) setOrders(data);
-      }
+      const data = await api.get<any[]>('/manager/orders');
+      if (Array.isArray(data)) setOrders(data);
     } catch (e) {
       console.error(e);
     } finally {
@@ -106,15 +102,9 @@ export default function HistoriqueContent() {
     if (!accessToken) return;
     setUpdatingId(orderId);
     try {
-      const res = await fetch(`${API_URL}/manager/orders/${orderId}/status`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      if (res.ok) {
-        setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status: newStatus } : o));
-        if (selectedOrder?.id === orderId) setSelectedOrder((prev: any) => ({ ...prev, status: newStatus }));
-      }
+      await api.patch(`/manager/orders/${orderId}/status`, { status: newStatus });
+      setOrders((prev) => prev.map((o) => o.id === orderId ? { ...o, status: newStatus } : o));
+      if (selectedOrder?.id === orderId) setSelectedOrder((prev: any) => ({ ...prev, status: newStatus }));
     } catch (e) { console.error(e); }
     finally { setUpdatingId(null); }
   };

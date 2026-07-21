@@ -120,12 +120,7 @@ export default function QrFeatureSection() {
           </div>
         </div>
       </div>
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes scan {
-          0%, 100% { top: 0%; }
-          50% { top: 100%; }
-        }
-      `}} />
+
     </section>
   );
 }

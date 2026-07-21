@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2 } from "lucide-react";
-import { API_URL, useAuthStore } from "@/store/auth";
+import { API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
 
@@ -49,13 +50,10 @@ export default function SettingsContent() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const { accessToken } = useAuthStore();
+
 
   useEffect(() => {
-    fetch(`${API_URL}/manager/settings`, {
-      headers: { Authorization: `Bearer ${accessToken}` }
-    })
-    .then(res => res.json())
+    api.get<any>('/manager/settings')
     .then(data => {
       setSettings({
         name: data.restaurant?.name || "",
@@ -82,19 +80,11 @@ export default function SettingsContent() {
 
   const handleSave = () => {
     setSaving(true);
-    fetch(`${API_URL}/manager/settings`, {
-      method: "PUT",
-      headers: { 
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`
-      },
-      body: JSON.stringify({
-        ...settings,
-        businessHours: hours,
-        paymentMethods: paymentMethods
-      })
+    api.put('/manager/settings', {
+      ...settings,
+      businessHours: hours,
+      paymentMethods: paymentMethods
     })
-    .then(res => res.json())
     .then(() => {
       setSaving(false);
       alert("Paramètres enregistrés avec succès !");

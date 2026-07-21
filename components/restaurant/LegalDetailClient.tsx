@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 import SafeHtml from "@/components/ui/SafeHtml";
 
 export default function LegalDetailClient({ slug, type }: { slug: string, type: 'mentions' | 'privacy' }) {
@@ -11,8 +11,7 @@ export default function LegalDetailClient({ slug, type }: { slug: string, type: 
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/restaurants/${slug}`)
-      .then(res => res.ok ? res.json() : null)
+    api.get<any>(`/restaurants/${slug}`)
       .then(data => {
         setRestaurant(data);
         setLoading(false);

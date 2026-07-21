@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Share2, Globe, Camera, MessageCircle, FileText, CheckCircle, Image as ImageIcon } from 'lucide-react';
 import { useAuthStore, API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 import SafeHtml from "@/components/ui/SafeHtml";
 import dynamic from 'next/dynamic';
 import 'react-quill-new/dist/quill.snow.css';
@@ -30,8 +31,8 @@ export default function PostsContent() {
 
   const fetchPosts = async () => {
     try {
-      const res = await fetch(`${API_URL}/manager/posts`, { headers: { 'Authorization': `Bearer ${accessToken}` } });
-      if (res.ok) setPosts(await res.json());
+      const data = await api.get<Post[]>('/manager/posts');
+      setPosts(data);
     } catch (e) { console.error(e); }
   };
 
@@ -43,17 +44,9 @@ export default function PostsContent() {
     if (newPost.title && newPost.content) {
       try {
         if (editingPostId) {
-          await fetch(`${API_URL}/manager/posts/${editingPostId}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
-            body: JSON.stringify(newPost)
-          });
+          await api.put(`/manager/posts/${editingPostId}`, newPost);
         } else {
-          await fetch(`${API_URL}/manager/posts`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
-            body: JSON.stringify(newPost)
-          });
+          await api.post('/manager/posts', newPost);
         }
         setIsAdding(false);
         setEditingPostId(null);
@@ -65,10 +58,7 @@ export default function PostsContent() {
 
   const deletePost = async (id: string) => {
     try {
-      await fetch(`${API_URL}/manager/posts/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
+      await api.delete(`/manager/posts/${id}`);
       fetchPosts();
     } catch (e) { console.error(e); }
   };

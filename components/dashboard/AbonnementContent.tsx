@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Check, CreditCard, Download, Zap, AlertCircle } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 type Plan = "STARTER" | "CROISSANCE" | "BUSINESS";
 
@@ -21,10 +22,7 @@ export default function AbonnementContent() {
 
   useEffect(() => {
     if (accessToken) {
-      fetch(`${API_URL}/manager/subscription`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      })
-      .then(res => res.json())
+      api.get<any>('/manager/subscription')
       .then(data => {
         if (data) {
           setCurrentPlan(data.currentPlan as Plan);
@@ -68,18 +66,9 @@ export default function AbonnementContent() {
   const handleChangePlan = async (planId: Plan) => {
     if (!accessToken) return;
     try {
-      const res = await fetch(`${API_URL}/manager/subscription/plan`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({ planName: planId })
-      });
-      if (res.ok) {
-        setCurrentPlan(planId);
-        setIsChangingPlan(false);
-      }
+      await api.put('/manager/subscription/plan', { planName: planId });
+      setCurrentPlan(planId);
+      setIsChangingPlan(false);
     } catch (e) {
       console.error(e);
     }

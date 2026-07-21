@@ -2,12 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { Plus, Edit2, Trash2, CheckCircle, Search, HelpCircle } from "lucide-react";
-import { API_URL, useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function FaqContent() {
   const [faqs, setFaqs] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const { accessToken } = useAuthStore();
   const [showModal, setShowModal] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);
 
@@ -18,10 +17,7 @@ export default function FaqContent() {
   }, []);
 
   const fetchFaqs = () => {
-    fetch(`${API_URL}/manager/faqs`, {
-      headers: { Authorization: `Bearer ${accessToken}` }
-    })
-    .then(res => res.json())
+    api.get<any[]>('/manager/faqs')
     .then(data => {
       setFaqs(data);
       setLoading(false);
@@ -29,30 +25,26 @@ export default function FaqContent() {
   };
 
   const handleSave = () => {
-    const method = editId ? "PUT" : "POST";
-    const url = editId ? `${API_URL}/manager/faqs/${editId}` : `${API_URL}/manager/faqs`;
+    const payload = { ...newFaq, displayOrder: Number(newFaq.displayOrder) };
 
-    fetch(url, {
-      method,
-      headers: { 
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`
-      },
-      body: JSON.stringify({ ...newFaq, displayOrder: Number(newFaq.displayOrder) })
-    })
-    .then(res => res.json())
-    .then(() => {
-      fetchFaqs();
-      setShowModal(false);
-    });
+    if (editId) {
+      api.put(`/manager/faqs/${editId}`, payload)
+      .then(() => {
+        fetchFaqs();
+        setShowModal(false);
+      });
+    } else {
+      api.post('/manager/faqs', payload)
+      .then(() => {
+        fetchFaqs();
+        setShowModal(false);
+      });
+    }
   };
 
   const handleDelete = (id: string) => {
     if(confirm("Supprimer cette question ?")) {
-      fetch(`${API_URL}/manager/faqs/${id}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${accessToken}` }
-      }).then(() => fetchFaqs());
+      api.delete(`/manager/faqs/${id}`).then(() => fetchFaqs());
     }
   };
 

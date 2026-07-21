@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { Gift, Star, Award, TrendingUp, Save, CheckCircle } from 'lucide-react';
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function FideliteContent() {
   const { accessToken } = useAuthStore();
@@ -18,10 +19,7 @@ export default function FideliteContent() {
 
   useEffect(() => {
     if (accessToken) {
-      fetch(`${API_URL}/manager/loyalty`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      })
-      .then(res => res.json())
+      api.get<any>('/manager/loyalty')
       .then(data => {
         if (data && data.id) {
           setSettings({
@@ -40,18 +38,9 @@ export default function FideliteContent() {
   const handleSave = async () => {
     if (!accessToken) return;
     try {
-      const res = await fetch(`${API_URL}/manager/loyalty`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
-        },
-        body: JSON.stringify(settings)
-      });
-      if (res.ok) {
-        setSaved(true);
-        setTimeout(() => setSaved(false), 2000);
-      }
+      await api.put('/manager/loyalty', settings);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
     } catch (e) {
       console.error(e);
     }

@@ -28,8 +28,8 @@ export default function AProposPage() {
 
         <div style={{ maxWidth: "1100px", margin: "0 auto", padding: "0 24px" }}>
           {/* Mission */}
-          <div className="mission-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "clamp(24px, 5vw, 60px)", alignItems: "center", marginBottom: "80px" }}>
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-[clamp(24px,5vw,60px)] items-center mb-20">
+            <div className="max-md:order-1">
               <div style={{ display: "inline-block", background: "rgba(232,24,27,0.08)", color: "#E8181B", fontSize: "12px", fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase", padding: "6px 14px", borderRadius: "9999px", marginBottom: "16px" }}>
                 Notre mission
               </div>
@@ -40,7 +40,7 @@ export default function AProposPage() {
                 ChopChop est une plateforme SaaS multi-restaurants pensée pour l&apos;Afrique. Nous donnons aux restaurateurs les outils numériques pour gérer leur activité en ligne, et aux clients une expérience de commande moderne et fluide.
               </p>
             </div>
-            <div style={{ borderRadius: "24px", overflow: "hidden", height: "360px", position: "relative" }}>
+            <div className="max-md:order-0" style={{ borderRadius: "24px", overflow: "hidden", height: "360px", position: "relative" }}>
               <Image src="/restaurant_moments_1783117423032.jpg" alt="Moments ChopChop" fill style={{ objectFit: "cover" }} />
             </div>
           </div>
@@ -69,20 +69,6 @@ export default function AProposPage() {
           </div>
         </div>
       </section>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .mission-grid {
-            grid-template-columns: 1fr !important;
-          }
-          .mission-grid > div:first-child {
-            order: 1;
-          }
-          .mission-grid > div:last-child {
-            order: 0;
-          }
-        }
-      `}</style>
 
       <Footer />
     </main>

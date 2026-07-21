@@ -27,10 +27,10 @@ export default function ProductDetailContent({ slug }: { slug: string }) {
 
   return (
     <section className="pt-[120px] pb-20 px-6">
-      <div className="product-detail-grid max-w-[1100px] mx-auto grid grid-cols-2 gap-[clamp(24px,5vw,60px)] items-center">
+      <div className="max-w-[1100px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-[clamp(24px,5vw,60px)] items-center">
         
         {/* Left: Image */}
-        <div className="relative w-full aspect-square rounded-[32px] overflow-hidden shadow-[0_24px_48px_rgba(0,0,0,0.12)] border border-gray-100 dark:border-[#2D2D2D]">
+        <div className="relative w-full aspect-square rounded-[32px] overflow-hidden shadow-[0_24px_48px_rgba(0,0,0,0.12)] border border-gray-100 dark:border-[#2D2D2D] max-md:max-w-[400px] max-md:mx-auto">
           <Image src={product.image} alt={product.name} fill className="object-cover" />
           <div className="absolute top-6 left-6 bg-white dark:bg-[#1A1A1A] py-2 px-4 rounded-full flex items-center gap-1.5 font-bold text-sm font-inter shadow-[0_4px_12px_rgba(0,0,0,0.08)] text-[#1A1A1A] dark:text-white border border-gray-100 dark:border-[#2D2D2D]">
             <Star size={16} className="text-[#F59E0B] fill-[#F59E0B]" />
@@ -94,17 +94,7 @@ export default function ProductDetailContent({ slug }: { slug: string }) {
           </div>
         </div>
 
-        <style>{`
-          @media (max-width: 768px) {
-            .product-detail-grid {
-              grid-template-columns: 1fr !important;
-            }
-            .product-detail-grid > div:first-child {
-              max-width: 400px !important;
-              margin: 0 auto !important;
-            }
-          }
-        `}</style>
+
       </div>
     </section>
   );

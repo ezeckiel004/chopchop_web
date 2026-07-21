@@ -355,3 +355,30 @@ body {
 .animate-splash-bar-3 {
   animation: splashBar3 1.2s ease-in-out 0.4s infinite;
 }
+
+/* =============================================
+   COMPONENT ANIMATIONS (migrated from inline <style>)
+   ============================================= */
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.2s ease-out forwards;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out forwards;
+}
+
+@keyframes scan {
+  0%, 100% { top: 0%; }
+  50% { top: 100%; }
+}

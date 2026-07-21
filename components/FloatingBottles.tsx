@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+
+const HIDDEN_PREFIXES = ["/admin", "/dashboard"];
 
 const ICONS = [
   { type: "image", src: "https://cdn-icons-png.flaticon.com/512/6201/6201416.png", alt: "Bouteille", size: 45, opacity: "opacity-[0.08]" },
@@ -14,12 +17,15 @@ const ICONS = [
 
 export default function FloatingBottles() {
   const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
   
+  const isHidden = HIDDEN_PREFIXES.some((prefix) => pathname?.startsWith(prefix));
+
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  if (!mounted) return null;
+  if (!mounted || isHidden) return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">

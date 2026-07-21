@@ -6,7 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag } from "lucide-react";
 import { useCartStore } from "@/store/cart";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 import AuthModal from "@/components/public/AuthModal";
 
 const deliveryOptions = [
@@ -32,7 +33,7 @@ export default function CartPageContent() {
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const { isAuthenticated, user, accessToken } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   const [isCheckout, setIsCheckout] = useState(false);
   const [step, setStep] = useState<"cart" | "payment">("cart");
 
@@ -57,49 +58,32 @@ export default function CartPageContent() {
 
     setIsCheckout(true);
     try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
-
-      const orderRes = await fetch(`${API_URL}/restaurants/${restaurantSlug}/orders`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          customerId: user?.id,
-          customerName: user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Client",
-          items: items.map((item) => ({
-            id: item.id,
-            name: item.name,
-            price: item.price,
-            qty: item.qty,
-          })),
-          totalAmount: finalTotal,
-          orderMode: deliveryMode,
-          paymentMethod,
-          note: undefined,
-        }),
+      const orderData = await api.post<{ order: { id: string } }>(`/restaurants/${restaurantSlug}/orders`, {
+        customerId: user?.id,
+        customerName: user?.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : "Client",
+        items: items.map((item) => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: item.qty,
+        })),
+        totalAmount: finalTotal,
+        orderMode: deliveryMode,
+        paymentMethod,
+        note: undefined,
       });
 
-      if (!orderRes.ok) {
-        const err = await orderRes.json().catch(() => ({}));
-        throw new Error(err.message || "Erreur lors de la création de la commande");
-      }
-
-      const orderData = await orderRes.json();
       const orderId = orderData.order?.id;
 
       if (paymentMethod !== "CASH" && orderId) {
-        const payRes = await fetch(`${API_URL}/payment/init`, {
-          method: "POST",
-          headers,
-          body: JSON.stringify({
+          try {
+            await api.post<any>('/payment/init', {
             orderId,
             amount: finalTotal,
             method: paymentMethod,
             phoneNumber,
-          }),
-        });
-
-        if (!payRes.ok) {
+          });
+        } catch {
           console.warn("Paiement simulé échoué, mais commande créée");
         }
       }

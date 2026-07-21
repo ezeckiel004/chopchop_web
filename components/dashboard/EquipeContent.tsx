@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Plus, Trash2, Mail, Phone, X, Check, Clock, Send, AlertCircle } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 const ROLE_COLORS: Record<string, { bg: string; text: string }> = {
   "MANAGER": { bg: "bg-blue-100", text: "text-blue-600" },
@@ -53,20 +54,15 @@ export default function EquipeContent() {
 
   const fetchTeam = async () => {
     try {
-      const res = await fetch(`${API_URL}/manager/team`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setMembers(data.map((t: any) => ({
-          id: t.id,
-          name: t.user ? `${t.user.firstName} ${t.user.lastName}` : 'Inconnu',
-          role: t.role,
-          email: t.user?.email || '',
-          phone: t.user?.phone || '',
-          status: t.user?.status || 'ACTIVE',
-        })));
-      }
+      const data = await api.get<any[]>('/manager/team');
+      setMembers(data.map((t: any) => ({
+        id: t.id,
+        name: t.user ? `${t.user.firstName} ${t.user.lastName}` : 'Inconnu',
+        role: t.role,
+        email: t.user?.email || '',
+        phone: t.user?.phone || '',
+        status: t.user?.status || 'ACTIVE',
+      })));
     } catch (error) {
       console.error(error);
     }
@@ -74,12 +70,8 @@ export default function EquipeContent() {
 
   const fetchInvitations = async () => {
     try {
-      const res = await fetch(`${API_URL}/manager/team/invitations`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
-      if (res.ok) {
-        setInvitations(await res.json());
-      }
+      const data = await api.get<Invitation[]>('/manager/team/invitations');
+      setInvitations(data);
     } catch (error) {
       console.error(error);
     }
@@ -95,14 +87,9 @@ export default function EquipeContent() {
   const handleDelete = async (id: string) => {
     if (!confirm("Retirer ce membre de l'équipe ?")) return;
     try {
-      const res = await fetch(`${API_URL}/manager/team/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
-      if (res.ok) {
-        setMembers(members.filter(m => m.id !== id));
-        showToast("success", "Membre retiré de l'équipe.");
-      }
+      await api.delete(`/manager/team/${id}`);
+      setMembers(members.filter(m => m.id !== id));
+      showToast("success", "Membre retiré de l'équipe.");
     } catch (error) {
       console.error(error);
     }
@@ -110,14 +97,9 @@ export default function EquipeContent() {
 
   const handleCancelInvitation = async (id: string) => {
     try {
-      const res = await fetch(`${API_URL}/manager/team/invitations/${id}/cancel`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
-      if (res.ok) {
-        fetchInvitations();
-        showToast("success", "Invitation annulée.");
-      }
+      await api.patch(`/manager/team/invitations/${id}/cancel`);
+      fetchInvitations();
+      showToast("success", "Invitation annulée.");
     } catch (error) {
       console.error(error);
     }
@@ -125,14 +107,9 @@ export default function EquipeContent() {
 
   const handleResendInvitation = async (id: string) => {
     try {
-      const res = await fetch(`${API_URL}/manager/team/invitations/${id}/resend`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
-      if (res.ok) {
-        showToast("success", "Invitation renvoyée par email.");
-        fetchInvitations();
-      }
+      await api.patch(`/manager/team/invitations/${id}/resend`);
+      showToast("success", "Invitation renvoyée par email.");
+      fetchInvitations();
     } catch (error) {
       console.error(error);
     }
@@ -141,38 +118,26 @@ export default function EquipeContent() {
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch(`${API_URL}/manager/team`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({
-          firstName: newMember.firstName,
-          lastName: newMember.lastName,
-          email: newMember.email,
-          phone: newMember.phone || undefined,
-          role: newMember.role,
-        })
+      const data = await api.post<any>('/manager/team', {
+        firstName: newMember.firstName,
+        lastName: newMember.lastName,
+        email: newMember.email,
+        phone: newMember.phone || undefined,
+        role: newMember.role,
       });
 
-      const data = await res.json();
-
-      if (res.ok) {
-        setIsModalOpen(false);
-        setNewMember({ firstName: "", lastName: "", role: "STAFF", email: "", phone: "" });
-        if (data.method === 'direct') {
-          showToast("success", "Membre ajouté directement (compte existant).");
-          fetchTeam();
-        } else {
-          showToast("success", "Invitation envoyée par email !");
-          fetchInvitations();
-        }
+      setIsModalOpen(false);
+      setNewMember({ firstName: "", lastName: "", role: "STAFF", email: "", phone: "" });
+      if (data.method === 'direct') {
+        showToast("success", "Membre ajouté directement (compte existant).");
+        fetchTeam();
       } else {
-        showToast("error", data.message || "Erreur lors de l'invitation.");
+        showToast("success", "Invitation envoyée par email !");
+        fetchInvitations();
       }
-    } catch (error) {
-      showToast("error", "Erreur de connexion au serveur.");
+    } catch (error: any) {
+      const message = error?.message || "Erreur de connexion au serveur.";
+      showToast("error", message);
     }
   };
 

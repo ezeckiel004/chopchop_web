@@ -7,8 +7,9 @@ import {
   Plus, Minus, ChevronDown, ChevronUp, MessageSquare, X, Camera,
   ShoppingBag, Send, CheckCircle2, ChevronLeft, ChevronRight
 } from "lucide-react";
-import { API_URL, useAuthStore } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
+import { api } from "@/lib/api";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
 
@@ -79,24 +80,17 @@ function ProductDrawer({
     if (!reviewComment.trim() || !reviewName.trim()) return;
     setReviewLoading(true);
     try {
-      const res = await fetch(`${API_URL}/restaurants/products/${product.id}/reviews`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          authorName: reviewName,
-          authorId: user?.id || undefined,
-          rating: reviewRating,
-          comment: reviewComment,
-        }),
+      const newReview = await api.post<any>(`/restaurants/products/${product.id}/reviews`, {
+        authorName: reviewName,
+        authorId: user?.id || undefined,
+        rating: reviewRating,
+        comment: reviewComment,
       });
-      if (res.ok) {
-        const newReview = await res.json();
-        setReviews((prev) => [newReview, ...prev]);
-        setReviewComment("");
-        setReviewSuccess(true);
-        setShowReviewForm(false);
-        setTimeout(() => setReviewSuccess(false), 4000);
-      }
+      setReviews((prev) => [newReview, ...prev]);
+      setReviewComment("");
+      setReviewSuccess(true);
+      setShowReviewForm(false);
+      setTimeout(() => setReviewSuccess(false), 4000);
     } catch (e) {
       console.error(e);
     } finally {
@@ -432,8 +426,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
   const cartCount = cartStore.items.reduce((acc, i) => acc + i.qty, 0);
 
   useEffect(() => {
-    fetch(`${API_URL}/restaurants/${slug}`)
-      .then(res => res.ok ? res.json() : null)
+    api.get<any>(`/restaurants/${slug}`)
       .then(data => {
         setRestaurant(data);
         setLoading(false);
@@ -490,7 +483,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
       className="min-h-screen bg-gray-50 dark:bg-[#111111]"
       style={{ fontFamily: `"${fontFamily}", sans-serif` }}
     >
-      <style dangerouslySetInnerHTML={{__html: `
+      <style>{`
         @import url('https://fonts.googleapis.com/css2?family=${fontFamily.replace(/\s+/g, '+')}:wght@400;500;700;900&display=swap');
         :root { --theme-primary: ${themeColor}; }
         .text-theme { color: var(--theme-primary) !important; }
@@ -498,7 +491,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
         .border-theme { border-color: var(--theme-primary) !important; }
         .hover-bg-theme:hover { background-color: var(--theme-primary) !important; }
         .hover-text-theme:hover { color: var(--theme-primary) !important; }
-      `}} />
+      `}</style>
 
       {/* Product Drawer */}
       {selectedProduct && (

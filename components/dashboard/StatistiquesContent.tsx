@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { TrendingUp, ShoppingBag, Users, Star, ArrowUpRight, ArrowDownRight, Download } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 function CountUpNum({ value }: { value: string }) {
   return <span>{value}</span>;
@@ -24,10 +25,7 @@ export default function StatistiquesContent() {
 
   useEffect(() => {
     if (accessToken) {
-      fetch(`${API_URL}/manager/dashboard`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      })
-      .then(res => res.json())
+      api.get<any>('/manager/dashboard')
       .then(data => {
         if (data) {
           setStats({

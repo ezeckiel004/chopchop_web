@@ -40,6 +40,7 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
       onClick={onClose}
     >
       <div
+        className="animate-scale-in"
         style={{
           background: "white",
           borderRadius: "24px",
@@ -47,16 +48,9 @@ export default function Modal({ isOpen, onClose, title, children }: ModalProps) 
           maxWidth: "500px",
           padding: "24px",
           boxShadow: "0 12px 32px rgba(0,0,0,0.1)",
-          animation: "scaleIn 0.2s ease-out forwards",
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        <style>{`
-          @keyframes scaleIn {
-            from { transform: scale(0.95); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-          }
-        `}</style>
         
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
           <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: "24px", color: "#1A1A1A", margin: 0 }}>

@@ -4,7 +4,7 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import { Check, AlertCircle, Loader2 } from "lucide-react";
-import { API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 
 function InviteContent() {
   const searchParams = useSearchParams();
@@ -26,8 +26,7 @@ function InviteContent() {
       return;
     }
 
-    fetch(`${API_URL}/auth/invite/validate?token=${token}`)
-      .then(res => res.json())
+    api.get<any>(`/auth/invite/validate?token=${token}`)
       .then(data => {
         if (data.email) {
           setInvitationInfo(data);
@@ -58,20 +57,10 @@ function InviteContent() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${API_URL}/auth/invite/accept`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password, phone: phone || undefined }),
-      });
-
-      const data = await res.json();
-      if (res.ok) {
-        setStep("success");
-      } else {
-        setErrorMsg(data.message || "Erreur lors de la création du compte.");
-      }
-    } catch {
-      setErrorMsg("Erreur de connexion au serveur.");
+      await api.post('/auth/invite/accept', { token, password, phone: phone || undefined });
+      setStep("success");
+    } catch (e: any) {
+      setErrorMsg(e.message || "Erreur de connexion au serveur.");
     } finally {
       setSubmitting(false);
     }

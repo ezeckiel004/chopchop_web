@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { ShieldAlert, Check, X, AlertTriangle, MessageSquare, Image as ImageIcon, Search } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function ModerationContent() {
   const [activeTab, setActiveTab] = useState("reports");
@@ -13,35 +14,27 @@ export default function ModerationContent() {
   useEffect(() => {
     const fetchLogs = async () => {
       try {
-        const res = await fetch(`${API_URL}/admin/moderation-logs`, {
-          headers: {
-            'Authorization': `Bearer ${accessToken}`
-          }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          // Map backend moderation logs to frontend format
-          const mapped = data.map((log: any) => {
-            const dateObj = new Date(log.createdAt);
-            const formattedDate = new Intl.DateTimeFormat('fr-FR', {
-              day: '2-digit',
-              month: 'short',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit'
-            }).format(dateObj).replace(',', ' à');
+        const data = await api.get<any[]>('/admin/moderation-logs');
+        const mapped = data.map((log: any) => {
+          const dateObj = new Date(log.createdAt);
+          const formattedDate = new Intl.DateTimeFormat('fr-FR', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          }).format(dateObj).replace(',', ' à');
 
-            return {
-              id: log.id,
-              type: "review", // We default to review or system
-              title: `Action: ${log.actionType} - ${log.reason || ''}`,
-              source: log.restaurant?.name || "Restaurant inconnu",
-              date: formattedDate,
-              severity: log.actionType === 'SUSPENDED' ? 'high' : log.actionType === 'REJECTED' ? 'medium' : 'low'
-            };
-          });
-          setReports(mapped);
-        }
+          return {
+            id: log.id,
+            type: "review",
+            title: `Action: ${log.actionType} - ${log.reason || ''}`,
+            source: log.restaurant?.name || "Restaurant inconnu",
+            date: formattedDate,
+            severity: log.actionType === 'SUSPENDED' ? 'high' : log.actionType === 'REJECTED' ? 'medium' : 'low'
+          };
+        });
+        setReports(mapped);
       } catch (error) {
         console.error("Failed to fetch moderation logs", error);
       }

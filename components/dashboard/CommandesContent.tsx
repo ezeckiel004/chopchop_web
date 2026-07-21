@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Search, Bell, Heart, User, Plus, Minus, Trash2, Star, Clock, ChevronDown, Menu as MenuIcon, X } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 interface OrderItem {
   id: string;
@@ -35,26 +36,20 @@ export default function CommandesContent() {
   useEffect(() => {
     if (accessToken) {
       Promise.all([
-        fetch(`${API_URL}/manager/products`, { headers: { 'Authorization': `Bearer ${accessToken}` } }),
-        fetch(`${API_URL}/manager/categories`, { headers: { 'Authorization': `Bearer ${accessToken}` } })
-      ]).then(async ([pRes, cRes]) => {
-        if (pRes.ok) {
-          const pData = await pRes.json();
-          setProducts(pData.filter((p: any) => p.isActive).map((p: any) => ({
-            id: p.id,
-            name: p.name,
-            category: p.categoryId,
-            price: Number(p.basePrice),
-            rating: 4.5,
-            prepTime: "15 min",
-            image: p.imageUrl || "/food_plate1_1783116969107.jpg",
-            tags: ["NEW"]
-          })));
-        }
-        if (cRes.ok) {
-          const cData = await cRes.json();
-          setCategories([{ id: 'all', name: 'Tout', icon: '🍽️' }, ...cData]);
-        }
+        api.get<any[]>('/manager/products'),
+        api.get<any[]>('/manager/categories')
+      ]).then(([pData, cData]) => {
+        setProducts(pData.filter((p: any) => p.isActive).map((p: any) => ({
+          id: p.id,
+          name: p.name,
+          category: p.categoryId,
+          price: Number(p.basePrice),
+          rating: 4.5,
+          prepTime: "15 min",
+          image: p.imageUrl || "/food_plate1_1783116969107.jpg",
+          tags: ["NEW"]
+        })));
+        setCategories([{ id: 'all', name: 'Tout', icon: '🍽️' }, ...cData]);
       });
     }
   }, [accessToken]);

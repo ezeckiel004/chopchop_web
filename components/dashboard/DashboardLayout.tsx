@@ -27,7 +27,8 @@ import {
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 const navItems = [
   // { icon: <Store size={20} />, label: "Établissements", href: "/dashboard/etablissements", managerOnly: true },
@@ -59,10 +60,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if ((isManager || user?.role === 'STAFF') && accessToken) {
-      fetch(`${API_URL}/manager/settings`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      })
-      .then(res => res.json())
+      api.get<any>('/manager/settings')
       .then(data => {
         if (data && data.restaurant) {
           setRestaurantInfo({ name: data.restaurant.name, logoUrl: data.restaurant.logoUrl });

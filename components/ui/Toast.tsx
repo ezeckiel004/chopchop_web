@@ -30,6 +30,7 @@ export default function Toast({ message, type = "success", isOpen, onClose }: To
 
   return (
     <div
+      className="animate-slide-up"
       style={{
         position: "fixed",
         bottom: "24px",
@@ -46,15 +47,8 @@ export default function Toast({ message, type = "success", isOpen, onClose }: To
         fontSize: "14px",
         fontWeight: 600,
         zIndex: 9999,
-        animation: "slideUp 0.3s ease-out forwards",
       }}
     >
-      <style>{`
-        @keyframes slideUp {
-          from { transform: translateY(100%); opacity: 0; }
-          to { transform: translateY(0); opacity: 1; }
-        }
-      `}</style>
       <span>{message}</span>
       <button onClick={onClose} style={{ background: "transparent", border: "none", color: "white", cursor: "pointer", display: "flex", padding: 0 }}>
         <X size={18} />

@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Tag, Calendar, Percent, DollarSign } from 'lucide-react';
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 type Promotion = {
   id: string;
@@ -24,13 +25,8 @@ export default function PromotionsContent() {
   const fetchPromotions = async () => {
     if (!accessToken) return;
     try {
-      const res = await fetch(`${API_URL}/manager/promotions`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setPromotions(data);
-      }
+      const data = await api.get<Promotion[]>('/manager/promotions');
+      setPromotions(data);
     } catch (e) {
       console.error(e);
     }
@@ -51,19 +47,10 @@ export default function PromotionsContent() {
           endDate: newPromo.endDate,
           items: newPromo.applicableItems || []
         };
-        const res = await fetch(`${API_URL}/manager/promotions`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${accessToken}`
-          },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) {
-          fetchPromotions();
-          setIsAdding(false);
-          setNewPromo({ discountType: 'PERCENTAGE', discountValue: 0, applicableItems: [] });
-        }
+        await api.post('/manager/promotions', payload);
+        fetchPromotions();
+        setIsAdding(false);
+        setNewPromo({ discountType: 'PERCENTAGE', discountValue: 0, applicableItems: [] });
       } catch (e) {
         console.error(e);
       }
@@ -74,10 +61,7 @@ export default function PromotionsContent() {
     if (!accessToken) return;
     setPromotions(promotions.map(p => p.id === id ? { ...p, isActive: !p.isActive } : p));
     try {
-      await fetch(`${API_URL}/manager/promotions/${id}/toggle`, {
-        method: 'PATCH',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
+      await api.patch(`/manager/promotions/${id}/toggle`);
     } catch (e) {
       console.error(e);
       fetchPromotions(); // revert on fail
@@ -88,10 +72,7 @@ export default function PromotionsContent() {
     if (!accessToken) return;
     setPromotions(promotions.filter(p => p.id !== id));
     try {
-      await fetch(`${API_URL}/manager/promotions/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
+      await api.delete(`/manager/promotions/${id}`);
     } catch (e) {
       console.error(e);
       fetchPromotions(); // revert on fail

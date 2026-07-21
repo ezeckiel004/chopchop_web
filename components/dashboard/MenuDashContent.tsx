@@ -8,6 +8,7 @@ import {
   ShoppingBag, TrendingUp, Package, ChevronLeft, ChevronRight, Eye
 } from "lucide-react";
 import { useAuthStore, API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 
 // ─── Product Detail Panel ──────────────────────────────────────────────────────
 function ProductDetailPanel({
@@ -26,7 +27,6 @@ function ProductDetailPanel({
   const [reviews, setReviews] = useState<any[]>(dish.reviews || []);
   const [loadingReviews, setLoadingReviews] = useState(false);
   const [activeImg, setActiveImg] = useState(0);
-  const { accessToken } = useAuthStore();
 
   const images = dish.images?.length > 0 ? dish.images : dish.image ? [dish.image] : [];
 
@@ -280,28 +280,25 @@ export default function MenuDashContent() {
 
   const fetchMenu = async () => {
     try {
-      const [pRes, cRes] = await Promise.all([
-        fetch(`${API_URL}/manager/products`, { headers: { 'Authorization': `Bearer ${accessToken}` } }),
-        fetch(`${API_URL}/manager/categories`, { headers: { 'Authorization': `Bearer ${accessToken}` } })
+      const [pData, cData] = await Promise.all([
+        api.get<any[]>('/manager/products'),
+        api.get<any[]>('/manager/categories')
       ]);
-      if (pRes.ok) {
-        const pData = await pRes.json();
-        setDishes(pData.map((p: any) => ({
-          id: p.id,
-          name: p.name,
-          description: p.description || "",
-          category: p.category?.name || "Sans catégorie",
-          categoryId: p.categoryId,
-          price: Number(p.basePrice),
-          image: p.imageUrl || "/food_plate1_1783116969107.jpg",
-          images: p.images || [],
-          active: p.isActive,
-          stock: p.stockQuantity || 10,
-          reviews: p.reviews || [],
-          orderItems: p.orderItems || [],
-        })));
-      }
-      if (cRes.ok) setCategories(await cRes.json());
+      setDishes(pData.map((p: any) => ({
+        id: p.id,
+        name: p.name,
+        description: p.description || "",
+        category: p.category?.name || "Sans catégorie",
+        categoryId: p.categoryId,
+        price: Number(p.basePrice),
+        image: p.imageUrl || "/food_plate1_1783116969107.jpg",
+        images: p.images || [],
+        active: p.isActive,
+        stock: p.stockQuantity || 10,
+        reviews: p.reviews || [],
+        orderItems: p.orderItems || [],
+      })));
+      setCategories(cData);
     } catch (error) { console.error(error); }
   };
 
@@ -313,13 +310,8 @@ export default function MenuDashContent() {
     const dish = dishes.find(d => d.id === id);
     if (!dish) return;
     try {
-      await fetch(`${API_URL}/manager/products/${id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
-        body: JSON.stringify({ isActive: !dish.active })
-      });
+      await api.put(`/manager/products/${id}`, { isActive: !dish.active });
       fetchMenu();
-      // Update selectedDish if open
       if (selectedDish?.id === id) {
         setSelectedDish((prev: any) => prev ? { ...prev, active: !prev.active } : null);
       }
@@ -328,10 +320,7 @@ export default function MenuDashContent() {
 
   const handleDelete = async (id: string) => {
     try {
-      await fetch(`${API_URL}/manager/products/${id}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      });
+      await api.delete(`/manager/products/${id}`);
       setDeleteConfirm(null);
       setSelectedDish(null);
       fetchMenu();
@@ -341,11 +330,7 @@ export default function MenuDashContent() {
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await fetch(`${API_URL}/manager/categories`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
-        body: JSON.stringify({ name: newCategoryName, icon: newCategoryIcon })
-      });
+      await api.post('/manager/categories', { name: newCategoryName, icon: newCategoryIcon });
       setIsCategoryModalOpen(false);
       setNewCategoryName("");
       fetchMenu();
@@ -382,14 +367,11 @@ export default function MenuDashContent() {
         images: uploadedUrls
       };
 
-      const url = modalMode === "add" ? `${API_URL}/manager/products` : `${API_URL}/manager/products/${currentDish.id}`;
-      const method = modalMode === "add" ? 'POST' : 'PUT';
-
-      await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${accessToken}` },
-        body: JSON.stringify(payload)
-      });
+      if (modalMode === "add") {
+        await api.post('/manager/products', payload);
+      } else {
+        await api.put(`/manager/products/${currentDish.id}`, payload);
+      }
 
       setIsModalOpen(false);
       setSelectedFiles([]);

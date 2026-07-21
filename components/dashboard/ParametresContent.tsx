@@ -2,14 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { Save, Store, Clock, CreditCard } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function ParametresContent() {
   const [restaurantName, setRestaurantName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [saved, setSaved] = useState(false);
-  const { accessToken } = useAuthStore();
 
   const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
   const [hours, setHours] = useState(
@@ -31,11 +30,7 @@ export default function ParametresContent() {
   ]);
 
   useEffect(() => {
-    if (accessToken) {
-      fetch(`${API_URL}/manager/settings`, {
-        headers: { 'Authorization': `Bearer ${accessToken}` }
-      })
-      .then(res => res.json())
+    api.get<any>('/manager/settings')
       .then(data => {
         if (data.restaurant) {
           setRestaurantName(data.restaurant.name || "");
@@ -49,28 +44,18 @@ export default function ParametresContent() {
         }
       })
       .catch(err => console.error("Error fetching settings", err));
-    }
-  }, [accessToken]);
+  }, []);
 
   const handleSave = async () => {
     try {
-      const res = await fetch(`${API_URL}/manager/settings`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({
-          name: restaurantName,
-          address,
-          businessHours: hours,
-          paymentMethods
-        })
+      await api.put('/manager/settings', {
+        name: restaurantName,
+        address,
+        businessHours: hours,
+        paymentMethods
       });
-      if (res.ok) {
-        setSaved(true);
-        setTimeout(() => setSaved(false), 2000);
-      }
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
     } catch (error) {
       console.error("Error saving settings", error);
     }
