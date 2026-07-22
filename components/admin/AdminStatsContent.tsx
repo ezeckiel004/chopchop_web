@@ -3,6 +3,25 @@
 import { useState, useEffect } from "react";
 import { TrendingUp, Users, ShoppingBag, Activity, ChevronDown, BarChart3, PieChart } from "lucide-react";
 import { api } from "@/lib/api";
+import dynamic from "next/dynamic";
+
+const RevenueChart = dynamic(() => import("./charts/RevenueChart"), { ssr: false });
+const OrdersChart = dynamic(() => import("./charts/OrdersChart"), { ssr: false });
+const RestaurantsPieChart = dynamic(() => import("./charts/RestaurantsPieChart"), { ssr: false });
+
+interface EvolutionData {
+  date: string;
+  orders: number;
+  revenue: number;
+  users: number;
+  restaurants: number;
+}
+
+interface ChartData {
+  evolution: EvolutionData[];
+  cityDistribution: Array<{ city: string; count: number }>;
+  statusDistribution: Array<{ status: string; count: number }>;
+}
 
 export default function AdminStatsContent() {
   const [timeRange, setTimeRange] = useState("30");
@@ -14,6 +33,8 @@ export default function AdminStatsContent() {
     totalUsers: 0,
     recentOrders: 0
   });
+  const [chartData, setChartData] = useState<ChartData | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -26,6 +47,21 @@ export default function AdminStatsContent() {
     };
     fetchStats();
   }, []);
+
+  useEffect(() => {
+    const fetchEvolution = async () => {
+      setLoading(true);
+      try {
+        const data = await api.get<ChartData>(`/admin/stats/evolution?days=${timeRange}`);
+        setChartData(data);
+      } catch (error) {
+        console.error("Failed to fetch evolution", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvolution();
+  }, [timeRange]);
 
   return (
     <div className="space-y-6">
@@ -55,9 +91,9 @@ export default function AdminStatsContent() {
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {[
-          { label: "MRR Global", value: `${stats.totalMRR.toLocaleString("fr-FR")} F`, color: "text-blue-600", bg: "bg-blue-600/10", icon: <TrendingUp size={24} />, trend: "+15%" },
-          { label: "Restaurants Actifs", value: `${stats.activeRestaurants} / ${stats.totalRestaurants}`, color: "text-[#E8181B]", bg: "bg-[#E8181B]/10", icon: <ShoppingBag size={24} />, trend: "+8%" },
-          { label: "Utilisateurs Inscrits", value: `${stats.totalUsers}`, color: "text-emerald-500", bg: "bg-emerald-500/10", icon: <Users size={24} />, trend: "+24%" },
+          { label: "MRR Global", value: `${stats.totalMRR.toLocaleString("fr-FR")} F`, color: "text-blue-600", bg: "bg-blue-600/10", icon: <TrendingUp size={24} /> },
+          { label: "Restaurants Actifs", value: `${stats.activeRestaurants} / ${stats.totalRestaurants}`, color: "text-[#E8181B]", bg: "bg-[#E8181B]/10", icon: <ShoppingBag size={24} /> },
+          { label: "Utilisateurs Inscrits", value: `${stats.totalUsers}`, color: "text-emerald-500", bg: "bg-emerald-500/10", icon: <Users size={24} /> },
         ].map((kpi, i) => (
           <div key={i} className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]/50 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 group-hover:scale-110 transition-all duration-500">
@@ -67,9 +103,6 @@ export default function AdminStatsContent() {
               <div className={`w-14 h-14 rounded-2xl ${kpi.bg} ${kpi.color} flex items-center justify-center shadow-inner`}>
                 {kpi.icon}
               </div>
-              <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${kpi.trend.startsWith('+') ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'}`}>
-                {kpi.trend}
-              </span>
             </div>
             <div className="mt-6 relative z-10">
               <div className="font-barlow font-black text-4xl text-gray-900 dark:text-white tracking-tight">{kpi.value}</div>
@@ -85,40 +118,54 @@ export default function AdminStatsContent() {
             onClick={() => setActiveTab('overview')}
             className={`pb-4 px-2 border-b-2 transition-colors ${activeTab === 'overview' ? 'border-[#E8181B] text-[#E8181B]' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'}`}
           >
-            Vue d'ensemble
+            Revenus & Commandes
           </button>
           <button 
             onClick={() => setActiveTab('restaurants')}
             className={`pb-4 px-2 border-b-2 transition-colors ${activeTab === 'restaurants' ? 'border-[#E8181B] text-[#E8181B]' : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'}`}
           >
-            Top Restaurants
+            Répartition Restaurants
           </button>
         </div>
 
         <div className="p-6 md:p-8">
-          {activeTab === 'overview' ? (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h3 className="font-inter font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                  <BarChart3 className="text-blue-500" size={20} /> Croissance du GMV
+          {loading ? (
+            <div className="h-72 flex items-center justify-center">
+              <div className="w-8 h-8 border-4 border-gray-200 rounded-full animate-spin border-t-[#E8181B]" />
+            </div>
+          ) : activeTab === 'overview' ? (
+            <div className="space-y-8">
+              <div>
+                <h3 className="font-inter font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2 mb-4">
+                  <BarChart3 className="text-blue-500" size={20} /> Évolution des Revenus
                 </h3>
+                {chartData?.evolution ? (
+                  <RevenueChart data={chartData.evolution} />
+                ) : (
+                  <div className="h-72 flex items-center justify-center text-gray-400">Aucune donnée</div>
+                )}
               </div>
-              <div className="h-72 flex flex-col items-center justify-center bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 rounded-2xl border border-gray-100 dark:border-[#2D2D2D] border-dashed relative overflow-hidden group">
-                <BarChart3 size={48} className="text-gray-300 dark:text-gray-600 mb-4 group-hover:scale-110 transition-transform duration-500" />
-                <span className="text-gray-500 dark:text-gray-400 font-inter font-medium text-sm z-10">Graphique interactif à intégrer (ex: Recharts)</span>
+              <div>
+                <h3 className="font-inter font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2 mb-4">
+                  <ShoppingBag className="text-emerald-500" size={20} /> Commandes par Jour
+                </h3>
+                {chartData?.evolution ? (
+                  <OrdersChart data={chartData.evolution} />
+                ) : (
+                  <div className="h-72 flex items-center justify-center text-gray-400">Aucune donnée</div>
+                )}
               </div>
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <h3 className="font-inter font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                  <PieChart className="text-purple-500" size={20} /> Répartition par ville
-                </h3>
-              </div>
-              <div className="h-72 flex flex-col items-center justify-center bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800 rounded-2xl border border-gray-100 dark:border-[#2D2D2D] border-dashed relative overflow-hidden group">
-                <PieChart size={48} className="text-gray-300 dark:text-gray-600 mb-4 group-hover:rotate-12 transition-transform duration-500" />
-                <span className="text-gray-500 dark:text-gray-400 font-inter font-medium text-sm z-10">Graphique de répartition à intégrer</span>
-              </div>
+              <h3 className="font-inter font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
+                <PieChart className="text-purple-500" size={20} /> Répartition par Ville
+              </h3>
+              {chartData?.cityDistribution && chartData.cityDistribution.length > 0 ? (
+                <RestaurantsPieChart data={chartData.cityDistribution} />
+              ) : (
+                <div className="h-72 flex items-center justify-center text-gray-400">Aucune donnée</div>
+              )}
             </div>
           )}
         </div>

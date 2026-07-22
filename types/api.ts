@@ -160,14 +160,29 @@ export interface Testimonial {
   createdAt: string;
 }
 
+export type PostStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+
+export type NotificationType = 'NEW_ORDER' | 'ORDER_STATUS_CHANGE' | 'LOW_STOCK' | 'REVIEW' | 'SYSTEM';
+
 export interface Post {
   id: string;
   restaurantId: string;
   title: string;
   content: string;
-  status: string;
+  status: PostStatus;
+  imageUrl?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface Notification {
+  id: string;
+  restaurantId: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
 }
 
 export interface Faq {

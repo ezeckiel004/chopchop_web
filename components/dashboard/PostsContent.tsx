@@ -10,7 +10,7 @@ import 'react-quill-new/dist/quill.snow.css';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 
-type PostStatus = 'published' | 'draft';
+type PostStatus = 'PUBLISHED' | 'DRAFT' | 'ARCHIVED';
 
 type Post = {
   id: string;
@@ -24,7 +24,7 @@ type Post = {
 export default function PostsContent() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [isAdding, setIsAdding] = useState(false);
-  const [newPost, setNewPost] = useState<Partial<Post>>({ status: 'draft' });
+  const [newPost, setNewPost] = useState<Partial<Post>>({ status: 'DRAFT' });
   const [showShareModal, setShowShareModal] = useState<string | null>(null);
   const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const { accessToken } = useAuthStore();
@@ -50,7 +50,7 @@ export default function PostsContent() {
         }
         setIsAdding(false);
         setEditingPostId(null);
-        setNewPost({ status: 'draft' });
+        setNewPost({ status: 'DRAFT' });
         fetchPosts();
       } catch (e) { console.error(e); }
     }
@@ -75,11 +75,11 @@ export default function PostsContent() {
             if (isAdding || editingPostId) {
               setIsAdding(false);
               setEditingPostId(null);
-              setNewPost({ status: 'draft' });
+              setNewPost({ status: 'DRAFT' });
             } else {
               setIsAdding(true);
               setEditingPostId(null);
-              setNewPost({ status: 'draft' });
+              setNewPost({ status: 'DRAFT' });
             }
           }}
           className={`flex items-center gap-2 ${isAdding ? 'bg-gray-500 hover:bg-gray-600' : 'bg-[#E8181B] hover:bg-red-700'} text-white px-4 py-2 rounded-xl transition-colors hover:scale-105 active:scale-95`}
@@ -143,8 +143,8 @@ export default function PostsContent() {
                 onChange={(e) => setNewPost({ ...newPost, status: e.target.value as PostStatus })}
                 className="bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] text-gray-900 dark:text-white text-sm rounded-lg focus:ring-[#E8181B] focus:border-[#E8181B] block p-2"
               >
-                <option value="draft">Brouillon</option>
-                <option value="published">Publié</option>
+                <option value="DRAFT">Brouillon</option>
+                <option value="PUBLISHED">Publié</option>
               </select>
 
               <button
@@ -170,12 +170,12 @@ export default function PostsContent() {
               )}
               <div className="absolute top-3 left-3 flex gap-2">
                 <span className={`px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${
-                  post.status === 'published' 
+                  post.status === 'PUBLISHED' 
                     ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
                     : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
                 }`}>
-                  {post.status === 'published' ? <CheckCircle size={12} /> : <FileText size={12} />}
-                  {post.status === 'published' ? 'Publié' : 'Brouillon'}
+                  {post.status === 'PUBLISHED' ? <CheckCircle size={12} /> : <FileText size={12} />}
+                  {post.status === 'PUBLISHED' ? 'Publié' : 'Brouillon'}
                 </span>
               </div>
             </div>

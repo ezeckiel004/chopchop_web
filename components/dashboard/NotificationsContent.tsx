@@ -5,7 +5,7 @@ import { Bell, ShoppingBag, Star, AlertTriangle, CheckCircle, Trash2, Check } fr
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 
-type NotificationType = "order" | "review" | "system" | "billing";
+type NotificationType = "NEW_ORDER" | "ORDER_STATUS_CHANGE" | "LOW_STOCK" | "REVIEW" | "SYSTEM";
 
 type Notification = {
   id: string;
@@ -62,20 +62,22 @@ export default function NotificationsContent() {
 
   const getIcon = (type: NotificationType) => {
     switch (type) {
-      case "order": return <ShoppingBag className="w-5 h-5 text-blue-500" />;
-      case "review": return <Star className="w-5 h-5 text-yellow-500" />;
-      case "system": return <AlertTriangle className="w-5 h-5 text-orange-500" />;
-      case "billing": return <CheckCircle className="w-5 h-5 text-green-500" />;
+      case "NEW_ORDER": return <ShoppingBag className="w-5 h-5 text-blue-500" />;
+      case "ORDER_STATUS_CHANGE": return <AlertTriangle className="w-5 h-5 text-orange-500" />;
+      case "LOW_STOCK": return <AlertTriangle className="w-5 h-5 text-red-500" />;
+      case "REVIEW": return <Star className="w-5 h-5 text-yellow-500" />;
+      case "SYSTEM": return <CheckCircle className="w-5 h-5 text-green-500" />;
       default: return <Bell className="w-5 h-5 text-gray-500" />;
     }
   };
 
   const getBgColor = (type: NotificationType) => {
     switch (type) {
-      case "order": return "bg-blue-50 dark:bg-blue-900/20";
-      case "review": return "bg-yellow-50 dark:bg-yellow-900/20";
-      case "system": return "bg-orange-50 dark:bg-orange-900/20";
-      case "billing": return "bg-green-50 dark:bg-green-900/20";
+      case "NEW_ORDER": return "bg-blue-50 dark:bg-blue-900/20";
+      case "ORDER_STATUS_CHANGE": return "bg-orange-50 dark:bg-orange-900/20";
+      case "LOW_STOCK": return "bg-red-50 dark:bg-red-900/20";
+      case "REVIEW": return "bg-yellow-50 dark:bg-yellow-900/20";
+      case "SYSTEM": return "bg-green-50 dark:bg-green-900/20";
       default: return "bg-gray-50 dark:bg-[#1A1A1A]";
     }
   };

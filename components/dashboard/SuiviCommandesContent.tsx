@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
+import { connectSocket, disconnectSocket } from "@/lib/socket";
+import type { Socket } from "socket.io-client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -175,6 +177,7 @@ export default function SuiviCommandesContent() {
   const prevOrderIds = useRef<Set<string>>(new Set());
   const audioCtxRef = useRef<AudioContext | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const socketRef = useRef<Socket | null>(null);
 
   // ── Sound alert ──────────────────────────────────────────────────────────────
   const playAlert = useCallback(() => {
@@ -315,10 +318,53 @@ export default function SuiviCommandesContent() {
     fetchOrders(true);
   }, [fetchOrders]);
 
-  // ── Polling every 12 seconds ──────────────────────────────────────────────────
+  // ── WebSocket connection ──────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!accessToken) return;
+
+    const socket = connectSocket("", accessToken);
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      setIsOnline(true);
+    });
+
+    socket.on("disconnect", () => {
+      // Fallback to polling when disconnected
+    });
+
+    socket.on("order:new", (order: Order) => {
+      setOrders((prev) => {
+        const exists = prev.some((o) => o.id === order.id);
+        if (exists) return prev;
+        setNewOrderAlert(true);
+        setNewOrderCount((c) => c + 1);
+        playAlert();
+        setTimeout(() => setNewOrderAlert(false), 5000);
+        return [order, ...prev];
+      });
+    });
+
+    socket.on("order:update", (updatedOrder: Order) => {
+      setOrders((prev) =>
+        prev.map((o) => (o.id === updatedOrder.id ? updatedOrder : o))
+      );
+    });
+
+    return () => {
+      disconnectSocket();
+      socketRef.current = null;
+    };
+  }, [accessToken, playAlert]);
+
+  // ── Polling fallback every 30 seconds (if WebSocket disconnected) ──
   useEffect(() => {
     if (pollingRef.current) clearInterval(pollingRef.current);
-    pollingRef.current = setInterval(() => fetchOrders(false), 12000);
+    pollingRef.current = setInterval(() => {
+      if (!socketRef.current?.connected) {
+        fetchOrders(false);
+      }
+    }, 30000);
     return () => { if (pollingRef.current) clearInterval(pollingRef.current); };
   }, [fetchOrders]);
 

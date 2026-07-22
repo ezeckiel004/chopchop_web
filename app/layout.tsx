@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,11 +10,23 @@ export const metadata: Metadata = {
     description: "Découvrez les meilleurs restaurants et commandez en ligne avec ChopChop.",
     type: "website",
   },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "ChopChop",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#E8181B",
 };
 
 import { ThemeProvider } from "@/components/ThemeProvider";
 import FloatingBottles from "@/components/FloatingBottles";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
+import IntlProvider from "@/components/IntlProvider";
 
 export default function RootLayout({
   children,
@@ -32,12 +44,15 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <ErrorBoundary>
-            <FloatingBottles />
-            {children}
-          </ErrorBoundary>
-        </ThemeProvider>
+        <IntlProvider>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            <ErrorBoundary>
+              <ServiceWorkerRegister />
+              <FloatingBottles />
+              {children}
+            </ErrorBoundary>
+          </ThemeProvider>
+        </IntlProvider>
       </body>
     </html>
   );
