@@ -38,6 +38,7 @@ export default function RestaurantsContent() {
       }
     };
     fetchRestaurants();
+  }, []);
 
   const updateStatus = async (id: string, newStatus: string) => {
     try {
