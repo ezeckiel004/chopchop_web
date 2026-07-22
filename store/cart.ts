@@ -14,7 +14,9 @@ interface CartStore {
   items: CartItem[];
   restaurantSlug: string | null;
   restaurantName: string | null;
+  tableNumber: number | null;
   setRestaurant: (slug: string, name: string) => void;
+  setTableNumber: (num: number | null) => void;
   addItem: (item: CartItem) => void;
   removeItem: (id: string) => void;
   updateQty: (id: string, qty: number) => void;
@@ -29,7 +31,9 @@ export const useCartStore = create<CartStore>()(
       items: [],
       restaurantSlug: null,
       restaurantName: null,
+      tableNumber: null,
       setRestaurant: (slug, name) => set({ restaurantSlug: slug, restaurantName: name }),
+      setTableNumber: (num) => set({ tableNumber: num }),
       addItem: (item) => {
         const existing = get().items.find((i) => i.id === item.id);
         if (existing) {
@@ -64,7 +68,7 @@ export const useCartStore = create<CartStore>()(
           items: get().items.map((i) => (i.id === id ? { ...i, note } : i)),
         });
       },
-      clearCart: () => set({ items: [], restaurantSlug: null, restaurantName: null }),
+      clearCart: () => set({ items: [], restaurantSlug: null, restaurantName: null, tableNumber: null }),
       total: () =>
         get().items.reduce((sum, item) => sum + item.price * item.qty, 0),
     }),

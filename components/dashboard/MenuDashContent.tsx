@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import {
   Plus, Edit2, ToggleLeft, ToggleRight, Search, Trash2, X,
   AlertTriangle, Check, Info, QrCode, Download, Star, MessageSquare,
-  ShoppingBag, TrendingUp, Package, ChevronLeft, ChevronRight, Eye
+  ShoppingBag, TrendingUp, Package, ChevronLeft, ChevronRight, Eye, Printer
 } from "lucide-react";
+import { QRCodeCanvas } from "qrcode.react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 
@@ -276,6 +277,8 @@ export default function MenuDashContent() {
   const [newCategoryIcon, setNewCategoryIcon] = useState("🍽️");
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [selectedDish, setSelectedDish] = useState<any>(null);
+  const [tableCount, setTableCount] = useState(10);
+  const [restaurantSlug, setRestaurantSlug] = useState<string>("");
   const { accessToken } = useAuthStore();
 
   const fetchMenu = async () => {
@@ -303,7 +306,12 @@ export default function MenuDashContent() {
   };
 
   useEffect(() => {
-    if (accessToken) fetchMenu();
+    if (accessToken) {
+      fetchMenu();
+      api.get<any>('/manager/settings').then(s => {
+        if (s.restaurant?.slug) setRestaurantSlug(s.restaurant.slug);
+      }).catch(() => {});
+    }
   }, [accessToken]);
 
   const toggleActive = async (id: string) => {
@@ -394,6 +402,63 @@ export default function MenuDashContent() {
   const filtered = dishes.filter((d) => d.name.toLowerCase().includes(search.toLowerCase()));
   const activeCount = dishes.filter((d) => d.active).length;
   const inactiveCount = dishes.length - activeCount;
+
+  const downloadQrPng = useCallback((tableNum: number) => {
+    const canvas = document.createElement("canvas");
+    const size = 400;
+    canvas.width = size;
+    canvas.height = size + 60;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // White background
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Draw QR from the hidden canvas element
+    const qrEl = document.getElementById(`qr-canvas-${tableNum}`) as HTMLCanvasElement;
+    if (qrEl) {
+      ctx.drawImage(qrEl, (size - 300) / 2, 20, 300, 300);
+    }
+
+    // Table label
+    ctx.fillStyle = "#1A1A1A";
+    ctx.font = "bold 28px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`Table #${tableNum}`, size / 2, size - 10);
+
+    const link = document.createElement("a");
+    link.download = `qr-table-${tableNum}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }, []);
+
+  const printAllQr = useCallback(() => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+
+    let html = `<html><head><title>QR Codes Tables</title>
+      <style>
+        @page { margin: 15mm; }
+        body { font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        .qr-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; padding: 20px; }
+        .qr-card { border: 2px solid #E5E7EB; border-radius: 16px; padding: 20px; text-align: center; page-break-inside: avoid; }
+        .qr-card canvas { max-width: 200px; height: auto; }
+        .qr-card h3 { margin: 12px 0 0; font-size: 20px; color: #1A1A1A; }
+        .qr-card p { margin: 4px 0 0; font-size: 12px; color: #9CA3AF; }
+      </style></head><body><div class="qr-grid">`;
+
+    for (let i = 1; i <= tableCount; i++) {
+      const qrEl = document.getElementById(`qr-canvas-${i}`) as HTMLCanvasElement;
+      const dataUrl = qrEl ? qrEl.toDataURL("image/png") : "";
+      html += `<div class="qr-card"><img src="${dataUrl}" width="200" height="200" /><h3>Table #${i}</h3><p>${window.location.origin}/${restaurantSlug}/table/${i}</p></div>`;
+    }
+
+    html += `</div></body></html>`;
+    printWindow.document.write(html);
+    printWindow.document.close();
+    printWindow.onload = () => { printWindow.print(); };
+  }, [tableCount, restaurantSlug]);
 
   return (
     <div className="p-6 md:p-8 min-h-screen bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white font-sans">
@@ -782,33 +847,89 @@ export default function MenuDashContent() {
       {/* ── QR Code Modal ── */}
       {isQrModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl w-full max-w-sm p-8 shadow-2xl relative border border-gray-100 dark:border-[#2D2D2D]">
-            <button onClick={() => setIsQrModalOpen(false)} className="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-700 dark:hover:text-white bg-gray-50 dark:bg-[#111111] rounded-full transition-colors">
+          <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl w-full max-w-2xl max-h-[85vh] overflow-hidden shadow-2xl relative border border-gray-100 dark:border-[#2D2D2D] flex flex-col">
+            <button onClick={() => setIsQrModalOpen(false)} className="absolute top-4 right-4 z-10 p-2 text-gray-400 hover:text-gray-700 dark:hover:text-white bg-gray-50 dark:bg-[#111111] rounded-full transition-colors">
               <X size={20} />
             </button>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center mx-auto mb-4 border border-red-200 dark:border-red-800">
-                <QrCode className="text-[#E8181B]" size={32} />
-              </div>
-              <h2 className="text-2xl font-black font-['Barlow_Condensed',_sans-serif] uppercase mb-2 text-gray-900 dark:text-white">QR Code Table</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400 mb-8">
-                Imprimez ce QR Code pour le placer sur vos tables. Les clients pourront scanner pour voir votre menu interactif et commander.
-              </p>
-              <div className="bg-gray-50 dark:bg-[#111111] p-6 rounded-2xl border border-gray-200 dark:border-[#2D2D2D] mb-8 flex items-center justify-center relative group overflow-hidden">
-                <QrCode size={200} className="text-gray-900 dark:text-white" strokeWidth={1} />
-                <div className="absolute inset-0 bg-white/80 dark:bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-sm">
-                  <span className="font-bold text-[#E8181B] flex items-center gap-2">
-                    <QrCode size={20} /> Aperçu en direct
-                  </span>
+
+            {/* Header */}
+            <div className="px-8 pt-8 pb-4">
+              <div className="flex items-center gap-4 mb-2">
+                <div className="w-14 h-14 bg-red-100 dark:bg-red-900/30 rounded-2xl flex items-center justify-center border border-red-200 dark:border-red-800">
+                  <QrCode className="text-[#E8181B]" size={28} />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-black font-['Barlow_Condensed',_sans-serif] uppercase text-gray-900 dark:text-white">QR Code Menu</h2>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Générez des QR codes pour chaque table</p>
                 </div>
               </div>
-              <div className="flex gap-3">
-                <button onClick={() => setIsQrModalOpen(false)} className="flex-1 py-3 text-gray-700 dark:text-gray-300 font-semibold text-sm bg-gray-100 dark:bg-[#2D2D2D] rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">Fermer</button>
-                <button className="flex-1 py-3 text-white font-bold text-sm bg-gradient-to-r from-red-600 to-orange-500 rounded-xl shadow-lg shadow-red-500/20 hover:shadow-red-500/40 transition-all flex items-center justify-center gap-2" onClick={() => alert("Génération du PDF en cours...")}>
-                  <Download size={18} />
-                  Télécharger
-                </button>
+
+              {/* Table count input */}
+              <div className="flex items-center gap-4 mt-4 bg-gray-50 dark:bg-[#111111] p-4 rounded-xl border border-gray-200 dark:border-[#2D2D2D]">
+                <label className="text-sm font-semibold text-gray-700 dark:text-gray-300">Nombre de tables</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={tableCount}
+                  onChange={(e) => setTableCount(Math.max(1, Math.min(100, parseInt(e.target.value) || 1)))}
+                  className="w-20 py-2 px-3 rounded-lg border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-center font-bold text-lg text-gray-900 dark:text-white focus:border-red-500 outline-none transition-colors"
+                />
+                <span className="text-xs text-gray-400">URL: <span className="font-mono text-gray-600 dark:text-gray-300">/{restaurantSlug}/table/{'{n}'}</span></span>
               </div>
+            </div>
+
+            {/* QR Grid */}
+            <div className="flex-1 overflow-y-auto px-8 pb-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {Array.from({ length: tableCount }, (_, i) => i + 1).map((num) => (
+                  <div key={num} className="bg-gray-50 dark:bg-[#111111] rounded-xl p-4 border border-gray-200 dark:border-[#2D2D2D] flex flex-col items-center group">
+                    <div className="bg-white rounded-lg p-2 shadow-sm">
+                      <QRCodeCanvas
+                        id={`qr-canvas-${num}`}
+                        value={`${typeof window !== "undefined" ? window.location.origin : "https://chopchop.isroot.in"}/${restaurantSlug}/table/${num}`}
+                        size={120}
+                        level="M"
+                        includeMargin={false}
+                        bgColor="#FFFFFF"
+                        fgColor="#1A1A1A"
+                      />
+                    </div>
+                    <p className="text-sm font-bold text-gray-900 dark:text-white mt-2">Table #{num}</p>
+                    <button
+                      onClick={() => downloadQrPng(num)}
+                      className="mt-2 text-xs text-red-500 hover:text-red-700 font-semibold flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <Download size={12} /> PNG
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="px-8 py-4 border-t border-gray-100 dark:border-[#2D2D2D] flex gap-3">
+              <button onClick={() => setIsQrModalOpen(false)} className="flex-1 py-3 text-gray-700 dark:text-gray-300 font-semibold text-sm bg-gray-100 dark:bg-[#2D2D2D] rounded-xl hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
+                Fermer
+              </button>
+              <button
+                onClick={printAllQr}
+                className="flex-1 py-3 text-white font-bold text-sm bg-gray-800 dark:bg-gray-600 rounded-xl hover:bg-gray-900 dark:hover:bg-gray-500 transition-colors flex items-center justify-center gap-2"
+              >
+                <Printer size={18} />
+                Imprimer tout
+              </button>
+              <button
+                onClick={() => {
+                  for (let i = 1; i <= tableCount; i++) {
+                    setTimeout(() => downloadQrPng(i), i * 200);
+                  }
+                }}
+                className="flex-1 py-3 text-white font-bold text-sm bg-gradient-to-r from-red-600 to-orange-500 rounded-xl shadow-lg shadow-red-500/20 hover:shadow-red-500/40 transition-all flex items-center justify-center gap-2"
+              >
+                <Download size={18} />
+                Tout télécharger
+              </button>
             </div>
           </div>
         </div>
