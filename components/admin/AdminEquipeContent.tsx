@@ -3,43 +3,31 @@
 import { useState, useEffect } from "react";
 import { Users, Plus, Edit2, Trash2, Mail, Shield, Check, X } from "lucide-react";
 import Image from "next/image";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function AdminEquipeContent() {
   const [admins, setAdmins] = useState<any[]>([]);
-  const { accessToken } = useAuthStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
-        const res = await fetch(`${API_URL}/admin/users`, {
-          headers: {
-            'Authorization': `Bearer ${accessToken}`
-          }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          // Keep only admin or platform staff (like SUPERADMIN or MANAGER)
-          // For now let's map all users for the dashboard
-          const mapped = data.map((u: any) => ({
-            id: u.id,
-            name: `${u.firstName} ${u.lastName}`,
-            role: u.role,
-            email: u.email || 'N/A',
-            status: u.status === 'ACTIVE' ? 'active' : 'offline',
-            avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.firstName}`
-          }));
-          setAdmins(mapped);
-        }
+        const data = await api.get<any[]>("/admin/users");
+        const mapped = data.map((u: any) => ({
+          id: u.id,
+          name: `${u.firstName} ${u.lastName}`,
+          role: u.role,
+          email: u.email || 'N/A',
+          status: u.status === 'ACTIVE' ? 'active' : 'offline',
+          avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.firstName}`
+        }));
+        setAdmins(mapped);
       } catch (error) {
         console.error("Failed to fetch users", error);
       }
     };
-    if (accessToken) {
-      fetchUsers();
-    }
-  }, [accessToken]);
+    fetchUsers();
+  }, []);
 
   const handleDelete = async (id: string) => {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT cet utilisateur et tous ses restaurants ?")) {
@@ -47,17 +35,8 @@ export default function AdminEquipeContent() {
     }
     
     try {
-      const res = await fetch(`${API_URL}/admin/users/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${accessToken}`
-        }
-      });
-      if (res.ok) {
-        setAdmins(admins.filter(a => a.id !== id));
-      } else {
-        alert("Une erreur est survenue lors de la suppression.");
-      }
+      await api.delete(`/admin/users/${id}`);
+      setAdmins(admins.filter(a => a.id !== id));
     } catch (error) {
       console.error("Failed to delete user", error);
     }

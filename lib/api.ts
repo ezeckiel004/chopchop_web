@@ -92,6 +92,19 @@ class ApiClient {
   delete<T>(path: string): Promise<T> {
     return this.request<T>(path, { method: 'DELETE' });
   }
+
+  upload<T>(path: string, formData: FormData): Promise<T> {
+    const token = useAuthStore.getState().accessToken;
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    return this.request<T>(path, {
+      method: 'POST',
+      headers,
+      body: formData,
+    });
+  }
 }
 
 export const api = new ApiClient(API_URL);

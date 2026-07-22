@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Search, MapPin, Star, ArrowRight } from "lucide-react";
-import { API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 
 type Restaurant = {
   id: string;
@@ -23,8 +23,7 @@ export default function RestaurantsPageContent() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API_URL}/restaurants`)
-      .then(res => res.json())
+    api.get<Restaurant[]>("/restaurants")
       .then(data => {
         setRestaurants(data);
         setLoading(false);

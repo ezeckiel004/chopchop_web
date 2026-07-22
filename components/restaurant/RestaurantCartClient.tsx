@@ -3,8 +3,9 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare } from "lucide-react";
-import { API_URL, useAuthStore } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
+import { api } from "@/lib/api";
 import AuthModal from "@/components/public/AuthModal";
 
 const deliveryOptions = [
@@ -43,25 +44,17 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
 
     setIsCheckout(true);
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
-
-      const res = await fetch(`${API_URL}/restaurants/${slug}/orders`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          customerId: user?.id,
-          customerName: user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Client',
-          items: items.map(i => ({ ...i, note: i.note || undefined })),
-          totalAmount: finalTotal,
-          orderMode: deliveryMode,
-          paymentMethod: 'MOBILE_MONEY',
-        })
+      const data = await api.post<{ order: { orderNumber: string } }>(`/restaurants/${slug}/orders`, {
+        customerId: user?.id,
+        customerName: user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Client',
+        items: items.map(i => ({ ...i, note: i.note || undefined })),
+        totalAmount: finalTotal,
+        orderMode: deliveryMode,
+        paymentMethod: 'MOBILE_MONEY',
       });
 
-      if (res.ok) {
-        const data = await res.json();
-        setOrderNumber(data.orderNumber);
+      if (data.order?.orderNumber) {
+        setOrderNumber(data.order.orderNumber);
         setCheckoutSuccess(true);
         clearCart();
       } else {
@@ -75,8 +68,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   };
 
   useEffect(() => {
-    fetch(`${API_URL}/restaurants/${slug}`)
-      .then(res => res.ok ? res.json() : null)
+    api.get<any>(`/restaurants/${slug}`)
       .then(data => {
         setRestaurant(data);
         setLoading(false);
@@ -87,11 +79,17 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
       });
   }, [slug]);
 
-  const handlePromo = () => {
-    if (promoCode.toUpperCase() === "CHOPCHOP10") {
-      setDiscount(Math.floor(total * 0.1));
-    } else {
-      alert("Code promo invalide");
+  const handlePromo = async () => {
+    try {
+      const result = await api.post<{ valid: boolean; discount: number; promoName: string }>(
+        `/restaurants/${slug}/promo/validate`,
+        { code: promoCode, subtotal: total }
+      );
+      if (result.valid) {
+        setDiscount(result.discount);
+      }
+    } catch (e: any) {
+      alert(e.message || "Code promo invalide");
     }
   };
 
@@ -343,7 +341,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                   </div>
                   {discount > 0 && (
                     <p className="text-[12px] text-[#10B981] mt-2">
-                      ✓ Code CHOPCHOP10 appliqué — -{discount.toLocaleString("fr-FR")} FCFA
+                      ✓ Code promo appliqué — -{discount.toLocaleString("fr-FR")} FCFA
                     </p>
                   )}
                 </div>

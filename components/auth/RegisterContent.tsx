@@ -4,7 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Store, User, FileText, CheckCircle, ArrowRight, ArrowLeft, Eye, EyeOff } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 import Image from "next/image";
 
 const AVATAR_OPTIONS = [
@@ -78,16 +79,9 @@ export default function RegisterContent() {
         const formData = new FormData();
         formData.append('file', selectedFile);
 
-        const uploadRes = await fetch(`${API_URL}/upload`, {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (uploadRes.ok) {
-          const uploadData = await uploadRes.json();
+        const uploadData = await api.upload<{ url: string }>('/upload', formData);
+        if (uploadData.url) {
           idDocumentUrl = uploadData.url;
-        } else {
-          console.error("Erreur lors de l'upload du fichier");
         }
       } catch (err) {
         console.error("Failed to upload file", err);

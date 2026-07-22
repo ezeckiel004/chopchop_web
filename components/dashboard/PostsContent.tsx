@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Plus, Edit2, Trash2, Share2, Globe, Camera, MessageCircle, FileText, CheckCircle, Image as ImageIcon } from 'lucide-react';
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import SafeHtml from "@/components/ui/SafeHtml";
 import dynamic from 'next/dynamic';
@@ -128,7 +128,7 @@ export default function PostsContent() {
                       const fd = new FormData();
                       fd.append('file', file);
                       try {
-                        const res = await fetch(`${API_URL}/upload`, { method: 'POST', body: fd }).then(r => r.json());
+                        const res = await api.upload<{ url: string }>('/upload', fd);
                         if (res.url) setNewPost({ ...newPost, imageUrl: res.url });
                       } catch (err) { console.error(err); }
                     }

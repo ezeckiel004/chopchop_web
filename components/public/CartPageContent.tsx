@@ -100,11 +100,21 @@ export default function CartPageContent() {
   const deliveryFee = deliveryOptions.find((d) => d.id === deliveryMode)?.price || 0;
   const finalTotal = total + deliveryFee - discount;
 
-  const handlePromo = () => {
-    if (promoCode.toUpperCase() === "CHOPCHOP10") {
-      setDiscount(Math.floor(total * 0.1));
-    } else {
-      alert("Code promo invalide");
+  const handlePromo = async () => {
+    if (!restaurantSlug) {
+      alert("Veuillez d'abord sélectionner un restaurant");
+      return;
+    }
+    try {
+      const result = await api.post<{ valid: boolean; discount: number; promoName: string }>(
+        `/restaurants/${restaurantSlug}/promo/validate`,
+        { code: promoCode, subtotal: total }
+      );
+      if (result.valid) {
+        setDiscount(result.discount);
+      }
+    } catch (e: any) {
+      alert(e.message || "Code promo invalide");
     }
   };
 
@@ -396,7 +406,7 @@ export default function CartPageContent() {
               </div>
               {discount > 0 && (
                 <p className="text-[12px] text-[#10B981] mt-2 font-inter">
-                  ✓ Code CHOPCHOP10 appliqué — -{discount.toLocaleString("fr-FR")} FCFA
+                  ✓ Code promo appliqué — -{discount.toLocaleString("fr-FR")} FCFA
                 </p>
               )}
             </div>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Mail, ArrowRight, Loader2, CheckCircle, ArrowLeft } from "lucide-react";
+import { api } from "@/lib/api";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -21,21 +22,10 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://chopchopapi.isroot.in'}/auth/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok || res.status === 200 || res.status === 201) {
-        setSuccess(true);
-      } else {
-        setError(data.message || "Une erreur est survenue.");
-      }
-    } catch (err) {
-      setError("Erreur de connexion au serveur.");
+      await api.post<{ message: string }>("/auth/forgot-password", { email });
+      setSuccess(true);
+    } catch (err: any) {
+      setError(err.message || "Une erreur est survenue.");
     } finally {
       setLoading(false);
     }

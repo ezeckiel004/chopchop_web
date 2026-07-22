@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { api } from "@/lib/api";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
@@ -20,19 +21,12 @@ function VerifyEmailContent() {
 
     const verify = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://chopchopapi.isroot.in'}/auth/verify-email?token=${token}`);
-        const data = await res.json();
-
-        if (res.ok) {
-          setStatus("success");
-          setMessage(data.message || "Email vérifié avec succès.");
-        } else {
-          setStatus("error");
-          setMessage(data.message || "Le lien de vérification a expiré ou est invalide.");
-        }
-      } catch (err) {
+        const data = await api.get<{ message: string }>(`/auth/verify-email?token=${token}`);
+        setStatus("success");
+        setMessage(data.message || "Email vérifié avec succès.");
+      } catch (err: any) {
         setStatus("error");
-        setMessage("Erreur de connexion au serveur.");
+        setMessage(err.message || "Le lien de vérification a expiré ou est invalide.");
       }
     };
 

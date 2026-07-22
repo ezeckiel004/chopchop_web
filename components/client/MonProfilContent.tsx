@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { User, Phone, Save, Loader2, CheckCircle, Eye, EyeOff, Lock } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function MonProfilContent() {
   const { user, accessToken } = useAuthStore();
@@ -23,15 +24,7 @@ export default function MonProfilContent() {
     setSaving(true);
     setError("");
     try {
-      const res = await fetch(`${API_URL}/client/profile`, {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ firstName: firstName.trim(), lastName: lastName.trim() }),
-      });
-      if (!res.ok) throw new Error("Erreur lors de la sauvegarde.");
+      await api.patch("/client/profile", { firstName: firstName.trim(), lastName: lastName.trim() });
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch (err: any) {

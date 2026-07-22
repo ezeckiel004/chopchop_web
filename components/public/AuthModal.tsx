@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { X, Phone, Lock, Eye, EyeOff, User, MapPin, ArrowRight, Loader2, CheckCircle, Mail } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -109,24 +110,15 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
     }
 
     try {
-      const res = await fetch(`${API_URL}/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
-          password,
-          role: "CLIENT",
-          ...(coords ? { locationLat: coords.lat, locationLng: coords.lng } : {}),
-        }),
+      await api.post("/auth/register", {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone.trim(),
+        email: email.trim(),
+        password,
+        role: "CLIENT",
+        ...(coords ? { locationLat: coords.lat, locationLng: coords.lng } : {}),
       });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        throw new Error(err?.message || "Erreur lors de l'inscription.");
-      }
 
       // Auto-login après inscription
       const ok = await login(phone.trim(), password);

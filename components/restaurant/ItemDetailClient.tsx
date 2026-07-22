@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowLeft, ShoppingCart, Plus, Minus, ChevronLeft, ChevronRight, MessageSquare } from "lucide-react";
-import { API_URL } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
+import { api } from "@/lib/api";
 
 export default function ItemDetailClient({ slug, itemId }: { slug: string, itemId: string }) {
   const [restaurant, setRestaurant] = useState<any>(null);
@@ -17,8 +17,7 @@ export default function ItemDetailClient({ slug, itemId }: { slug: string, itemI
   const cartItem = cartStore.items.find((i) => i.id === itemId);
 
   useEffect(() => {
-    fetch(`${API_URL}/restaurants/${slug}`)
-      .then(res => res.ok ? res.json() : null)
+    api.get<any>(`/restaurants/${slug}`)
       .then(data => {
         setRestaurant(data);
         if (data && data.categories) {

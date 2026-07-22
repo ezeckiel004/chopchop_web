@@ -4,6 +4,7 @@ import { useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock, ArrowRight, Loader2, CheckCircle } from "lucide-react";
+import { api } from "@/lib/api";
 
 function ResetPasswordContent() {
   const searchParams = useSearchParams();
@@ -31,20 +32,10 @@ function ResetPasswordContent() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'https://chopchopapi.isroot.in'}/auth/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, newPassword: password }),
-      });
-      const data = await res.json();
-
-      if (res.ok) {
-        setSuccess(true);
-      } else {
-        setError(data.message || "Le lien est invalide ou a expiré.");
-      }
-    } catch (err) {
-      setError("Erreur de connexion au serveur.");
+      await api.post<{ message: string }>("/auth/reset-password", { token, newPassword: password });
+      setSuccess(true);
+    } catch (err: any) {
+      setError(err.message || "Le lien est invalide ou a expiré.");
     } finally {
       setLoading(false);
     }

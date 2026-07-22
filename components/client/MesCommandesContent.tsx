@@ -5,7 +5,8 @@ import {
   ShoppingBag, Clock, CheckCircle2, Bike, Package,
   UtensilsCrossed, Eye, X, RefreshCw, AlertCircle
 } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
+import { api } from "@/lib/api";
 
 type OrderStatus = "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED";
 type OrderMode = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
@@ -97,13 +98,8 @@ export default function MesCommandesContent() {
   const fetchOrders = useCallback(async () => {
     if (!accessToken) return;
     try {
-      const res = await fetch(`${API_URL}/client/orders`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data)) setOrders(data);
-      }
+      const data = await api.get<Order[]>("/client/orders");
+      if (Array.isArray(data)) setOrders(data);
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }, [accessToken]);

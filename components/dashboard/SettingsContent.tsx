@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2 } from "lucide-react";
-import { API_URL } from "@/store/auth";
 import { api } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
@@ -99,11 +98,7 @@ export default function SettingsContent() {
     formData.append("file", file);
 
     try {
-      const res = await fetch(`${API_URL}/upload`, {
-        method: "POST",
-        body: formData
-      });
-      const data = await res.json();
+      const data = await api.upload<{ url: string }>('/upload', formData);
       if (data.url) {
         setSettings({ ...settings, [field]: data.url });
       }

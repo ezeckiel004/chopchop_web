@@ -2,12 +2,11 @@
 
 import { useState, useEffect } from "react";
 import { TrendingUp, Users, ShoppingBag, Activity, ChevronDown, BarChart3, PieChart } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function AdminStatsContent() {
   const [timeRange, setTimeRange] = useState("30");
   const [activeTab, setActiveTab] = useState("overview");
-  const { accessToken } = useAuthStore();
   const [stats, setStats] = useState({
     totalRestaurants: 0,
     activeRestaurants: 0,
@@ -19,23 +18,14 @@ export default function AdminStatsContent() {
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const res = await fetch(`${API_URL}/admin/stats`, {
-          headers: {
-            'Authorization': `Bearer ${accessToken}`
-          }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setStats(data);
-        }
+        const data = await api.get<typeof stats>("/admin/stats");
+        setStats(data);
       } catch (error) {
         console.error("Failed to fetch stats", error);
       }
     };
-    if (accessToken) {
-      fetchStats();
-    }
-  }, [accessToken]);
+    fetchStats();
+  }, []);
 
   return (
     <div className="space-y-6">

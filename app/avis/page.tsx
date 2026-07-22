@@ -60,8 +60,8 @@ export default function AvisPage() {
             </h1>
 
             {loading && (
-              <div style={{ display: "flex", justifyContent: "center", padding: "40px 0" }}>
-                <div style={{ width: "40px", height: "40px", border: "4px solid #E5E7EB", borderTopColor: "#E8181B", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+              <div className="flex justify-center py-10">
+                <div className="w-10 h-10 border-4 border-gray-200 rounded-full animate-spin border-t-[#E8181B]" />
               </div>
             )}
 
@@ -146,7 +146,6 @@ export default function AvisPage() {
           )}
         </div>
       </section>
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       <Footer />
     </main>
   );

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Search, MapPin, Star, MoreVertical, ShieldCheck, ShieldAlert, Filter, ChevronRight, CheckCircle, XCircle } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { api } from "@/lib/api";
 
 export default function RestaurantsContent() {
   const [search, setSearch] = useState("");
@@ -10,61 +10,40 @@ export default function RestaurantsContent() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [restaurants, setRestaurants] = useState<any[]>([]);
   const [selectedResto, setSelectedResto] = useState<any>(null);
-  const { accessToken } = useAuthStore();
 
   useEffect(() => {
     const fetchRestaurants = async () => {
       try {
-        const res = await fetch(`${API_URL}/admin/restaurants`, {
-          headers: {
-            'Authorization': `Bearer ${accessToken}`
-          }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          // Map backend fields to frontend fields
-          const mapped = data.map((r: any) => ({
-            id: r.id,
-            name: r.name,
-            city: r.city,
-            country: r.country,
-            plan: r.currentPlan,
-            status: r.status.toLowerCase(),
-            mrr: Number(r.mrrContribution),
-            rating: r.averageRating,
-            address: r.address,
-            description: r.description || '',
-            speciality: r.speciality,
-            registrationNumber: r.registrationNumber,
-            documentUrl: r.documentUrl,
-            owner: r.owner,
-            createdAt: r.createdAt
-          }));
-          setRestaurants(mapped);
-        }
+        const data = await api.get<any[]>("/admin/restaurants");
+        const mapped = data.map((r: any) => ({
+          id: r.id,
+          name: r.name,
+          city: r.city,
+          country: r.country,
+          plan: r.currentPlan,
+          status: r.status.toLowerCase(),
+          mrr: Number(r.mrrContribution),
+          rating: r.averageRating,
+          address: r.address,
+          description: r.description || '',
+          speciality: r.speciality,
+          registrationNumber: r.registrationNumber,
+          documentUrl: r.documentUrl,
+          owner: r.owner,
+          createdAt: r.createdAt
+        }));
+        setRestaurants(mapped);
       } catch (error) {
         console.error("Failed to fetch restaurants", error);
       }
     };
-    if (accessToken) {
-      fetchRestaurants();
-    }
-  }, [accessToken]);
+    fetchRestaurants();
 
   const updateStatus = async (id: string, newStatus: string) => {
     try {
-      const res = await fetch(`${API_URL}/admin/restaurants/${id}/status`, {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`
-        },
-        body: JSON.stringify({ status: newStatus.toUpperCase(), reason: `Changé par l'administrateur` })
-      });
-      if (res.ok) {
-        setRestaurants(restaurants.map(r => r.id === id ? { ...r, status: newStatus.toLowerCase() } : r));
-        setSelectedResto(null);
-      }
+      await api.patch(`/admin/restaurants/${id}/status`, { status: newStatus.toUpperCase(), reason: `Changé par l'administrateur` });
+      setRestaurants(restaurants.map(r => r.id === id ? { ...r, status: newStatus.toLowerCase() } : r));
+      setSelectedResto(null);
     } catch (error) {
       console.error("Failed to update status", error);
     }

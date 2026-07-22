@@ -7,7 +7,7 @@ import {
   AlertTriangle, Check, Info, QrCode, Download, Star, MessageSquare,
   ShoppingBag, TrendingUp, Package, ChevronLeft, ChevronRight, Eye
 } from "lucide-react";
-import { useAuthStore, API_URL } from "@/store/auth";
+import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 
 // ─── Product Detail Panel ──────────────────────────────────────────────────────
@@ -350,7 +350,7 @@ export default function MenuDashContent() {
         const uploadPromises = selectedFiles.map(file => {
           const fd = new FormData();
           fd.append('file', file);
-          return fetch(`${API_URL}/upload`, { method: 'POST', body: fd }).then(res => res.json());
+          return api.upload<{ url: string }>('/upload', fd);
         });
         const uploadResults = await Promise.all(uploadPromises);
         uploadedUrls = uploadResults.map(r => r.url);
