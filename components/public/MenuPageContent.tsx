@@ -5,8 +5,10 @@ import Image from "next/image";
 import { Plus, Star, Clock, Search, SlidersHorizontal } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
+import { useTranslations } from "@/lib/i18n";
 
 export default function MenuPageContent() {
+  const t = useTranslations("menu");
   const [restaurants, setRestaurants] = useState<any[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [restaurant, setRestaurant] = useState<any>(null);
@@ -29,7 +31,7 @@ export default function MenuPageContent() {
       })
       .catch(err => {
         console.error(err);
-        setError("Impossible de charger les restaurants.");
+        setError(t("errorLoadRestaurants"));
         setLoading(false);
       });
   }, []);
@@ -46,7 +48,7 @@ export default function MenuPageContent() {
       })
       .catch(err => {
         console.error(err);
-        setError("Impossible de charger le menu.");
+        setError(t("errorLoadMenu"));
         setLoadingMenu(false);
       });
   }, [selectedSlug]);
@@ -54,7 +56,7 @@ export default function MenuPageContent() {
   const categories = restaurant?.categories || [];
   const allProducts = categories.flatMap((c: any) => c.products || []);
   const categoryList = [
-    { id: "all", label: "Tout", icon: "🍽️" },
+    { id: "all", label: t("categoryAll"), icon: "🍽️" },
     ...categories.map((c: any) => ({ id: c.id, label: c.name, icon: c.icon || "📦" })),
   ];
 
@@ -77,7 +79,7 @@ export default function MenuPageContent() {
         <div className="max-w-7xl mx-auto">
           <div className="bg-gradient-to-br from-[#E8181B] via-[#C41114] to-[#FF6B35] rounded-3xl py-16 px-12 mb-10 text-center">
             <div className="w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-white/85 text-base font-inter">Chargement des restaurants...</p>
+            <p className="text-white/85 text-base font-inter">{t("loadingRestaurants")}</p>
           </div>
         </div>
       </section>
@@ -90,7 +92,7 @@ export default function MenuPageContent() {
         <div className="max-w-7xl mx-auto">
           <div className="bg-gradient-to-br from-[#E8181B] via-[#C41114] to-[#FF6B35] rounded-3xl py-16 px-12 mb-10 text-center">
             <div className="text-5xl mb-4">⚠️</div>
-            <h2 className="font-['Barlow_Condensed'] font-black text-[clamp(28px,4vw,40px)] text-white uppercase mb-2">Erreur</h2>
+            <h2 className="font-['Barlow_Condensed'] font-black text-[clamp(28px,4vw,40px)] text-white uppercase mb-2">{t("errorTitle")}</h2>
             <p className="text-white/85 text-base font-inter">{error}</p>
           </div>
         </div>
@@ -107,10 +109,10 @@ export default function MenuPageContent() {
         <div className="bg-gradient-to-br from-[#E8181B] via-[#C41114] to-[#FF6B35] rounded-3xl py-10 px-12 mb-10 relative overflow-hidden">
           <div className="absolute -top-[60px] -right-[60px] w-[250px] h-[250px] rounded-full border-2 border-white/10" />
           <h1 className="font-['Barlow_Condensed'] font-black text-[clamp(40px,6vw,64px)] text-white uppercase tracking-tight mb-2 leading-none">
-            NOTRE <span className="text-white/70">MENU</span>
+            {t("heroHeadline")}
           </h1>
           <p className="text-white/85 text-base font-inter m-0 mb-4">
-            {restaurant ? `${restaurant.name} • ${totalProducts} plats disponibles` : "Chargement..."}
+            {restaurant ? `${restaurant.name} • ${totalProducts} ${t("dishesAvailable")}` : "Chargement..."}
           </p>
           {/* Restaurant selector */}
           <div className="flex flex-wrap gap-2">
@@ -140,7 +142,7 @@ export default function MenuPageContent() {
             <input
               id="menu-search-input"
               type="text"
-              placeholder="Rechercher un plat..."
+              placeholder={t("searchPlaceholder")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full py-3 pr-4 pl-[46px] rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] font-inter text-sm outline-none transition-colors box-border focus:border-[#E8181B] dark:focus:border-[#E8181B] text-[#1A1A1A] dark:text-white"
@@ -154,10 +156,10 @@ export default function MenuPageContent() {
               onChange={(e) => setSortBy(e.target.value)}
               className="py-3 px-4 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white font-inter text-sm outline-none cursor-pointer max-w-[180px] max-sm:max-w-full max-sm:w-full focus:border-[#E8181B] dark:focus:border-[#E8181B] transition-colors"
             >
-              <option value="popular">Populaires</option>
-              <option value="rating">Mieux notés</option>
-              <option value="price-asc">Prix croissant</option>
-              <option value="price-desc">Prix décroissant</option>
+              <option value="popular">{t("sortPopular")}</option>
+              <option value="rating">{t("sortBestRated")}</option>
+              <option value="price-asc">{t("sortPriceAsc")}</option>
+              <option value="price-desc">{t("sortPriceDesc")}</option>
             </select>
           </div>
 
@@ -185,7 +187,7 @@ export default function MenuPageContent() {
 
         {/* Results count */}
         <p className="text-sm text-gray-500 dark:text-gray-400 mb-6 font-inter">
-          {filtered.length} plat{filtered.length > 1 ? "s" : ""} trouvé{filtered.length > 1 ? "s" : ""}
+          {filtered.length} {t("resultsCount")}
         </p>
 
         {/* Loading overlay for menu */}
@@ -198,7 +200,7 @@ export default function MenuPageContent() {
       {!loadingMenu && error && (
         <div className="text-center py-16">
           <div className="text-5xl mb-4">⚠️</div>
-          <h3 className="font-['Barlow_Condensed'] text-[28px] text-[#1A1A1A] dark:text-white m-0 mb-2">Erreur de chargement</h3>
+          <h3 className="font-['Barlow_Condensed'] text-[28px] text-[#1A1A1A] dark:text-white m-0 mb-2">{t("loadingErrorTitle")}</h3>
           <p className="text-gray-500 dark:text-gray-400 font-inter">{error}</p>
         </div>
       )}
@@ -275,10 +277,10 @@ export default function MenuPageContent() {
         <div className="text-center py-20">
           <div className="text-5xl mb-4">🔍</div>
           <h3 className="font-['Barlow_Condensed'] text-[28px] text-[#1A1A1A] dark:text-white m-0 mb-2">
-            Aucun plat trouvé
+            {t("noResults")}
           </h3>
           <p className="text-gray-500 dark:text-gray-400 font-inter">
-            Essayez un autre terme de recherche ou une autre catégorie.
+            {t("noResultsSuggestion")}
           </p>
         </div>
       )}

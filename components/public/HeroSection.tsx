@@ -5,8 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { createTimeline, stagger } from "animejs";
 import { ArrowRight, Play } from "lucide-react";
+import { useTranslations } from "@/lib/i18n";
 
 export default function HeroSection() {
+  const t = useTranslations("home");
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -70,31 +72,30 @@ export default function HeroSection() {
           <div className="hero-anim hero-anim-left inline-flex items-center gap-2 border-[1.5px] border-[#F3F4F6] dark:border-[#2D2D2D] rounded-full py-2 px-4 mb-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
             <span className="text-[#E8181B]">📍</span>
             <span className="text-[13px] font-bold text-[#4B5563] dark:text-gray-300 font-body">
-              Prêt à commander dans +500 lieux
+              {t("hero.readyToOrder")}
             </span>
           </div>
 
           <h1 className="hero-anim hero-anim-left font-display font-black text-[clamp(36px,5.5vw,75px)] leading-[0.85] text-[#1A1A1A] dark:text-white uppercase tracking-[-1px] mb-6">
-            LA CUISINE <br/> AFRICAINE QUE TU <br/> <span className="text-[#E8181B]">ADORES</span>
+            {t("hero.headline1")}
           </h1>
 
           <h1 className="hero-anim hero-anim-left font-display font-black text-[clamp(36px,5.5vw,75px)] leading-[0.85] text-[#1A1A1A] dark:text-white uppercase tracking-[-1px] mb-8">
-            LIVRÉE VITE.
+            {t("hero.headline2")}
           </h1>
 
           <div className="hero-anim hero-anim-left flex items-center gap-4 flex-wrap mb-6">
             <Link href="/menu" className="btn-primary py-3.5 px-7 text-[15px]">
-              Commander <ArrowRight size={18} strokeWidth={2.5} />
+              {t("hero.orderNow")} <ArrowRight size={18} strokeWidth={2.5} />
             </Link>
             <Link href="/a-propos" className="bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white py-3.5 px-7 rounded-full font-body font-bold text-[15px] border-2 border-[#F3F4F6] dark:border-[#2D2D2D] transition-colors hover:bg-gray-50 dark:bg-[#111111]">
-              Notre Histoire
+              {t("hero.ourStory")}
             </Link>
           </div>
 
           <div className="hero-anim hero-anim-left max-w-[340px]">
             <p className="font-body text-[14px] leading-[1.7] text-[#4B5563] dark:text-gray-300 m-0">
-              Des ingrédients frais. Des saveurs authentiques. Livré en moins de 25 minutes. 
-              ChopChop redéfinit la livraison rapide — nourrissant, délicieux et sans compromis.
+              {t("hero.description")}
             </p>
           </div>
         </div>

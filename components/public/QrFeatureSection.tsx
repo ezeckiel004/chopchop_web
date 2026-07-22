@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import { QrCode, Smartphone, Zap, Clock, Check } from "lucide-react";
 import { animate } from "animejs";
+import { useTranslations } from "@/lib/i18n";
 
 export default function QrFeatureSection() {
+  const t = useTranslations("home");
   const sectionRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
@@ -47,15 +49,15 @@ export default function QrFeatureSection() {
           <div className="flex-1 z-10">
             <div className="inline-flex items-center gap-2 mb-6 bg-red-100 dark:bg-red-900/30 text-[#E8181B] px-4 py-2 rounded-full font-bold text-sm uppercase tracking-wider">
               <QrCode size={18} />
-              Nouveau
+              {t("qr.badge")}
             </div>
             
             <h2 className="font-['Barlow_Condensed',_sans-serif] font-black text-4xl md:text-5xl lg:text-6xl text-gray-900 dark:text-white uppercase leading-[0.95] mb-6">
-              Ne cherchez plus le <span className="text-[#E8181B]">serveur</span>.
+              {t("qr.headline")}
             </h2>
             
             <p className="font-['Inter',_sans-serif] text-gray-600 dark:text-gray-400 text-lg mb-8 max-w-xl leading-relaxed">
-              Désormais, chaque table possède son propre menu interactif. Scannez simplement le QR Code posé devant vous avec votre smartphone pour commander instantanément et payer sans attendre.
+              {t("qr.description")}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -64,8 +66,8 @@ export default function QrFeatureSection() {
                   <Smartphone size={24} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white mb-1 font-['Inter',_sans-serif]">Menu sur Smartphone</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Accédez au menu avec photos et descriptions en 1 seconde.</p>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-1 font-['Inter',_sans-serif]">{t("qr.smartphoneMenuTitle")}</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t("qr.smartphoneMenuDesc")}</p>
                 </div>
               </div>
               
@@ -74,8 +76,8 @@ export default function QrFeatureSection() {
                   <Clock size={24} />
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 dark:text-white mb-1 font-['Inter',_sans-serif]">Zéro attente</h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">Votre commande part directement en cuisine.</p>
+                  <h3 className="font-bold text-gray-900 dark:text-white mb-1 font-['Inter',_sans-serif]">{t("qr.zeroWaitTitle")}</h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">{t("qr.zeroWaitDesc")}</p>
                 </div>
               </div>
             </div>
@@ -88,7 +90,7 @@ export default function QrFeatureSection() {
               <div className="absolute inset-0 bg-gray-900 dark:bg-black rounded-[48px] border-[8px] border-gray-800 shadow-2xl overflow-hidden flex flex-col">
                 {/* Screen top */}
                 <div className="bg-[#E8181B] pt-8 px-6 pb-6 relative text-white">
-                  <h3 className="font-['Barlow_Condensed',_sans-serif] font-bold text-2xl uppercase tracking-wider text-center">Scanner la table</h3>
+                  <h3 className="font-['Barlow_Condensed',_sans-serif] font-bold text-2xl uppercase tracking-wider text-center">{t("qr.scannerTitle")}</h3>
                   <div className="absolute top-4 left-1/2 -translate-x-1/2 w-24 h-6 bg-black rounded-b-xl" />
                 </div>
                 {/* Scanner View */}
@@ -107,14 +109,14 @@ export default function QrFeatureSection() {
                 <div className="w-8 h-8 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center text-green-600 dark:text-green-400">
                   <Check size={16} strokeWidth={3} />
                 </div>
-                <span className="font-bold text-gray-900 dark:text-white text-sm">Table #12</span>
+                <span className="font-bold text-gray-900 dark:text-white text-sm">{t("qr.tableLabel")}</span>
               </div>
               
               <div className="absolute -left-8 bottom-1/4 bg-white dark:bg-[#2D2D2D] p-4 rounded-2xl shadow-xl flex items-center gap-3 animate-bounce" style={{ animationDuration: '4s' }}>
                 <div className="w-8 h-8 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center text-orange-600 dark:text-orange-400">
                   <Zap size={16} />
                 </div>
-                <span className="font-bold text-gray-900 dark:text-white text-sm">Commande envoyée</span>
+                <span className="font-bold text-gray-900 dark:text-white text-sm">{t("qr.orderSent")}</span>
               </div>
             </div>
           </div>

@@ -3,39 +3,18 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { useTranslations } from "@/lib/i18n";
 
-const testimonials = [
-  {
-    id: 1,
-    name: "Aminata Koné",
-    role: "Fidèle cliente depuis 2023",
-    avatar: "/avatar_customer1_1783116873430.jpg",
-    rating: 5,
-    comment:
-      "ChopChop a révolutionné ma façon de commander. Livraison ultra rapide, les plats arrivent toujours bien chauds. Je recommande à tous mes amis !",
-  },
-  {
-    id: 2,
-    name: "Kwame Mensah",
-    role: "Manager chez TechHub Accra",
-    avatar: "/avatar_customer2_1783117565805.jpg",
-    rating: 5,
-    comment:
-      "On commande pour toute notre équipe via ChopChop. Le tableau de bord restaurant est incroyablement bien pensé. Service client au top !",
-  },
-  {
-    id: 3,
-    name: "Fatou Diallo",
-    role: "Restauratrice — Lagos",
-    avatar: "/avatar_customer3_1783118103268.jpg",
-    rating: 5,
-    comment:
-      "Depuis que j'ai rejoint ChopChop, mes commandes ont augmenté de 40%. La plateforme est simple, efficace et mes clients l'adorent.",
-  },
+const testimonialData = [
+  { id: 1, name: "Aminata Koné", avatar: "/avatar_customer1_1783116873430.jpg", rating: 5, roleKey: "testimonial1Role", commentKey: "testimonial1Comment" },
+  { id: 2, name: "Kwame Mensah", avatar: "/avatar_customer2_1783117565805.jpg", rating: 5, roleKey: "testimonial2Role", commentKey: "testimonial2Comment" },
+  { id: 3, name: "Fatou Diallo", avatar: "/avatar_customer3_1783118103268.jpg", rating: 5, roleKey: "testimonial3Role", commentKey: "testimonial3Comment" },
 ];
 
 export default function TestimonialsSection() {
+  const t = useTranslations("home");
   const [current, setCurrent] = useState(0);
+  const testimonials = testimonialData;
 
   // Section is always visible — no need for IntersectionObserver
 
@@ -59,15 +38,10 @@ export default function TestimonialsSection() {
         <div className="flex justify-between items-end mb-[40px] flex-wrap gap-[16px]">
           <div>
             <div className="inline-block bg-white/15 dark:bg-white/10 text-white text-[12px] font-bold tracking-[2px] uppercase py-[6px] px-[14px] rounded-full mb-[12px] font-['Inter',sans-serif]">
-              Témoignages
+              {t("testimonials.badge")}
             </div>
             <h2 className="font-['Barlow_Condensed',sans-serif] font-black text-[clamp(36px,5vw,52px)] uppercase text-white leading-[1.05] m-0 tracking-[-0.5px]">
-              CE QUE{" "}
-              <span className="bg-white/20 dark:bg-white/10 px-[10px] rounded-[8px] inline-block">
-                NOS CLIENTS
-              </span>
-              <br />
-              EN DISENT
+              {t("testimonials.headline")}
             </h2>
           </div>
           {/* Navigation */}
@@ -109,7 +83,7 @@ export default function TestimonialsSection() {
 
               {/* Quote */}
               <p className="font-['Inter',sans-serif] text-[15px] leading-[1.7] text-[#2D2D2D] dark:text-[#E5E7EB] m-0 flex-1">
-                &ldquo;{testimonial.comment}&rdquo;
+                &ldquo;{t(`testimonials.${testimonial.commentKey}`)}&rdquo;
               </p>
 
               {/* Author */}
@@ -127,7 +101,7 @@ export default function TestimonialsSection() {
                   <div className="font-['Inter',sans-serif] font-bold text-[15px] text-[#1A1A1A] dark:text-white">
                     {testimonial.name}
                   </div>
-                  <div className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">{testimonial.role}</div>
+                  <div className="text-[12px] text-[#6B7280] dark:text-[#9CA3AF]">{t(`testimonials.${testimonial.roleKey}`)}</div>
                 </div>
               </div>
             </div>

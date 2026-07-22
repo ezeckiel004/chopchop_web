@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Search, MapPin, Star, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
+import { useTranslations } from "@/lib/i18n";
 
 type Restaurant = {
   id: string;
@@ -18,6 +19,7 @@ type Restaurant = {
 };
 
 export default function RestaurantsPageContent() {
+  const t = useTranslations("restaurants");
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
@@ -43,10 +45,10 @@ export default function RestaurantsPageContent() {
     <div className="w-full max-w-[1300px] mx-auto px-5 py-12">
       <div className="text-center mb-16 animate-in slide-in-from-bottom-5 duration-700">
         <h1 className="text-4xl md:text-5xl lg:text-6xl font-black text-gray-900 dark:text-white tracking-tight mb-6">
-          Nos Restaurants <span className="text-[#E8181B]">Partenaires</span>
+          {t("heading")}
         </h1>
         <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-          Découvrez les meilleurs restaurants de votre ville, commandez en ligne et profitez d'une expérience culinaire exceptionnelle.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -54,7 +56,7 @@ export default function RestaurantsPageContent() {
         <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 w-6 h-6" />
         <input 
           type="text"
-          placeholder="Rechercher un restaurant, une ville..."
+          placeholder={t("searchPlaceholder")}
           value={searchTerm}
           onChange={e => setSearchTerm(e.target.value)}
           className="w-full pl-14 pr-6 py-4 rounded-full border-2 border-gray-100 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-lg text-gray-900 dark:text-white focus:outline-none focus:border-[#E8181B] focus:ring-4 focus:ring-[#E8181B]/10 transition-all shadow-sm"
@@ -82,7 +84,7 @@ export default function RestaurantsPageContent() {
                 )}
                 <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md dark:bg-black/90 px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-sm">
                   <Star className="w-4 h-4 text-yellow-500 fill-current" />
-                  <span className="font-bold text-sm text-gray-900 dark:text-white">{restaurant.averageRating > 0 ? restaurant.averageRating.toFixed(1) : "Nouveau"}</span>
+                  <span className="font-bold text-sm text-gray-900 dark:text-white">{restaurant.averageRating > 0 ? restaurant.averageRating.toFixed(1) : t("ratingNew")}</span>
                 </div>
               </div>
               <div className="p-6">
@@ -92,10 +94,10 @@ export default function RestaurantsPageContent() {
                   <span className="text-sm line-clamp-2">{restaurant.address}, {restaurant.city}</span>
                 </div>
                 <p className="text-gray-600 dark:text-gray-300 text-sm line-clamp-2 mb-6">
-                  {restaurant.description || "Aucune description disponible."}
+                  {restaurant.description || t("noDescription")}
                 </p>
                 <div className="flex items-center text-[#E8181B] font-semibold group-hover:gap-3 transition-all">
-                  Visiter le restaurant <ArrowRight className="w-5 h-5 ml-2" />
+                  {t("visitRestaurant")} <ArrowRight className="w-5 h-5 ml-2" />
                 </div>
               </div>
             </Link>
@@ -104,8 +106,8 @@ export default function RestaurantsPageContent() {
           {filteredRestaurants.length === 0 && (
             <div className="col-span-full text-center py-20">
               <div className="text-6xl mb-4">🍽️</div>
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Aucun restaurant trouvé</h3>
-              <p className="text-gray-500 dark:text-gray-400">Essayez de modifier vos critères de recherche.</p>
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t("noResults")}</h3>
+              <p className="text-gray-500 dark:text-gray-400">{t("noResultsSuggestion")}</p>
             </div>
           )}
         </div>

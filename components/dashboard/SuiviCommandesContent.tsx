@@ -9,6 +9,7 @@ import {
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import { connectSocket, disconnectSocket } from "@/lib/socket";
+import { useTranslations } from "@/lib/i18n";
 import type { Socket } from "socket.io-client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -106,10 +107,10 @@ async function removePendingUpdate(id: number) {
 
 // ─── Ticket Print ─────────────────────────────────────────────────────────────
 
-function printTicket(order: Order) {
+function printTicket(order: Order, t: (key: string) => string) {
   const customerName =
     order.customerName ||
-    (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : "Client Inconnu");
+    (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : t("ticket.unknownCustomer"));
   const modeLabel = MODE_CONFIG[order.orderMode]?.label ?? order.orderMode;
   const lines = order.items
     .map((i) => `  ${i.quantity}x ${i.productNameSnapshot.padEnd(24)} ${(i.quantity * Number(i.unitPriceSnapshot)).toLocaleString("fr-FR")} F`)
@@ -129,17 +130,17 @@ function printTicket(order: Order) {
       <h2>🍴 ChopChop</h2>
       <p style="text-align:center;font-size:11px;margin:2px 0">${new Date(order.createdAt).toLocaleString("fr-FR")}</p>
       <div class="sep"></div>
-      <div class="row"><span><b>Commande :</b></span><span>${order.orderNumber}</span></div>
-      <div class="row"><span><b>Client :</b></span><span>${customerName}</span></div>
-      <div class="row"><span><b>Mode :</b></span><span>${modeLabel}</span></div>
-      <div class="row"><span><b>Paiement :</b></span><span>${order.paymentMethod}</span></div>
+      <div class="row"><span><b>${t("ticket.orderLabel")}</b></span><span>${order.orderNumber}</span></div>
+      <div class="row"><span><b>${t("ticket.customerLabel")}</b></span><span>${customerName}</span></div>
+      <div class="row"><span><b>${t("ticket.modeLabel")}</b></span><span>${modeLabel}</span></div>
+      <div class="row"><span><b>${t("ticket.paymentLabel")}</b></span><span>${order.paymentMethod}</span></div>
       <div class="sep"></div>
-      <b>Articles :</b>
+      <b>${t("ticket.itemsLabel")}</b>
       <pre style="margin:4px 0">${lines}</pre>
       <div class="sep"></div>
-      <div class="row total"><span>TOTAL</span><span>${Number(order.totalAmount).toLocaleString("fr-FR")} FCFA</span></div>
+      <div class="row total"><span>${t("ticket.total")}</span><span>${Number(order.totalAmount).toLocaleString("fr-FR")} FCFA</span></div>
       <div class="sep"></div>
-      <p style="text-align:center;font-size:11px">Merci de votre commande !</p>
+      <p style="text-align:center;font-size:11px">${t("ticket.thankYou")}</p>
     </body></html>
   `;
 
@@ -156,6 +157,7 @@ function printTicket(order: Order) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function SuiviCommandesContent() {
+  const t = useTranslations("dashboard");
   const { accessToken } = useAuthStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -375,6 +377,9 @@ export default function SuiviCommandesContent() {
   const counts: Record<string, number> = { ALL: allOrders.length };
   ALL_STATUSES.forEach((s) => { if (s !== "ALL") counts[s] = allOrders.filter((o) => o.status === s).length; });
 
+  const statusLabel = (s: OrderStatus) => t(`status.${s.toLowerCase()}`) || STATUS_CONFIG[s].label;
+  const modeLabel = (m: OrderMode) => t(`mode.${m.toLowerCase()}`) || MODE_CONFIG[m].label;
+
   // ─── Render ───────────────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white font-sans pb-10">
@@ -384,7 +389,7 @@ export default function SuiviCommandesContent() {
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-3 bg-gradient-to-r from-red-600 to-orange-500 text-white px-6 py-4 rounded-2xl shadow-2xl shadow-red-500/40 animate-bounce">
           <Bell size={22} className="animate-pulse" />
           <span className="font-bold text-lg">
-            🎉 {newOrderCount} nouvelle{newOrderCount > 1 ? "s" : ""} commande{newOrderCount > 1 ? "s" : ""} !
+            {t("newOrderAlert", { count: newOrderCount })}
           </span>
           <button onClick={() => setNewOrderAlert(false)} className="ml-2 opacity-70 hover:opacity-100"><X size={18} /></button>
         </div>
@@ -395,23 +400,23 @@ export default function SuiviCommandesContent() {
         <div className="max-w-7xl mx-auto flex flex-wrap gap-4 items-center justify-between">
           <div>
             <h1 className="font-extrabold text-3xl uppercase tracking-tight font-['Barlow_Condensed',sans-serif] text-gray-900 dark:text-white">
-              Suivi des commandes
+              {t("title")}
             </h1>
             <div className="flex items-center gap-3 mt-1">
               {isOnline ? (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
                   <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                  <Wifi size={13} /> En ligne
+                  <Wifi size={13} /> {t("online")}
                 </span>
               ) : (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-orange-500">
-                  <WifiOff size={13} /> Hors-ligne
-                  {pendingSyncCount > 0 && <span className="bg-orange-100 dark:bg-orange-900/30 text-orange-600 px-1.5 py-0.5 rounded text-[10px] font-bold">{pendingSyncCount} en attente</span>}
+                  <WifiOff size={13} /> {t("offline")}
+                  {pendingSyncCount > 0 && <span className="bg-orange-100 dark:bg-orange-900/30 text-orange-600 px-1.5 py-0.5 rounded text-[10px] font-bold">{pendingSyncCount} {t("pending")}</span>}
                 </span>
               )}
               {lastSync && (
                 <span className="text-xs text-gray-400">
-                  Mis à jour {lastSync.toLocaleTimeString("fr-FR")}
+                  {t("lastUpdated")} {lastSync.toLocaleTimeString("fr-FR")}
                 </span>
               )}
             </div>
@@ -426,14 +431,14 @@ export default function SuiviCommandesContent() {
                 className="px-3 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-60"
               >
                 <RefreshCw size={15} className={syncing ? "animate-spin" : ""} />
-                Synchroniser ({pendingSyncCount})
+                {t("syncButton", { count: pendingSyncCount })}
               </button>
             )}
 
             {/* Sound toggle */}
             <button
               onClick={() => setSoundEnabled((v) => !v)}
-              title={soundEnabled ? "Désactiver l'alerte sonore" : "Activer l'alerte sonore"}
+              title={soundEnabled ? t("soundOffTitle") : t("soundOnTitle")}
               className={`w-10 h-10 rounded-xl border-2 flex items-center justify-center transition-all ${
                 soundEnabled
                   ? "border-emerald-300 bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30"
@@ -452,7 +457,7 @@ export default function SuiviCommandesContent() {
                   : "border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-400"
               }`}
             >
-              <Filter size={16} /> Filtres
+              <Filter size={16} /> {t("filtersButton")}
               {showFilters ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
 
@@ -460,7 +465,7 @@ export default function SuiviCommandesContent() {
             <button
               onClick={() => fetchOrders(false)}
               className="w-10 h-10 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-600 dark:text-gray-400 flex items-center justify-center hover:border-red-400 hover:text-red-600 transition-all"
-              title="Actualiser"
+              title={t("refreshTitle")}
             >
               <RefreshCw size={16} />
             </button>
@@ -472,7 +477,7 @@ export default function SuiviCommandesContent() {
           <div className="max-w-7xl mx-auto mt-4 p-4 bg-gray-50 dark:bg-[#111111] rounded-2xl border border-gray-200 dark:border-[#2D2D2D] grid grid-cols-2 sm:grid-cols-4 gap-4">
             {/* Status filter */}
             <div>
-              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Statut</label>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">{t("filter.statusLabel")}</label>
               <select
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value as any)}
@@ -480,7 +485,7 @@ export default function SuiviCommandesContent() {
               >
                 {ALL_STATUSES.map((s) => (
                   <option key={s} value={s}>
-                    {s === "ALL" ? "Tous les statuts" : `${STATUS_CONFIG[s as OrderStatus].emoji} ${STATUS_CONFIG[s as OrderStatus].label}`}
+                    {s === "ALL" ? t("filter.allStatuses") : `${STATUS_CONFIG[s as OrderStatus].emoji} ${statusLabel(s as OrderStatus)}`}
                   </option>
                 ))}
               </select>
@@ -488,7 +493,7 @@ export default function SuiviCommandesContent() {
 
             {/* Mode filter */}
             <div>
-              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Mode</label>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">{t("filter.modeLabel")}</label>
               <select
                 value={filterMode}
                 onChange={(e) => setFilterMode(e.target.value as any)}
@@ -496,7 +501,7 @@ export default function SuiviCommandesContent() {
               >
                 {ALL_MODES.map((m) => (
                   <option key={m} value={m}>
-                    {m === "ALL" ? "Tous les modes" : MODE_CONFIG[m as OrderMode].label}
+                    {m === "ALL" ? t("filter.allModes") : modeLabel(m as OrderMode)}
                   </option>
                 ))}
               </select>
@@ -504,7 +509,7 @@ export default function SuiviCommandesContent() {
 
             {/* Min amount */}
             <div>
-              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Montant min (FCFA)</label>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">{t("filter.minAmount")}</label>
               <input
                 type="number"
                 value={filterMinAmount}
@@ -516,7 +521,7 @@ export default function SuiviCommandesContent() {
 
             {/* Max amount */}
             <div>
-              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">Montant max (FCFA)</label>
+              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">{t("filter.maxAmount")}</label>
               <input
                 type="number"
                 value={filterMaxAmount}
@@ -531,13 +536,13 @@ export default function SuiviCommandesContent() {
                 onClick={() => { setFilterStatus("ALL"); setFilterMode("ALL"); setFilterMinAmount(""); setFilterMaxAmount(""); }}
                 className="px-4 py-2 rounded-xl border border-gray-200 dark:border-[#2D2D2D] text-sm font-semibold text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#2D2D2D] transition-colors"
               >
-                Réinitialiser
+                {t("filter.reset")}
               </button>
               <button
                 onClick={() => { setShowFilters(false); fetchOrders(false); }}
                 className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition-colors"
               >
-                Appliquer
+                {t("filter.apply")}
               </button>
             </div>
           </div>
@@ -561,14 +566,14 @@ export default function SuiviCommandesContent() {
                 }`}
               >
                 <span>{cfg.emoji}</span>
-                <span>{cfg.label}</span>
+                <span>{statusLabel(s)}</span>
                 <span className={`min-w-[22px] h-5 flex items-center justify-center rounded-full text-xs px-1.5 font-black ${cfg.bg} ${cfg.text}`}>
                   {counts[s] ?? 0}
                 </span>
               </button>
             );
           })}
-          <span className="flex items-center ml-auto text-sm font-medium text-gray-400">{allOrders.length} total</span>
+          <span className="flex items-center ml-auto text-sm font-medium text-gray-400">{allOrders.length} {t("totalCount")}</span>
         </div>
 
         {/* ── Offline warning ── */}
@@ -576,8 +581,8 @@ export default function SuiviCommandesContent() {
           <div className="mb-6 flex items-center gap-3 bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-700 text-orange-700 dark:text-orange-400 rounded-2xl px-5 py-4">
             <AlertCircle size={20} />
             <div>
-              <p className="font-bold text-sm">Mode hors-ligne actif</p>
-              <p className="text-xs mt-0.5">Les commandes affichées sont en cache local. Les changements de statut seront synchronisés dès le retour de la connexion.</p>
+              <p className="font-bold text-sm">{t("offlineWarningTitle")}</p>
+              <p className="text-xs mt-0.5">{t("offlineWarningDesc")}</p>
             </div>
           </div>
         )}
@@ -596,8 +601,8 @@ export default function SuiviCommandesContent() {
         ) : allOrders.length === 0 ? (
           <div className="text-center py-24 text-gray-400">
             <ShoppingBag size={56} className="mx-auto mb-4 opacity-30" />
-            <p className="font-bold text-xl">Aucune commande</p>
-            <p className="text-sm mt-1">Les nouvelles commandes apparaîtront ici en temps réel</p>
+            <p className="font-bold text-xl">{t("emptyTitle")}</p>
+            <p className="text-sm mt-1">{t("emptyDescription")}</p>
           </div>
         ) : (
           /* ── Orders grid ── */
@@ -607,7 +612,7 @@ export default function SuiviCommandesContent() {
               const nextStatus = cfg.next;
               const modeCfg = MODE_CONFIG[order.orderMode];
               const customerName =
-                order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : "Client Inconnu");
+                order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : t("unknownCustomerFallback"));
               const isUpdating = updatingId === order.id;
               const isActive = ACTIVE_STATUSES.includes(order.status);
 
@@ -630,10 +635,10 @@ export default function SuiviCommandesContent() {
                         </span>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${cfg.bg} ${cfg.text} border ${cfg.border}`}>
-                            {cfg.emoji} {cfg.label}
+                            {cfg.emoji} {statusLabel(order.status)}
                           </span>
                           <span className="flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
-                            {modeCfg?.icon} {modeCfg?.label}
+                            {modeCfg?.icon} {modeLabel(order.orderMode)}
                           </span>
                         </div>
                       </div>
@@ -666,7 +671,7 @@ export default function SuiviCommandesContent() {
                           </li>
                         ))}
                         {order.items.length > 3 && (
-                          <li className="text-xs text-gray-400 italic">+ {order.items.length - 3} autre(s)…</li>
+                          <li className="text-xs text-gray-400 italic">+ {order.items.length - 3} {t("moreItems")}</li>
                         )}
                       </ul>
                     </div>
@@ -691,7 +696,7 @@ export default function SuiviCommandesContent() {
                           ) : (
                             <>
                               <span>{STATUS_CONFIG[nextStatus].emoji}</span>
-                              <span>→ {STATUS_CONFIG[nextStatus].label}</span>
+                              <span>→ {statusLabel(nextStatus)}</span>
                             </>
                           )}
                         </button>
@@ -700,15 +705,15 @@ export default function SuiviCommandesContent() {
                       <button
                         onClick={() => setSelectedOrder(order)}
                         className="w-10 h-10 rounded-xl border border-gray-200 dark:border-[#2D2D2D] flex items-center justify-center text-gray-500 dark:text-gray-400 hover:border-red-300 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all shrink-0"
-                        title="Voir les détails"
+                        title={t("viewDetailsTitle")}
                       >
                         <Eye size={16} />
                       </button>
                       {/* Print */}
                       <button
-                        onClick={() => printTicket(order)}
+                        onClick={() => printTicket(order, t)}
                         className="w-10 h-10 rounded-xl border border-gray-200 dark:border-[#2D2D2D] flex items-center justify-center text-gray-500 dark:text-gray-400 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all shrink-0"
-                        title="Imprimer le ticket"
+                        title={t("printTicketTitle")}
                       >
                         <Printer size={16} />
                       </button>
@@ -735,7 +740,7 @@ export default function SuiviCommandesContent() {
             <div className={`p-5 border-b border-gray-100 dark:border-[#2D2D2D] ${STATUS_CONFIG[selectedOrder.status].bg} flex justify-between items-center`}>
               <div>
                 <h3 className="font-extrabold text-2xl font-['Barlow_Condensed',sans-serif] text-gray-900 dark:text-white">
-                  Commande #{selectedOrder.orderNumber}
+                  {t("orderNumber")}{selectedOrder.orderNumber}
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                   {new Date(selectedOrder.createdAt).toLocaleString("fr-FR")}
@@ -753,20 +758,20 @@ export default function SuiviCommandesContent() {
               {/* Info row */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
-                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Statut</div>
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">{t("modal.statusLabel")}</div>
                   <div className={`font-bold text-sm ${STATUS_CONFIG[selectedOrder.status].text}`}>
-                    {STATUS_CONFIG[selectedOrder.status].emoji} {STATUS_CONFIG[selectedOrder.status].label}
+                    {STATUS_CONFIG[selectedOrder.status].emoji} {statusLabel(selectedOrder.status)}
                   </div>
                 </div>
                 <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
-                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Mode</div>
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">{t("modal.modeLabel")}</div>
                   <div className="font-bold text-sm text-gray-700 dark:text-gray-300 flex items-center gap-1">
                     {MODE_CONFIG[selectedOrder.orderMode]?.icon}
-                    {MODE_CONFIG[selectedOrder.orderMode]?.label}
+                    {modeLabel(selectedOrder.orderMode)}
                   </div>
                 </div>
                 <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
-                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Paiement</div>
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">{t("modal.paymentLabel")}</div>
                   <div className="font-bold text-sm text-gray-700 dark:text-gray-300">{selectedOrder.paymentMethod}</div>
                 </div>
               </div>
@@ -777,16 +782,16 @@ export default function SuiviCommandesContent() {
                   {(selectedOrder.customerName || "?").charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Client</div>
+                  <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{t("modal.customerLabel")}</div>
                   <div className="font-bold text-gray-900 dark:text-white">
-                    {selectedOrder.customerName || (selectedOrder.customer ? `${selectedOrder.customer.firstName} ${selectedOrder.customer.lastName}` : "Client Inconnu")}
+                    {selectedOrder.customerName || (selectedOrder.customer ? `${selectedOrder.customer.firstName} ${selectedOrder.customer.lastName}` : t("unknownCustomerFallback"))}
                   </div>
                 </div>
               </div>
 
               {/* Items */}
               <div>
-                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">Articles</div>
+                <div className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2">{t("modal.itemsLabel")}</div>
                 <div className="rounded-xl border border-gray-100 dark:border-[#2D2D2D] overflow-hidden">
                   {selectedOrder.items.map((item, i) => (
                     <div key={item.id} className={`flex items-center justify-between px-4 py-3 ${i % 2 === 0 ? "bg-gray-50 dark:bg-[#111111]" : "bg-white dark:bg-[#1A1A1A]"}`}>
@@ -795,7 +800,7 @@ export default function SuiviCommandesContent() {
                     </div>
                   ))}
                   <div className="flex items-center justify-between px-4 py-3 bg-gray-900 dark:bg-white/10">
-                    <span className="font-bold text-white text-sm">Total</span>
+                    <span className="font-bold text-white text-sm">{t("modal.total")}</span>
                     <span className="font-extrabold text-xl text-red-400 font-['Barlow_Condensed',sans-serif]">
                       {Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA
                     </span>
@@ -815,14 +820,14 @@ export default function SuiviCommandesContent() {
                     className="flex-1 py-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-white font-bold text-sm hover:shadow-lg hover:shadow-red-500/30 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
                   >
                     <span>{STATUS_CONFIG[STATUS_CONFIG[selectedOrder.status].next!].emoji}</span>
-                    <span>→ {STATUS_CONFIG[STATUS_CONFIG[selectedOrder.status].next!].label}</span>
+                    <span>→ {statusLabel(STATUS_CONFIG[selectedOrder.status].next!)}</span>
                   </button>
                 )}
                 <button
-                  onClick={() => printTicket(selectedOrder)}
+                  onClick={() => printTicket(selectedOrder, t)}
                   className="px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all flex items-center gap-2"
                 >
-                  <Printer size={16} /> Ticket
+                  <Printer size={16} /> {t("ticketButton")}
                 </button>
               </div>
             </div>

@@ -11,7 +11,6 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Bell,
   LogOut,
   Menu,
   X,
@@ -26,12 +25,13 @@ import {
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import NotificationBell from "@/components/dashboard/NotificationBell";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 
 const navItems = [
-  // { icon: <Store size={20} />, label: "Établissements", href: "/dashboard/etablissements", managerOnly: true },
   { icon: <Radio size={20} />, label: "Suivi en direct", href: "/dashboard/suivi", managerOnly: false },
   { icon: <ShoppingBag size={20} />, label: "Commandes", href: "/dashboard/commandes", managerOnly: false },
   { icon: <LayoutGrid size={20} />, label: "Menu", href: "/dashboard/menu", managerOnly: false },
@@ -52,11 +52,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { user, accessToken } = useAuthStore();
   const isManager = user?.role === 'MANAGER';
   const [restaurantInfo, setRestaurantInfo] = useState<{ name: string; logoUrl: string | null } | null>(null);
-  
-  // Close mobile menu when route changes
+
+  const { unreadCount, requestPermission, fetchUnreadCount } = usePushNotifications();
+
   useEffect(() => {
     setMobileMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if ("Notification" in window && Notification.permission === "default") {
+      requestPermission();
+    }
+  }, [requestPermission]);
 
   useEffect(() => {
     if ((isManager || user?.role === 'STAFF') && accessToken) {
@@ -90,12 +97,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {restaurantInfo?.name ? restaurantInfo.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
             </span>
           </div>
-          <button 
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:bg-[#2D2D2D] transition-colors focus:outline-none focus:ring-2 focus:ring-[#E8181B]/50"
-          >
-            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
+          <div className="flex items-center gap-2">
+            <NotificationBell unreadCount={unreadCount} onRefresh={fetchUnreadCount} />
+            <button 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:bg-[#2D2D2D] transition-colors focus:outline-none focus:ring-2 focus:ring-[#E8181B]/50"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
         </div>
 
         {/* Mobile Overlay */}
@@ -166,17 +176,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {!collapsed && <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Thème</span>}
               <ThemeToggle />
             </div>
-            <button
+            <Link
+              href="/dashboard/notifications"
               title={collapsed ? "Notifications" : undefined}
-              className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#111111] hover:text-gray-900 dark:hover:text-white transition-colors w-full font-medium text-[15px] group"
+              className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#111111] hover:text-gray-900 dark:hover:text-white transition-colors w-full font-medium text-[15px] group relative"
             >
-              <span className="group-hover:rotate-12 transition-transform">
-                <Bell size={20} />
+              <span className="group-hover:rotate-12 transition-transform relative">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-[#E8181B] text-white text-[9px] font-bold min-w-[16px] h-[16px] rounded-full flex items-center justify-center px-0.5">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </span>
               <span className={`whitespace-nowrap transition-opacity duration-200 ${collapsed ? "lg:opacity-0 lg:hidden" : "opacity-100"}`}>
                 Notifications
               </span>
-            </button>
+            </Link>
             <Link
               href="/login"
               title={collapsed ? "Déconnexion" : undefined}

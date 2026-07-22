@@ -7,6 +7,7 @@ import { Store, User, FileText, CheckCircle, ArrowRight, ArrowLeft, Eye, EyeOff 
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import Image from "next/image";
+import { useTranslations } from "@/lib/i18n";
 
 const AVATAR_OPTIONS = [
   "https://api.dicebear.com/7.x/avataaars/svg?seed=Felix",
@@ -17,6 +18,7 @@ const AVATAR_OPTIONS = [
 ];
 
 export default function RegisterContent() {
+  const t = useTranslations("register");
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [isLoading, setIsLoading] = useState(false);
@@ -49,11 +51,11 @@ export default function RegisterContent() {
   const nextStep = () => {
     if (step === 1) {
       if (formData.password !== formData.passwordConfirm) {
-        alert("Les mots de passe ne correspondent pas !");
+        alert(t("errorPasswordMismatch"));
         return;
       }
       if (formData.password.length < 8) {
-        alert("Le mot de passe doit contenir au moins 8 caractères.");
+        alert(t("errorPasswordTooShort"));
         return;
       }
     }
@@ -112,7 +114,7 @@ export default function RegisterContent() {
     if (success) {
       router.push("/login?registered=true");
     } else {
-      alert("Une erreur est survenue lors de l'inscription. Vérifiez vos données.");
+      alert(t("errorSubmissionFailed"));
     }
   };
 
@@ -124,10 +126,10 @@ export default function RegisterContent() {
           <Store size={32} />
         </Link>
         <h1 className="text-3xl font-display font-bold text-gray-900 dark:text-white uppercase">
-          Devenez Partenaire
+          {t("heading")}
         </h1>
         <p className="text-gray-500 dark:text-gray-400 mt-2 text-sm sm:text-base">
-          Rejoignez la révolution ChopChop et développez votre activité.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -140,9 +142,9 @@ export default function RegisterContent() {
         ></div>
         
         {[
-          { num: 1, icon: User, label: "Responsable" },
-          { num: 2, icon: Store, label: "Restaurant" },
-          { num: 3, icon: FileText, label: "Documents" }
+          { num: 1, icon: User, label: t("step1Label") },
+          { num: 2, icon: Store, label: t("step2Label") },
+          { num: 3, icon: FileText, label: t("step3Label") }
         ].map((s) => (
           <div key={s.num} className="relative z-10 flex flex-col items-center">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${
@@ -167,10 +169,10 @@ export default function RegisterContent() {
           {/* STEP 1: Responsable */}
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Informations du gérant</h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t("step1Title")}</h2>
               
               <div className="mb-6">
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Choisissez un avatar</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">{t("avatarLabel")}</label>
                 <div className="flex gap-4 overflow-x-auto pb-2">
                   {AVATAR_OPTIONS.map((url, idx) => (
                     <div 
@@ -186,32 +188,32 @@ export default function RegisterContent() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Prénom</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("firstName")}</label>
                   <input type="text" name="firstName" required value={formData.firstName} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="John" />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Nom</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("lastName")}</label>
                   <input type="text" name="lastName" required value={formData.lastName} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Doe" />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Email pro</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("emailLabel")}</label>
                 <input type="email" name="email" required value={formData.email} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="contact@restaurant.com" />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Téléphone</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("phoneLabel")}</label>
                 <input type="tel" name="phone" required value={formData.phone} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="+225 00 00 00 00 00" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative">
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Mot de passe</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("passwordLabel")}</label>
                   <input type={showPassword ? "text" : "password"} name="password" required value={formData.password} onChange={handleChange} className="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="••••••••" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-[34px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
                 <div className="relative">
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Confirmer mot de passe</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("confirmPasswordLabel")}</label>
                   <input type={showPasswordConfirm ? "text" : "password"} name="passwordConfirm" required value={formData.passwordConfirm} onChange={handleChange} className="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="••••••••" />
                   <button type="button" onClick={() => setShowPasswordConfirm(!showPasswordConfirm)} className="absolute right-3 top-[34px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                     {showPasswordConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -224,38 +226,38 @@ export default function RegisterContent() {
           {/* STEP 2: Restaurant */}
           {step === 2 && (
             <div className="space-y-4 animate-fade-in">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Détails de l'établissement</h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t("step2Title")}</h2>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Nom du restaurant</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("restaurantNameLabel")}</label>
                 <input type="text" name="restaurantName" required value={formData.restaurantName} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Le Maquis de Babi" />
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Spécialité / Type de cuisine</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("cuisineTypeLabel")}</label>
                 <select name="cuisineType" required value={formData.cuisineType} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all">
-                  <option value="">Sélectionnez...</option>
-                  <option value="africaine">Cuisine Africaine</option>
-                  <option value="fastfood">Fast-Food / Snack</option>
-                  <option value="pizzeria">Pizzeria</option>
-                  <option value="grillades">Grillades</option>
-                  <option value="autre">Autre</option>
+                  <option value="">{t("selectPlaceholder")}</option>
+                  <option value="africaine">{t("cuisineTypeAfrican")}</option>
+                  <option value="fastfood">{t("cuisineTypeFastFood")}</option>
+                  <option value="pizzeria">{t("cuisineTypePizzeria")}</option>
+                  <option value="grillades">{t("cuisineTypeGrill")}</option>
+                  <option value="autre">{t("cuisineTypeOther")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Adresse complète</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("addressLabel")}</label>
                 <input type="text" name="address" required value={formData.address} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Rue des Jardins, Abidjan" />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Ville</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("cityLabel")}</label>
                   <input type="text" name="city" required value={formData.city} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="Abidjan" />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Pays</label>
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("countryLabel")}</label>
                   <select name="country" required value={formData.country} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all">
-                    <option value="CI">Côte d'Ivoire (CI)</option>
-                    <option value="SN">Sénégal (SN)</option>
-                    <option value="BJ">Bénin (BJ)</option>
-                    <option value="TG">Togo (TG)</option>
+                    <option value="CI">{t("countryCI")}</option>
+                    <option value="SN">{t("countrySN")}</option>
+                    <option value="BJ">{t("countryBJ")}</option>
+                    <option value="TG">{t("countryTG")}</option>
                   </select>
                 </div>
               </div>
@@ -265,14 +267,14 @@ export default function RegisterContent() {
           {/* STEP 3: Documents */}
           {step === 3 && (
             <div className="space-y-4 animate-fade-in">
-              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Vérification & Légal</h2>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">{t("step3Title")}</h2>
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">Numéro d'immatriculation (RCCM, SIRET...)</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{t("registrationNumberLabel")}</label>
                 <input type="text" name="registrationNumber" required value={formData.registrationNumber} onChange={handleChange} className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all" placeholder="CI-ABJ-2023-B-12345" />
               </div>
               
               <div className="pt-2">
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Pièce d'identité du gérant (PDF, JPG)</label>
+                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">{t("idDocumentLabel")}</label>
                 <label className="block border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-xl p-6 text-center hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer">
                   <input 
                     type="file" 
@@ -291,7 +293,7 @@ export default function RegisterContent() {
                     {fileName ? (
                       <span className="font-semibold text-gray-900 dark:text-white">{fileName}</span>
                     ) : (
-                      "Cliquez pour importer un fichier"
+                      t("fileUploadPlaceholder")
                     )}
                   </p>
                 </label>
@@ -300,7 +302,7 @@ export default function RegisterContent() {
               <div className="flex items-start gap-3 pt-4">
                 <input type="checkbox" required className="mt-1 w-4 h-4 text-chopchop-red border-gray-300 rounded focus:ring-chopchop-red" />
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  J'accepte les <a href="#" className="text-chopchop-red hover:underline font-medium">Conditions Générales d'Utilisation</a> et la politique de confidentialité de ChopChop.
+                  {t("acceptTerms")}
                 </p>
               </div>
             </div>
@@ -314,7 +316,7 @@ export default function RegisterContent() {
                 onClick={prevStep}
                 className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               >
-                <ArrowLeft size={18} /> Retour
+                <ArrowLeft size={18} /> {t("backButton")}
               </button>
             )}
             
@@ -331,12 +333,12 @@ export default function RegisterContent() {
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"></circle>
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                   </svg>
-                  Traitement...
+                  {t("processingButton")}
                 </span>
               ) : step === 3 ? (
-                "Soumettre mon inscription"
+                t("submitButton")
               ) : (
-                <>Continuer <ArrowRight size={18} /></>
+                <>{t("continueButton")} <ArrowRight size={18} /></>
               )}
             </button>
           </div>
@@ -344,7 +346,7 @@ export default function RegisterContent() {
       </div>
 
       <p className="text-center mt-6 text-gray-500 dark:text-gray-400 text-sm">
-        Déjà partenaire ? <Link href="/login" className="text-chopchop-red font-semibold hover:underline">Connectez-vous</Link>
+        {t("alreadyPartner")} <Link href="/login" className="text-chopchop-red font-semibold hover:underline">{t("loginLink")}</Link>
       </p>
     </div>
   );

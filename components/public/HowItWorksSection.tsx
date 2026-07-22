@@ -4,32 +4,31 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Store, LayoutDashboard, BarChart3, ArrowRight } from "lucide-react";
 import { animate, stagger } from "animejs";
+import { useTranslations } from "@/lib/i18n";
 
 const steps = [
   {
     icon: Store,
     number: "01",
-    title: "Créez votre restaurant",
-    description:
-      "Inscrivez-vous en 2 minutes. Ajoutez votre nom, votre logo et vos informations. Votre espace restaurant est prêt.",
+    titleKey: "step1Title",
+    descKey: "step1Desc",
   },
   {
     icon: LayoutDashboard,
     number: "02",
-    title: "Personnalisez votre menu",
-    description:
-      "Ajoutez vos plats, catégories, prix et photos. Gérez les disponibilités et les temps de préparation en temps réel.",
+    titleKey: "step2Title",
+    descKey: "step2Desc",
   },
   {
     icon: BarChart3,
     number: "03",
-    title: "Recevez des commandes",
-    description:
-      "Les clients commandent via QR code ou en ligne. Suivez tout en direct — commandes, ventes, et avis clients.",
+    titleKey: "step3Title",
+    descKey: "step3Desc",
   },
 ];
 
 export default function HowItWorksSection() {
+  const t = useTranslations("home");
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -70,13 +69,13 @@ export default function HowItWorksSection() {
         {/* Header */}
         <div className="text-center mb-16">
           <div className="inline-flex items-center gap-2 mb-5 bg-red-50 dark:bg-red-900/20 text-[#E8181B] px-4 py-2 rounded-full font-bold text-sm uppercase tracking-wider font-['Inter',sans-serif]">
-            Simple et rapide
+            {t("howItWorks.badge")}
           </div>
           <h2 className="font-['Barlow_Condensed',sans-serif] font-black text-[clamp(32px,5vw,52px)] uppercase text-[#1A1A1A] dark:text-white leading-[0.95] m-0 mb-5 tracking-[-0.5px]">
-            COMMENT ÇA <span className="text-[#E8181B]">MARCHE</span>
+            {t("howItWorks.headline")}
           </h2>
           <p className="font-['Inter',sans-serif] text-base text-[#6B7280] dark:text-gray-400 max-w-[500px] mx-auto leading-relaxed">
-            De l&apos;inscription à votre première commande, tout se passe en 3 étapes simples.
+            {t("howItWorks.subtitle")}
           </p>
         </div>
 
@@ -102,11 +101,11 @@ export default function HowItWorksSection() {
                 </div>
 
                 <h3 className="font-['Barlow_Condensed',sans-serif] font-bold text-xl uppercase text-[#1A1A1A] dark:text-white mb-3 tracking-[-0.3px]">
-                  {step.title}
+                  {t(`howItWorks.${step.titleKey}`)}
                 </h3>
 
                 <p className="font-['Inter',sans-serif] text-[14px] text-[#6B7280] dark:text-gray-400 leading-[1.7] m-0">
-                  {step.description}
+                  {t(`howItWorks.${step.descKey}`)}
                 </p>
               </div>
             );
@@ -119,7 +118,7 @@ export default function HowItWorksSection() {
             href="/register"
             className="inline-flex items-center gap-2 bg-[#E8181B] text-white font-['Inter',sans-serif] font-bold text-[15px] py-4 px-8 rounded-full hover:bg-[#c91517] transition-colors duration-200 shadow-[0_4px_16px_rgba(232,24,27,0.25)] hover:shadow-[0_8px_24px_rgba(232,24,27,0.35)]"
           >
-            Commencer maintenant
+            {t("howItWorks.cta")}
             <ArrowRight size={18} strokeWidth={2.5} />
           </Link>
         </div>

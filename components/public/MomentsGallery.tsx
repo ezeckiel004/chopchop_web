@@ -2,6 +2,7 @@
 
 
 import Image from "next/image";
+import { useTranslations } from "@/lib/i18n";
 
 const moments = [
   { src: "/food_plate1_1783116969107.jpg", alt: "Jollof Rice royal", span: "col-span-1 row-span-2" },
@@ -13,6 +14,7 @@ const moments = [
 ];
 
 export default function MomentsGallery() {
+  const t = useTranslations("home");
   // Section is always visible — no need for IntersectionObserver
 
   return (
@@ -22,17 +24,17 @@ export default function MomentsGallery() {
         <div className="flex flex-wrap justify-between items-center mb-10 gap-4">
           <div>
             <div className="inline-block bg-[rgba(232,24,27,0.08)] text-[#E8181B] text-[12px] font-bold tracking-[2px] uppercase px-3.5 py-1.5 rounded-full mb-3 [font-family:'Inter',sans-serif]">
-              Galerie
+              {t("gallery.badge")}
             </div>
             <h2 className="[font-family:'Barlow_Condensed',sans-serif] font-black text-[clamp(36px,5vw,52px)] uppercase text-[#1A1A1A] dark:text-white leading-[1.05] m-0 tracking-[-0.5px]">
-              NOS MOMENTS <span className="text-[#E8181B]">DÉLICIEUX</span>
+              {t("gallery.headline")}
             </h2>
           </div>
           <button
             id="gallery-view-all-btn"
             className="inline-flex items-center gap-2 bg-[#1A1A1A] dark:bg-white text-white dark:text-[#1A1A1A] px-5 py-2.5 rounded-full border-none cursor-pointer [font-family:'Inter',sans-serif] font-semibold text-[13px] transition-colors duration-200 hover:bg-[#E8181B] dark:hover:bg-[#E8181B] dark:hover:text-white"
           >
-            Voir sur Instagram →
+            {t("gallery.viewOnInstagram")}
           </button>
         </div>
 

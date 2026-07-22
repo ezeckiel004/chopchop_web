@@ -1,21 +1,23 @@
 "use client";
 
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { useTranslations } from "@/lib/i18n";
 
 export default function ContactContent() {
+  const t = useTranslations("contact");
   return (
     <section className="pt-[120px] pb-[80px] px-[24px]">
       <div className="max-w-[1100px] mx-auto">
         {/* Header */}
         <div className="text-center mb-[60px]">
           <div className="inline-block bg-[rgba(232,24,27,0.08)] text-[#E8181B] text-[12px] font-bold tracking-[2px] uppercase py-[6px] px-[14px] rounded-full mb-[16px] dark:bg-[rgba(232,24,27,0.15)] dark:text-[#ef4444]">
-            Contact
+            {t("badge")}
           </div>
           <h1 className="font-['Barlow_Condensed',sans-serif] font-black text-[clamp(40px,6vw,64px)] uppercase text-[#1A1A1A] dark:text-white leading-[1.05] m-0 mb-[16px] tracking-[-1px]">
-            PARLONS<br /><span className="text-[#E8181B]">ENSEMBLE</span>
+            {t("headline")}
           </h1>
           <p className="text-[16px] text-[#6B7280] dark:text-[#9CA3AF] max-w-[500px] mx-auto leading-[1.7] font-['Inter',sans-serif]">
-            Une question, un partenariat ou une demande de support ? On vous répond en moins de 24h.
+            {t("subtitle")}
           </p>
         </div>
 
@@ -23,13 +25,13 @@ export default function ContactContent() {
           {/* Form */}
           <div className="bg-white dark:bg-[#1A1A1A] rounded-[24px] p-[36px] shadow-[0_4px_24px_rgba(0,0,0,0.08)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)]">
             <h2 className="font-['Barlow_Condensed',sans-serif] font-bold text-[24px] uppercase text-[#1A1A1A] dark:text-white m-0 mb-[24px]">
-              Envoyez-nous un message
+              {t("formTitle")}
             </h2>
             <form className="flex flex-col gap-[16px]">
               {[
-                { id: "contact-name", label: "Votre nom", type: "text", placeholder: "Aminata Koné" },
-                { id: "contact-email", label: "Email", type: "email", placeholder: "aminata@example.com" },
-                { id: "contact-subject", label: "Sujet", type: "text", placeholder: "Demande de partenariat" },
+                { id: "contact-name", label: t("nameLabel"), type: "text", placeholder: t("namePlaceholder") },
+                { id: "contact-email", label: t("emailLabel"), type: "email", placeholder: t("emailPlaceholder") },
+                { id: "contact-subject", label: t("subjectLabel"), type: "text", placeholder: t("subjectPlaceholder") },
               ].map((field) => (
                 <div key={field.id}>
                   <label className="block text-[13px] font-semibold text-[#1A1A1A] dark:text-white mb-[6px] font-['Inter',sans-serif]">
@@ -45,17 +47,17 @@ export default function ContactContent() {
               ))}
               <div>
                 <label className="block text-[13px] font-semibold text-[#1A1A1A] dark:text-white mb-[6px] font-['Inter',sans-serif]">
-                  Message
+                  {t("messageLabel")}
                 </label>
                 <textarea
                   id="contact-message"
-                  placeholder="Décrivez votre demande..."
+                  placeholder={t("messagePlaceholder")}
                   rows={5}
                   className="w-full py-[12px] px-[16px] rounded-[12px] border-[1.5px] border-[#E5E7EB] dark:border-[#333333] dark:bg-[#222222] dark:text-white font-['Inter',sans-serif] text-[14px] outline-none resize-y transition-colors duration-200 ease box-border focus:border-[#E8181B] dark:focus:border-[#E8181B]"
                 />
               </div>
               <button id="contact-submit-btn" type="submit" className="btn-primary justify-center text-[15px] p-[14px]">
-                Envoyer le message
+                {t("submitButton")}
               </button>
             </form>
           </div>
@@ -63,10 +65,10 @@ export default function ContactContent() {
           {/* Info cards */}
           <div className="contact-info flex flex-col gap-[20px]">
             {[
-              { icon: <MapPin size={22} color="#E8181B" />, title: "Adresse", lines: ["Plateau, Avenue Chardy", "Abidjan, Côte d'Ivoire"] },
-              { icon: <Phone size={22} color="#E8181B" />, title: "Téléphone", lines: ["+225 07 00 00 00 00", "+225 05 00 00 00 00"] },
-              { icon: <Mail size={22} color="#E8181B" />, title: "Email", lines: ["hello@chopchop.africa", "support@chopchop.africa"] },
-              { icon: <Clock size={22} color="#E8181B" />, title: "Horaires", lines: ["Lun – Ven : 8h – 20h", "Sam – Dim : 10h – 18h"] },
+              { icon: <MapPin size={22} color="#E8181B" />, title: t("infoAddress"), lines: [t("infoAddressLine1"), t("infoAddressLine2")] },
+              { icon: <Phone size={22} color="#E8181B" />, title: t("infoPhone"), lines: ["+225 07 00 00 00 00", "+225 05 00 00 00 00"] },
+              { icon: <Mail size={22} color="#E8181B" />, title: t("infoEmail"), lines: ["hello@chopchop.africa", "support@chopchop.africa"] },
+              { icon: <Clock size={22} color="#E8181B" />, title: t("infoHours"), lines: [t("infoHoursWeekday"), t("infoHoursWeekend")] },
             ].map((info, idx) => (
               <div key={idx} className="bg-white dark:bg-[#1A1A1A] rounded-[16px] p-[24px] shadow-[0_2px_12px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_12px_rgba(0,0,0,0.3)] flex gap-[16px] items-start">
                 <div className="w-[48px] h-[48px] rounded-[12px] bg-[rgba(232,24,27,0.08)] dark:bg-[rgba(232,24,27,0.15)] flex items-center justify-center shrink-0">

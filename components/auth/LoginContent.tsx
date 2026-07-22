@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuthStore } from "@/store/auth";
 import { Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
+import { useTranslations } from "@/lib/i18n";
 
 export default function LoginContent() {
+  const t = useTranslations("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -34,7 +36,7 @@ export default function LoginContent() {
         router.push("/");
       }
     } else {
-      setError("Identifiants incorrects. Veuillez réessayer.");
+      setError(t("errorInvalidCredentials"));
       setLoading(false);
     }
   };
@@ -46,10 +48,10 @@ export default function LoginContent() {
           CC
         </Link>
         <h1 className="font-display font-black text-[32px] uppercase text-gray-900 dark:text-white mb-2">
-          Bon retour sur <span className="text-[#E8181B]">ChopChop</span>
+          {t("heading")}
         </h1>
         <p className="text-sm text-gray-500 dark:text-gray-400 font-body m-0">
-          Connectez-vous à votre espace de gestion.
+          {t("subtitle")}
         </p>
       </div>
 
@@ -64,7 +66,7 @@ export default function LoginContent() {
 
           <div>
             <label className="block text-[13px] font-semibold text-gray-900 dark:text-gray-200 mb-1.5 font-body">
-              Adresse Email ou Téléphone
+              {t("emailLabel")}
             </label>
             <div className="relative">
               <Mail size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400" />
@@ -73,7 +75,7 @@ export default function LoginContent() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="exemple@email.com"
+                placeholder={t("emailPlaceholder")}
                 className="w-full py-3 pr-3.5 pl-10 rounded-xl border-1.5 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white font-body text-sm outline-none transition-colors focus:border-[#E8181B] dark:focus:border-[#E8181B] placeholder:text-gray-400 dark:placeholder:text-gray-600"
               />
             </div>
@@ -82,10 +84,10 @@ export default function LoginContent() {
           <div>
             <div className="flex justify-between items-center mb-1.5">
               <label className="text-[13px] font-semibold text-gray-900 dark:text-gray-200 font-body">
-                Mot de passe
+                {t("passwordLabel")}
               </label>
               <Link href="/forgot-password" className="text-[12px] text-[#E8181B] hover:underline font-semibold font-body">
-                Mot de passe oublié ?
+                {t("forgotPassword")}
               </Link>
             </div>
             <div className="relative">
@@ -112,7 +114,7 @@ export default function LoginContent() {
           >
             {loading ? <Loader2 size={18} className="animate-spin" /> : (
               <>
-                Se connecter
+                {t("submitButton")}
                 <ArrowRight size={18} />
               </>
             )}
@@ -121,9 +123,9 @@ export default function LoginContent() {
       </div>
 
       <div className="mt-6 text-center text-sm text-gray-500 dark:text-gray-400 font-body">
-        Pas encore partenaire ?{" "}
+        {t("notPartnerYet")}{" "}
         <Link href="/register" className="text-[#E8181B] font-semibold hover:underline">
-          Inscrivez votre restaurant
+          {t("registerLink")}
         </Link>
       </div>
 

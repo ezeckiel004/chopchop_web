@@ -9,21 +9,22 @@ import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import AuthModal from "@/components/public/AuthModal";
-
-const deliveryOptions = [
-  { id: "sur-place", label: "Sur place", icon: "🪑", price: 0, time: "Immédiat" },
-  { id: "emporter", label: "À emporter", icon: "🛍️", price: 0, time: "~10 min" },
-  { id: "livraison", label: "Livraison", icon: "🛵", price: 500, time: "~25 min" },
-];
-
-const paymentMethods = [
-  { id: "MTN_MONEY", label: "MTN Money", icon: "📱", color: "#FFCC00" },
-  { id: "ORANGE_MONEY", label: "Orange Money", icon: "📱", color: "#FF6600" },
-  { id: "WAVE", label: "Wave", icon: "🌊", color: "#00C4B4" },
-  { id: "CASH", label: "Espèces", icon: "💵", color: "#10B981" },
-];
+import { useTranslations } from "@/lib/i18n";
 
 export default function CartPageContent() {
+  const t = useTranslations("cart");
+  const deliveryOptions = [
+    { id: "sur-place", label: t("delivery.dineIn"), icon: "🪑", price: 0, time: t("delivery.dineInTime") },
+    { id: "emporter", label: t("delivery.takeaway"), icon: "🛍️", price: 0, time: t("delivery.takeawayTime") },
+    { id: "livraison", label: t("delivery.delivery"), icon: "🛵", price: 500, time: t("delivery.deliveryTime") },
+  ];
+
+  const paymentMethods = [
+    { id: "MTN_MONEY", label: "MTN Money", icon: "📱", color: "#FFCC00" },
+    { id: "ORANGE_MONEY", label: "Orange Money", icon: "📱", color: "#FF6600" },
+    { id: "WAVE", label: "Wave", icon: "🌊", color: "#00C4B4" },
+    { id: "CASH", label: t("payment.cash"), icon: "💵", color: "#10B981" },
+  ];
   const { items, updateQty, removeItem, clearCart, restaurantSlug, restaurantName } = useCartStore();
   const total = useCartStore((s) => s.total());
   const router = useRouter();
@@ -47,12 +48,12 @@ export default function CartPageContent() {
 
   const handlePayment = async () => {
     if (!restaurantSlug) {
-      alert("Erreur: aucun restaurant sélectionné. Veuillez ajouter des articles depuis un restaurant.");
+      alert(t("errorNoRestaurant"));
       return;
     }
 
     if (paymentMethod !== "CASH" && !phoneNumber) {
-      alert("Veuillez entrer votre numéro de téléphone pour le paiement mobile.");
+      alert(t("errorNoPhoneNumber"));
       return;
     }
 
@@ -91,7 +92,7 @@ export default function CartPageContent() {
       clearCart();
       router.push("/compte/commandes");
     } catch (e: any) {
-      alert(e.message || "Erreur réseau");
+      alert(e.message || t("errorNetwork"));
     } finally {
       setIsCheckout(false);
     }
@@ -102,7 +103,7 @@ export default function CartPageContent() {
 
   const handlePromo = async () => {
     if (!restaurantSlug) {
-      alert("Veuillez d'abord sélectionner un restaurant");
+      alert(t("errorSelectRestaurantFirst"));
       return;
     }
     try {
@@ -114,7 +115,7 @@ export default function CartPageContent() {
         setDiscount(result.discount);
       }
     } catch (e: any) {
-      alert(e.message || "Code promo invalide");
+      alert(e.message || t("errorInvalidPromo"));
     }
   };
 
@@ -124,13 +125,13 @@ export default function CartPageContent() {
         <div className="max-w-[400px] mx-auto">
           <div className="text-[72px] mb-6">🛒</div>
           <h1 className="font-['Barlow_Condensed'] font-black text-4xl uppercase text-[#1A1A1A] dark:text-white m-0 mb-3">
-            Votre panier est <span className="text-[#E8181B]">vide</span>
+            {t("empty.title")}
           </h1>
           <p className="text-gray-500 dark:text-gray-400 mb-8 leading-relaxed font-inter">
-            Ajoutez des plats depuis notre menu pour commencer votre commande.
+            {t("empty.description")}
           </p>
           <Link href="/restaurants" className="btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 bg-[#E8181B] text-white rounded-full font-inter font-semibold transition-transform hover:scale-105">
-            Voir les restaurants <ArrowRight size={16} />
+            {t("empty.viewRestaurants")} <ArrowRight size={16} />
           </Link>
         </div>
       </section>
@@ -145,19 +146,19 @@ export default function CartPageContent() {
             onClick={() => setStep("cart")}
             className="flex items-center gap-2 text-gray-500 dark:text-gray-400 font-inter text-sm mb-6 bg-transparent border-none cursor-pointer hover:text-[#E8181B] transition-colors"
           >
-            ← Retour au panier
+            {t("paymentStep.backToCart")}
           </button>
 
           <h1 className="font-['Barlow_Condensed'] font-black text-3xl uppercase text-[#1A1A1A] dark:text-white m-0 mb-2 tracking-tight">
             PAIEMENT <span className="text-[#E8181B]">SIMULÉ</span>
           </h1>
           <p className="text-gray-500 dark:text-gray-400 font-inter text-sm mb-8">
-            {restaurantName && `Commande pour ${restaurantName} ·`} {finalTotal.toLocaleString("fr-FR")} FCFA
+            {restaurantName && t("paymentStep.orderFor", { name: restaurantName })} {finalTotal.toLocaleString("fr-FR")} FCFA
           </p>
 
           <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-gray-100 dark:border-[#2D2D2D] mb-6">
             <h3 className="font-inter font-bold text-[15px] text-[#1A1A1A] dark:text-white m-0 mb-4">
-              Méthode de paiement
+              {t("paymentStep.methodTitle")}
             </h3>
             <div className="grid grid-cols-2 gap-3">
               {paymentMethods.map((pm) => (
@@ -181,7 +182,7 @@ export default function CartPageContent() {
             {paymentMethod !== "CASH" && (
               <div className="mt-4">
                 <label className="block text-[13px] font-semibold text-gray-900 dark:text-gray-200 mb-1.5 font-inter">
-                  Numéro de téléphone
+                  {t("paymentStep.phoneLabel")}
                 </label>
                 <input
                   type="tel"
@@ -191,7 +192,7 @@ export default function CartPageContent() {
                   className="w-full py-3 px-4 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white font-inter text-sm outline-none focus:border-[#E8181B] transition-colors"
                 />
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 font-inter">
-                  🔒 Simulation — aucun paiement réel ne sera effectué
+                  {t("paymentStep.simulationNote")}
                 </p>
               </div>
             )}
@@ -199,7 +200,7 @@ export default function CartPageContent() {
 
           <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-gray-100 dark:border-[#2D2D2D] mb-6">
             <h3 className="font-inter font-bold text-[15px] text-[#1A1A1A] dark:text-white m-0 mb-4">
-              Récapitulatif
+              {t("summaryTitle")}
             </h3>
             <div className="flex flex-col gap-2">
               {items.map((item) => (
@@ -214,7 +215,7 @@ export default function CartPageContent() {
               ))}
               {deliveryFee > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-400 font-inter">Livraison</span>
+                  <span className="text-gray-600 dark:text-gray-400 font-inter">{t("deliveryFee")}</span>
                   <span className="font-['Barlow_Condensed'] font-bold text-[#1A1A1A] dark:text-white">
                     {deliveryFee.toLocaleString("fr-FR")} FCFA
                   </span>
@@ -222,14 +223,14 @@ export default function CartPageContent() {
               )}
               {discount > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-[#10B981] font-inter">Réduction</span>
+                  <span className="text-[#10B981] font-inter">{t("discount")}</span>
                   <span className="font-['Barlow_Condensed'] font-bold text-[#10B981]">
                     -{discount.toLocaleString("fr-FR")} FCFA
                   </span>
                 </div>
               )}
               <div className="border-t-2 border-gray-100 dark:border-[#2D2D2D] pt-3 mt-2 flex justify-between items-center">
-                <span className="font-bold text-base text-[#1A1A1A] dark:text-white font-inter">Total</span>
+                <span className="font-bold text-base text-[#1A1A1A] dark:text-white font-inter">{t("total")}</span>
                 <span className="font-['Barlow_Condensed'] font-black text-2xl text-[#E8181B]">
                   {finalTotal.toLocaleString("fr-FR")} FCFA
                 </span>
@@ -246,14 +247,14 @@ export default function CartPageContent() {
               <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
             ) : (
               <>
-                Confirmer le paiement ({finalTotal.toLocaleString("fr-FR")} FCFA)
+                {t("paymentStep.confirmButton", { amount: finalTotal.toLocaleString("fr-FR") })}
                 <ArrowRight size={16} />
               </>
             )}
           </button>
 
           <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center mt-3 font-inter">
-            🔒 Paiement simulé — Aucun argent réel ne sera débité
+            {t("paymentStep.simulationDisclaimer")}
           </p>
         </div>
       </section>
@@ -267,7 +268,7 @@ export default function CartPageContent() {
           <div className="flex justify-between items-center mb-6">
             <div>
               <h1 className="font-['Barlow_Condensed'] font-black text-3xl sm:text-[40px] uppercase text-[#1A1A1A] dark:text-white m-0 tracking-tight">
-                MON <span className="text-[#E8181B]">PANIER</span>
+                {t("title")}
               </h1>
               {restaurantName && (
                 <p className="text-gray-500 dark:text-gray-400 font-inter text-sm mt-1">
@@ -281,13 +282,13 @@ export default function CartPageContent() {
               className="flex items-center gap-1.5 text-[13px] text-gray-500 dark:text-gray-400 bg-transparent border-none cursor-pointer font-inter transition-colors hover:text-[#E8181B] dark:hover:text-[#E8181B]"
             >
               <Trash2 size={15} />
-              Vider le panier
+              {t("clearButton")}
             </button>
           </div>
 
           <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl p-5 mb-5 shadow-[0_2px_12px_rgba(0,0,0,0.06)] border border-gray-100 dark:border-[#2D2D2D]">
             <h3 className="font-inter font-bold text-[15px] text-[#1A1A1A] dark:text-white m-0 mb-4">
-              Mode de service
+              {t("serviceModeTitle")}
             </h3>
             <div className="flex flex-col sm:flex-row gap-3">
               {deliveryOptions.map((opt) => (
@@ -380,7 +381,7 @@ export default function CartPageContent() {
         <div className="sticky top-[90px] w-full">
           <div className="bg-white dark:bg-[#1A1A1A] rounded-[20px] p-7 shadow-[0_4px_24px_rgba(0,0,0,0.1)] border border-gray-100 dark:border-[#2D2D2D]">
             <h3 className="font-['Barlow_Condensed'] font-black text-[24px] uppercase text-[#1A1A1A] dark:text-white m-0 mb-6 tracking-tight">
-              Récapitulatif
+              {t("summaryTitle")}
             </h3>
 
             <div className="mb-6">
@@ -390,7 +391,7 @@ export default function CartPageContent() {
                   <input
                     id="promo-code-input"
                     type="text"
-                    placeholder="Code promo"
+                    placeholder={t("promoPlaceholder")}
                     value={promoCode}
                     onChange={(e) => setPromoCode(e.target.value)}
                     className="w-full py-2.5 pr-3 pl-9 rounded-full border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white font-inter text-[13px] outline-none focus:border-[#E8181B] transition-colors"
@@ -401,31 +402,31 @@ export default function CartPageContent() {
                   onClick={handlePromo}
                   className="py-2.5 px-4 rounded-full bg-[#1A1A1A] dark:bg-white text-white dark:text-[#1A1A1A] border-none cursor-pointer font-inter font-semibold text-[13px] transition-colors hover:bg-[#E8181B] dark:hover:bg-[#E8181B] dark:hover:text-white"
                 >
-                  Appliquer
+                  {t("promoApplyButton")}
                 </button>
               </div>
               {discount > 0 && (
                 <p className="text-[12px] text-[#10B981] mt-2 font-inter">
-                  ✓ Code promo appliqué — -{discount.toLocaleString("fr-FR")} FCFA
+                  ✓ {t("promoApplied", { amount: discount.toLocaleString("fr-FR") })}
                 </p>
               )}
             </div>
 
             <div className="flex flex-col gap-3 mb-6">
               {[
-                { label: `Sous-total (${items.length} article${items.length > 1 ? "s" : ""})`, value: total, color: "text-[#2D2D2D] dark:text-gray-300" },
-                { label: "Livraison", value: deliveryFee, color: "text-[#2D2D2D] dark:text-gray-300" },
-                ...(discount > 0 ? [{ label: "Réduction", value: -discount, color: "text-[#10B981]" }] : []),
+                { label: t("subtotal", { count: items.length }), value: total, color: "text-[#2D2D2D] dark:text-gray-300" },
+                { label: t("deliveryFee"), value: deliveryFee, color: "text-[#2D2D2D] dark:text-gray-300" },
+                ...(discount > 0 ? [{ label: t("discount"), value: -discount, color: "text-[#10B981]" }] : []),
               ].map((line, idx) => (
                 <div key={idx} className="flex justify-between items-center">
                   <span className="text-sm text-gray-500 dark:text-gray-400 font-inter">{line.label}</span>
                   <span className={`font-['Barlow_Condensed'] font-bold text-base ${line.color}`}>
-                    {line.value === 0 ? "Gratuit" : `${line.value > 0 ? "" : "-"}${Math.abs(line.value).toLocaleString("fr-FR")} FCFA`}
+                    {line.value === 0 ? t("free") : `${line.value > 0 ? "" : "-"}${Math.abs(line.value).toLocaleString("fr-FR")} FCFA`}
                   </span>
                 </div>
               ))}
               <div className="border-t-2 border-gray-100 dark:border-[#2D2D2D] pt-3 flex justify-between items-center">
-                <span className="font-bold text-base text-[#1A1A1A] dark:text-white font-inter">Total</span>
+                <span className="font-bold text-base text-[#1A1A1A] dark:text-white font-inter">{t("total")}</span>
                 <span className="font-['Barlow_Condensed'] font-black text-2xl text-[#E8181B]">
                   {finalTotal.toLocaleString("fr-FR")} FCFA
                 </span>
@@ -443,7 +444,7 @@ export default function CartPageContent() {
               ) : (
                 <>
                   <ShoppingBag size={18} />
-                  {isAuthenticated ? "Procéder au paiement" : "Se connecter pour commander"}
+                  {isAuthenticated ? t("proceedToPayment") : t("loginToOrder")}
                   <ArrowRight size={16} />
                 </>
               )}
@@ -453,11 +454,11 @@ export default function CartPageContent() {
               isOpen={authModalOpen}
               onClose={() => setAuthModalOpen(false)}
               onSuccess={() => setAuthModalOpen(false)}
-              reason="Connectez-vous pour valider votre commande"
+              reason={t("authModalReason")}
             />
 
             <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center mt-3 font-inter">
-              🔒 Paiement simulé · Mobile Money · Espèces
+              {t("simulatedPaymentNote")}
             </p>
           </div>
         </div>

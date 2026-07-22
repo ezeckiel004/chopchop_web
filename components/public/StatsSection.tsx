@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { animate } from "animejs";
+import { useTranslations } from "@/lib/i18n";
 
 export default function StatsSection() {
+  const t = useTranslations("home");
   const sectionRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
@@ -66,29 +68,29 @@ export default function StatsSection() {
               <div className="inline-flex items-center gap-2 mb-6 bg-white/15 px-4 py-[6px] rounded-full">
                 <span className="text-sm">🎯</span>
                 <span className="text-xs font-bold font-['Inter',_sans-serif] tracking-[1px] uppercase">
-                  À propos de ChopChop
+                  {t("stats.aboutBadge")}
                 </span>
               </div>
               
               <h2 className="font-['Barlow_Condensed',_sans-serif] font-black text-[clamp(36px,6vw,72px)] leading-[0.95] uppercase m-0 mb-6 tracking-[-1px]">
-                NOUS N&apos;AVONS PAS INVENTÉ LA LIVRAISON. NOUS L&apos;AVONS REMPLACÉE.
+                {t("stats.headline")}
               </h2>
               
               <p className="font-['Inter',_sans-serif] text-base leading-[1.6] opacity-90">
-                ChopChop est né d&apos;une mission simple : prouver que manger vite peut rimer avec manger bien.
+                {t("stats.intro")}
               </p>
             </div>
 
             {/* Right Col */}
             <div className="pt-[clamp(0px,5vw,60px)] max-md:pt-0">
               <p className="font-['Inter',_sans-serif] text-[15px] leading-[1.7] opacity-90 mb-6">
-                En 2023, nous avons ouvert notre première cuisine avec une conviction : le monde n&apos;avait pas besoin d&apos;une énième chaîne de fast-food. Il avait besoin d&apos;une meilleure alternative.
+                {t("stats.paragraph1")}
               </p>
               <p className="font-['Inter',_sans-serif] text-[15px] leading-[1.7] opacity-90 mb-6">
-                Nous servons des milliers de repas chaque jour. Sain sans être ennuyeux, savoureux sans être lourd, authentique et rapide. Nous croyons que de tels repas transforment nos journées et, indirectement, notre productivité.
+                {t("stats.paragraph2")}
               </p>
               <p className="font-['Inter',_sans-serif] text-[15px] leading-[1.7] opacity-90">
-                Chaque décision chez ChopChop commence par une question : &ldquo;Est-ce vraiment bon pour nos clients ?&rdquo; Pas seulement bon en bouche. Vraiment bon pour la santé, pour l&apos;artisan restaurateur et pour la planète.
+                {t("stats.paragraph3")}
               </p>
             </div>
 
@@ -102,7 +104,7 @@ export default function StatsSection() {
               <div className="font-['Barlow_Condensed',_sans-serif] font-black text-[clamp(40px,8vw,80px)] leading-none">
                 <span className="stat-number" data-target="1.2">0</span>M+
               </div>
-              <div className="font-['Inter',_sans-serif] text-[15px] font-semibold opacity-90">Clients Satisfaits</div>
+              <div className="font-['Inter',_sans-serif] text-[15px] font-semibold opacity-90">{t("stats.satisfiedClients")}</div>
             </div>
 
             {/* Center Sandwich - becomes relative on mobile */}
@@ -120,7 +122,7 @@ export default function StatsSection() {
               <div className="font-['Barlow_Condensed',_sans-serif] font-black text-[clamp(40px,8vw,80px)] leading-none">
                 <span className="stat-number" data-target="98">0</span>%
               </div>
-              <div className="font-['Inter',_sans-serif] text-[15px] font-semibold opacity-90">Commanderaient à nouveau</div>
+              <div className="font-['Inter',_sans-serif] text-[15px] font-semibold opacity-90">{t("stats.wouldOrderAgain")}</div>
             </div>
 
           </div>
