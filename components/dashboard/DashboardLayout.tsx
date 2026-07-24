@@ -20,7 +20,13 @@ import {
   Gift,
   CreditCard,
   HelpCircle,
-  Radio
+  Radio,
+  CalendarDays,
+  Shield,
+  Share2,
+  ChevronDown,
+  Check,
+  MessageCircle
 } from "lucide-react";
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -29,12 +35,15 @@ import NotificationBell from "@/components/dashboard/NotificationBell";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 
 import { useAuthStore } from "@/store/auth";
+import { useRestaurantStore } from "@/store/restaurant";
 import { api } from "@/lib/api";
 
 const navItems = [
   { icon: <Radio size={20} />, label: "Suivi en direct", href: "/dashboard/suivi", managerOnly: false },
   { icon: <ShoppingBag size={20} />, label: "Commandes", href: "/dashboard/commandes", managerOnly: false },
   { icon: <LayoutGrid size={20} />, label: "Menu", href: "/dashboard/menu", managerOnly: false },
+  { icon: <CalendarDays size={20} />, label: "Réservations", href: "/dashboard/reservations", managerOnly: true },
+  { icon: <Store size={20} />, label: "Établissements", href: "/dashboard/etablissements", managerOnly: true },
   { icon: <Tag size={20} />, label: "Promotions", href: "/dashboard/promotions", managerOnly: true },
   { icon: <Megaphone size={20} />, label: "Posts", href: "/dashboard/posts", managerOnly: true },
   { icon: <Gift size={20} />, label: "Fidélité", href: "/dashboard/fidelite", managerOnly: true },
@@ -42,6 +51,9 @@ const navItems = [
   { icon: <BarChart3 size={20} />, label: "Statistiques", href: "/dashboard/statistiques", managerOnly: true },
   { icon: <CreditCard size={20} />, label: "Abonnement", href: "/dashboard/abonnement", managerOnly: true },
   { icon: <HelpCircle size={20} />, label: "FAQ", href: "/dashboard/faq", managerOnly: true },
+  { icon: <Shield size={20} />, label: "Modération", href: "/dashboard/moderation", managerOnly: true },
+  { icon: <Share2 size={20} />, label: "Parrainage", href: "/dashboard/parrainage", managerOnly: true },
+  { icon: <MessageCircle size={20} />, label: "Chat", href: "/dashboard/chat", managerOnly: true },
   { icon: <Settings size={20} />, label: "Paramètres", href: "/dashboard/settings", managerOnly: true },
 ];
 
@@ -51,7 +63,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, accessToken } = useAuthStore();
   const isManager = user?.role === 'MANAGER';
-  const [restaurantInfo, setRestaurantInfo] = useState<{ name: string; logoUrl: string | null } | null>(null);
+  const { restaurantId, restaurants, setRestaurants, selectRestaurant } = useRestaurantStore();
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const currentRestaurant = restaurants.find(r => r.id === restaurantId);
 
   const { unreadCount, requestPermission, fetchUnreadCount } = usePushNotifications();
 
@@ -67,15 +82,23 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   useEffect(() => {
     if ((isManager || user?.role === 'STAFF') && accessToken) {
-      api.get<any>('/manager/settings')
+      api.get<any[]>('/manager/restaurants')
       .then(data => {
-        if (data && data.restaurant) {
-          setRestaurantInfo({ name: data.restaurant.name, logoUrl: data.restaurant.logoUrl });
+        if (Array.isArray(data) && data.length > 0) {
+          setRestaurants(data.map(r => ({
+            id: r.id,
+            name: r.name,
+            slug: r.slug,
+            logoUrl: r.logoUrl,
+            status: r.status,
+            ownership: r.ownership,
+            _count: r._count,
+          })));
         }
       })
       .catch(err => console.error(err));
     }
-  }, [isManager, user?.role, accessToken]);
+  }, [isManager, user?.role, accessToken, setRestaurants]);
 
   const filteredNavItems = navItems.filter(item => isManager || !item.managerOnly);
 
@@ -86,15 +109,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Mobile Header */}
         <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-[#1A1A1A]/80 backdrop-blur-md border-b border-gray-200 dark:border-[#2D2D2D] z-40 flex items-center justify-between px-4 shadow-sm">
           <div className="flex items-center gap-3">
-            {restaurantInfo?.logoUrl ? (
-              <img src={restaurantInfo.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
+            {currentRestaurant?.logoUrl ? (
+              <img src={currentRestaurant.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
             ) : (
               <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shadow-lg shadow-red-500/20 shrink-0">
-                {restaurantInfo?.name ? restaurantInfo.name.substring(0, 2).toUpperCase() : 'CC'}
+                {currentRestaurant?.name ? currentRestaurant.name.substring(0, 2).toUpperCase() : 'CC'}
               </div>
             )}
             <span className="font-condensed font-extrabold text-2xl tracking-tight text-gray-900 dark:text-white truncate max-w-[200px]">
-              {restaurantInfo?.name ? restaurantInfo.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
+              {currentRestaurant?.name ? currentRestaurant.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -126,18 +149,47 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             w-[280px]
           `}
         >
-          {/* Logo */}
-          <div className="p-5 flex items-center gap-3 border-b border-gray-100 dark:border-[#2D2D2D] h-20 shrink-0 overflow-hidden">
-            {restaurantInfo?.logoUrl ? (
-              <img src={restaurantInfo.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
-            ) : (
-              <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shrink-0 shadow-lg shadow-red-500/20">
-                {restaurantInfo?.name ? restaurantInfo.name.substring(0, 2).toUpperCase() : 'CC'}
+          {/* Logo / Restaurant Switcher */}
+          <div className="relative shrink-0 border-b border-gray-100 dark:border-[#2D2D2D]">
+            <button
+              onClick={() => isManager && restaurants.length > 1 && setSwitcherOpen(!switcherOpen)}
+              className={`p-5 flex items-center gap-3 w-full h-20 overflow-hidden transition-colors ${isManager && restaurants.length > 1 ? 'hover:bg-gray-50 dark:hover:bg-[#111111] cursor-pointer' : 'cursor-default'}`}
+            >
+              {currentRestaurant?.logoUrl ? (
+                <img src={currentRestaurant.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
+              ) : (
+                <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shrink-0 shadow-lg shadow-red-500/20">
+                  {currentRestaurant?.name ? currentRestaurant.name.substring(0, 2).toUpperCase() : 'CC'}
+                </div>
+              )}
+              <span className={`font-condensed font-extrabold text-xl tracking-tight whitespace-nowrap transition-opacity duration-200 truncate flex-1 text-left ${collapsed ? "lg:opacity-0 lg:w-0 lg:overflow-hidden" : "opacity-100"}`}>
+                {currentRestaurant?.name ? currentRestaurant.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
+              </span>
+              {isManager && restaurants.length > 1 && !collapsed && (
+                <ChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${switcherOpen ? 'rotate-180' : ''}`} />
+              )}
+            </button>
+            {switcherOpen && restaurants.length > 1 && (
+              <div className="absolute top-full left-0 right-0 bg-white dark:bg-[#1A1A1A] border-b border-gray-200 dark:border-[#2D2D2D] shadow-lg z-50 max-h-60 overflow-y-auto">
+                {restaurants.map(r => (
+                  <button
+                    key={r.id}
+                    onClick={() => { selectRestaurant(r.id); setSwitcherOpen(false); }}
+                    className="w-full flex items-center gap-3 px-5 py-3 hover:bg-gray-50 dark:hover:bg-[#111111] transition-colors text-left"
+                  >
+                    {r.logoUrl ? (
+                      <img src={r.logoUrl} alt="" className="w-8 h-8 rounded-lg object-cover shrink-0" />
+                    ) : (
+                      <div className="w-8 h-8 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">
+                        {r.name.substring(0, 2).toUpperCase()}
+                      </div>
+                    )}
+                    <span className="flex-1 truncate text-sm font-medium">{r.name}</span>
+                    {r.id === restaurantId && <Check size={16} className="text-[#E8181B] shrink-0" />}
+                  </button>
+                ))}
               </div>
             )}
-            <span className={`font-condensed font-extrabold text-xl tracking-tight whitespace-nowrap transition-opacity duration-200 truncate ${collapsed ? "lg:opacity-0 lg:w-0 lg:overflow-hidden" : "opacity-100"}`}>
-              {restaurantInfo?.name ? restaurantInfo.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
-            </span>
           </div>
 
           {/* Nav items */}

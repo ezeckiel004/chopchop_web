@@ -4,13 +4,14 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ShoppingCart, MapPin, Star, Phone, Globe, Clock,
-  Plus, Minus, ChevronDown, ChevronUp, MessageSquare, Camera
+  Plus, Minus, ChevronDown, ChevronUp, MessageSquare, Camera, CalendarDays
 } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
 import ProductDrawer from "@/components/restaurant/ProductDrawer";
+import ChatWidget from "@/components/public/ChatWidget";
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function RestaurantPublicContent({ slug }: { slug: string }) {
@@ -171,9 +172,16 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed mb-10 font-medium">
             {restaurant.description || "Bienvenue dans notre univers culinaire. Découvrez des saveurs authentiques et une expérience inoubliable."}
           </p>
-          <button onClick={() => scrollTo("menu")} className="bg-theme text-white px-8 py-4 rounded-full font-black text-lg shadow-2xl transition-all hover:-translate-y-1 hover:brightness-110">
-            Voir le Menu & Commander
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button onClick={() => scrollTo("menu")} className="bg-theme text-white px-8 py-4 rounded-full font-black text-lg shadow-2xl transition-all hover:-translate-y-1 hover:brightness-110">
+              Voir le Menu & Commander
+            </button>
+            {restaurant.settings?.reservationsEnabled && (
+              <Link href={`/${slug}/reserver`} className="bg-white/20 backdrop-blur-md text-white px-8 py-4 rounded-full font-black text-lg shadow-2xl border border-white/20 transition-all hover:-translate-y-1 hover:bg-white/30 flex items-center gap-2">
+                <CalendarDays className="w-5 h-5" /> Réserver une table
+              </Link>
+            )}
+          </div>
         </div>
 
         <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
@@ -504,6 +512,9 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           )}
         </div>
       </footer>
+
+      {/* Chat Widget */}
+      <ChatWidget restaurantSlug={slug} restaurantName={restaurant.name} />
     </main>
   );
 }

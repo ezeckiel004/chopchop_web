@@ -1,4 +1,5 @@
 import { useAuthStore, API_URL } from '@/store/auth';
+import { useRestaurantStore } from '@/store/restaurant';
 
 class ApiClient {
   private baseUrl: string;
@@ -14,6 +15,10 @@ class ApiClient {
     const token = useAuthStore.getState().accessToken;
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
+    }
+    const restaurantId = useRestaurantStore.getState().restaurantId;
+    if (restaurantId) {
+      headers['X-Restaurant-Id'] = restaurantId;
     }
     return headers;
   }

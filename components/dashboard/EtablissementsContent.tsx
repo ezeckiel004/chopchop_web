@@ -1,44 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, Search, ArrowRight, TrendingUp, TrendingDown, Star, MapPin, Store } from "lucide-react";
-
-type Etablissement = {
-  id: string;
-  name: string;
-  address: string;
-  ca: string;
-  caTrend: number;
-  orders: number;
-  ordersTrend: number;
-  rating: number;
-  status: "actif" | "inactif";
-};
-
-const mockEtablissements: Etablissement[] = [
-  { id: "1", name: "ChopChop Cocody", address: "Cocody Centre, Abidjan", ca: "2 450 000 FCFA", caTrend: 12.5, orders: 450, ordersTrend: 8.2, rating: 4.8, status: "actif" },
-  { id: "2", name: "ChopChop Plateau", address: "Le Plateau, Abidjan", ca: "3 800 000 FCFA", caTrend: 5.4, orders: 620, ordersTrend: 2.1, rating: 4.6, status: "actif" },
-  { id: "3", name: "ChopChop Marcory", address: "Zone 4, Marcory", ca: "1 950 000 FCFA", caTrend: -3.2, orders: 380, ordersTrend: -1.5, rating: 4.2, status: "actif" },
-  { id: "4", name: "ChopChop Yopougon", address: "Yopougon Niangon", ca: "850 000 FCFA", caTrend: 0, orders: 120, ordersTrend: 0, rating: 4.0, status: "inactif" },
-];
+import { Building2, Search, ArrowRight, TrendingUp, TrendingDown, Star, MapPin, Store, ExternalLink, Users, ShoppingBag } from "lucide-react";
+import Link from "next/link";
+import { useRestaurantStore } from "@/store/restaurant";
 
 export default function EtablissementsContent() {
-  const [activeId, setActiveId] = useState<string>("1");
+  const { restaurants, restaurantId, selectRestaurant } = useRestaurantStore();
   const [searchTerm, setSearchTerm] = useState("");
 
-  const filteredEtablissements = mockEtablissements.filter(e => e.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const filtered = restaurants.filter(r => r.name.toLowerCase().includes(searchTerm.toLowerCase()));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Établissements</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">Gérez vos différentes franchises et comparez leurs performances</p>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">Gérez vos différents restaurants et comparez leurs performances</p>
         </div>
-        <button className="bg-[#E8181B] hover:bg-red-700 text-white px-5 py-2.5 rounded-full font-medium transition-transform hover:scale-105 shadow-md flex items-center gap-2">
-          <Store className="w-4 h-4" />
-          Ajouter un établissement
-        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -58,90 +37,119 @@ export default function EtablissementsContent() {
           </div>
 
           <div className="flex-1 overflow-y-auto space-y-2 pr-2">
-            {filteredEtablissements.map((etablissement) => (
+            {filtered.length === 0 && (
+              <p className="text-gray-500 dark:text-gray-400 text-sm text-center py-8">Aucun établissement trouvé</p>
+            )}
+            {filtered.map((r) => (
               <button
-                key={etablissement.id}
-                onClick={() => setActiveId(etablissement.id)}
+                key={r.id}
+                onClick={() => selectRestaurant(r.id)}
                 className={`w-full text-left p-4 rounded-xl border transition-all ${
-                  activeId === etablissement.id 
+                  restaurantId === r.id 
                     ? "border-[#E8181B] bg-red-50 dark:bg-red-900/10 shadow-sm" 
                     : "border-transparent hover:border-gray-200 dark:hover:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50"
                 }`}
               >
                 <div className="flex justify-between items-center mb-1">
-                  <span className={`font-semibold ${activeId === etablissement.id ? "text-[#E8181B]" : "text-gray-900 dark:text-white"}`}>
-                    {etablissement.name}
+                  <span className={`font-semibold ${restaurantId === r.id ? "text-[#E8181B]" : "text-gray-900 dark:text-white"}`}>
+                    {r.name}
                   </span>
-                  <span className={`w-2 h-2 rounded-full ${etablissement.status === 'actif' ? 'bg-green-500' : 'bg-gray-300 dark:bg-gray-600'}`}></span>
+                  <span className={`w-2 h-2 rounded-full ${r.status === 'ACTIVE' ? 'bg-green-500' : r.status === 'PENDING' ? 'bg-yellow-500' : 'bg-gray-300 dark:bg-gray-600'}`}></span>
                 </div>
-                <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-                  <MapPin className="w-3 h-3 mr-1" />
-                  {etablissement.address}
+                <div className="flex items-center gap-1 text-xs text-gray-500 dark:text-gray-400">
+                  <span className="px-1.5 py-0.5 bg-gray-100 dark:bg-[#2D2D2D] rounded text-[10px] font-medium uppercase">{r.ownership}</span>
+                  {r._count && (
+                    <span className="ml-1">{r._count.orders} commandes</span>
+                  )}
                 </div>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Performance Table */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] p-5">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Comparateur de performances</h2>
-            <select className="bg-gray-50 dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#E8181B]/50 focus:border-[#E8181B]">
-              <option>Ce mois-ci</option>
-              <option>Mois précédent</option>
-              <option>Cette année</option>
-            </select>
-          </div>
+        {/* Cards Grid */}
+        <div className="lg:col-span-2 space-y-4">
+          {restaurants.map((r) => (
+            <div
+              key={r.id}
+              className={`bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border p-5 transition-all ${
+                restaurantId === r.id
+                  ? "border-[#E8181B] ring-1 ring-[#E8181B]/20"
+                  : "border-gray-100 dark:border-[#2D2D2D] hover:border-gray-200 dark:hover:border-gray-700"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  {r.logoUrl ? (
+                    <img src={r.logoUrl} alt="" className="w-12 h-12 rounded-xl object-cover shadow-sm" />
+                  ) : (
+                    <div className="w-12 h-12 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg shadow-red-500/20">
+                      {r.name.substring(0, 2).toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <h3 className="font-bold text-gray-900 dark:text-white text-lg">{r.name}</h3>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className={`w-2 h-2 rounded-full ${r.status === 'ACTIVE' ? 'bg-green-500' : r.status === 'PENDING' ? 'bg-yellow-500' : 'bg-gray-300'}`}></span>
+                      <span className="text-sm text-gray-500 dark:text-gray-400 capitalize">{r.status === 'ACTIVE' ? 'Actif' : r.status === 'PENDING' ? 'En attente' : 'Inactif'}</span>
+                      <span className="px-2 py-0.5 bg-gray-100 dark:bg-[#2D2D2D] rounded text-xs font-medium text-gray-600 dark:text-gray-400 uppercase">{r.ownership}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {restaurantId !== r.id && (
+                    <button
+                      onClick={() => selectRestaurant(r.id)}
+                      className="px-3 py-1.5 text-sm font-medium text-[#E8181B] border border-[#E8181B]/30 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    >
+                      Sélectionner
+                    </button>
+                  )}
+                  {r.slug && (
+                    <Link
+                      href={`/restaurant/${r.slug}`}
+                      target="_blank"
+                      className="p-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-[#2D2D2D] transition-colors"
+                      title="Voir le site public"
+                    >
+                      <ExternalLink size={16} />
+                    </Link>
+                  )}
+                </div>
+              </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-[#1A1A1A]/50 rounded-lg">
-                <tr>
-                  <th className="px-4 py-3 font-semibold rounded-l-lg">Établissement</th>
-                  <th className="px-4 py-3 font-semibold">Chiffre d'affaires</th>
-                  <th className="px-4 py-3 font-semibold">Commandes</th>
-                  <th className="px-4 py-3 font-semibold">Note moyenne</th>
-                  <th className="px-4 py-3 font-semibold rounded-r-lg">Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {mockEtablissements.map((etablissement) => (
-                  <tr key={etablissement.id} className="border-b border-gray-100 dark:border-[#2D2D2D] last:border-0 hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors">
-                    <td className="px-4 py-4 font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                      <Building2 className="w-4 h-4 text-gray-400" />
-                      {etablissement.name}
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="font-semibold text-gray-900 dark:text-white">{etablissement.ca}</div>
-                      <div className={`text-xs flex items-center mt-1 ${etablissement.caTrend > 0 ? "text-green-500" : etablissement.caTrend < 0 ? "text-red-500" : "text-gray-500"}`}>
-                        {etablissement.caTrend > 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : etablissement.caTrend < 0 ? <TrendingDown className="w-3 h-3 mr-1" /> : null}
-                        {Math.abs(etablissement.caTrend)}%
-                      </div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="font-semibold text-gray-900 dark:text-white">{etablissement.orders}</div>
-                      <div className={`text-xs flex items-center mt-1 ${etablissement.ordersTrend > 0 ? "text-green-500" : etablissement.ordersTrend < 0 ? "text-red-500" : "text-gray-500"}`}>
-                        {etablissement.ordersTrend > 0 ? <TrendingUp className="w-3 h-3 mr-1" /> : etablissement.ordersTrend < 0 ? <TrendingDown className="w-3 h-3 mr-1" /> : null}
-                        {Math.abs(etablissement.ordersTrend)}%
-                      </div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="flex items-center gap-1 font-semibold text-gray-900 dark:text-white">
-                        <Star className="w-4 h-4 text-yellow-400 fill-current" />
-                        {etablissement.rating.toFixed(1)}
-                      </div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <button className="text-[#E8181B] hover:text-red-700 p-2 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
-                        <ArrowRight className="w-4 h-4" />
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              {r._count && (
+                <div className="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-gray-100 dark:border-[#2D2D2D]">
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-gray-900 dark:text-white">{r._count.orders}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center justify-center gap-1 mt-1">
+                      <ShoppingBag size={12} /> Commandes
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-gray-900 dark:text-white">{r._count.products}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center justify-center gap-1 mt-1">
+                      <Store size={12} /> Produits
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold text-gray-900 dark:text-white">{r._count.team}</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 flex items-center justify-center gap-1 mt-1">
+                      <Users size={12} /> Équipe
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+
+          {restaurants.length === 0 && (
+            <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] p-12 text-center">
+              <Building2 size={48} className="mx-auto text-gray-300 dark:text-gray-600 mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Aucun établissement</h3>
+              <p className="text-gray-500 dark:text-gray-400">Vous n'avez pas encore de restaurant associé à votre compte.</p>
+            </div>
+          )}
         </div>
       </div>
     </div>

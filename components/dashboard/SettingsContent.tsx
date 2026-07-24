@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2 } from "lucide-react";
+import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2, CalendarDays } from "lucide-react";
 import { api } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
@@ -25,7 +25,11 @@ export default function SettingsContent() {
     privacyPolicy: "",
     speciality: "",
     registrationNumber: "",
-    documentUrl: ""
+    documentUrl: "",
+    reservationsEnabled: false,
+    tablesCount: 0,
+    reservationSlotMinutes: 30,
+    maxPartySize: 20,
   });
   
   const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
@@ -69,7 +73,11 @@ export default function SettingsContent() {
         fontFamily: data.fontFamily || "Inter",
         socialLinks: data.socialLinks || { facebook: "", instagram: "", twitter: "", tiktok: "" },
         legalMentions: data.legalMentions || "",
-        privacyPolicy: data.privacyPolicy || ""
+        privacyPolicy: data.privacyPolicy || "",
+        reservationsEnabled: data.reservationsEnabled ?? false,
+        tablesCount: data.tablesCount ?? 0,
+        reservationSlotMinutes: data.reservationSlotMinutes ?? 30,
+        maxPartySize: data.maxPartySize ?? 20,
       });
       if (data.businessHours) setHours(data.businessHours);
       if (data.paymentMethods) setPaymentMethods(data.paymentMethods);
@@ -399,6 +407,59 @@ export default function SettingsContent() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Reservations Section */}
+        <div className="bg-white dark:bg-[#1A1A1A] p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-[#2D2D2D]">
+          <h2 className="text-xl font-bold mb-6 flex items-center gap-2">
+            <CalendarDays className="w-5 h-5 text-[#E8181B]" /> Réservations
+          </h2>
+          <div className="space-y-4">
+            <label className="flex items-center gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={settings.reservationsEnabled}
+                onChange={(e) => setSettings({ ...settings, reservationsEnabled: e.target.checked })}
+                className="w-5 h-5 rounded border-gray-300 text-[#E8181B] focus:ring-[#E8181B]"
+              />
+              <span className="font-medium text-gray-900 dark:text-white">Activer les réservations en ligne</span>
+            </label>
+            {settings.reservationsEnabled && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4 pl-8">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Nombre de tables</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={settings.tablesCount}
+                    onChange={(e) => setSettings({ ...settings, tablesCount: Number(e.target.value) })}
+                    className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Créneau (min)</label>
+                  <input
+                    type="number"
+                    min={15}
+                    step={15}
+                    value={settings.reservationSlotMinutes}
+                    onChange={(e) => setSettings({ ...settings, reservationSlotMinutes: Number(e.target.value) })}
+                    className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Max convives/résa</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={settings.maxPartySize}
+                    onChange={(e) => setSettings({ ...settings, maxPartySize: Number(e.target.value) })}
+                    className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 text-sm"
+                  />
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

@@ -8,6 +8,8 @@ export type OrderStatus = 'PENDING' | 'PREPARING' | 'READY' | 'DELIVERED' | 'CAN
 export type PaymentStatus = 'PENDING' | 'PAID' | 'FAILED';
 export type PaymentMethod = 'MTN_MONEY' | 'ORANGE_MONEY' | 'WAVE' | 'MOOV_MONEY' | 'CARD' | 'CASH';
 export type DiscountType = 'PERCENTAGE' | 'FIXED';
+export type ReservationStatus = 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW';
+export type ReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface User {
   id: string;
@@ -242,4 +244,24 @@ export interface CartItem {
   qty: number;
   image: string;
   note?: string;
+}
+
+export interface Reservation {
+  id: string;
+  restaurantId: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string | null;
+  partySize: number;
+  reservationDate: string;
+  reservationTime: string;
+  durationMinutes: number;
+  tableNumber: number | null;
+  status: ReservationStatus;
+  specialRequests: string | null;
+  confirmedAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
