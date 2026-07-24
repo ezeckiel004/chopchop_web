@@ -119,6 +119,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           <div className="hidden md:flex items-center gap-8">
             <button onClick={() => scrollTo("accueil")} className={`font-bold text-sm hover-text-theme transition-colors ${scrolled ? "text-gray-600 dark:text-gray-300" : "text-white/90 drop-shadow-md"}`}>Accueil</button>
             <button onClick={() => scrollTo("menu")} className={`font-bold text-sm hover-text-theme transition-colors ${scrolled ? "text-gray-600 dark:text-gray-300" : "text-white/90 drop-shadow-md"}`}>Menu</button>
+            <Link href={`/${slug}/reserver`} className={`font-bold text-sm hover-text-theme transition-colors ${scrolled ? "text-gray-600 dark:text-gray-300" : "text-white/90 drop-shadow-md"}`}>Réserver</Link>
             <button onClick={() => scrollTo("blog")} className={`font-bold text-sm hover-text-theme transition-colors ${scrolled ? "text-gray-600 dark:text-gray-300" : "text-white/90 drop-shadow-md"}`}>Blog</button>
             <button onClick={() => scrollTo("contact")} className={`font-bold text-sm hover-text-theme transition-colors ${scrolled ? "text-gray-600 dark:text-gray-300" : "text-white/90 drop-shadow-md"}`}>Contact</button>
           </div>
@@ -175,11 +176,9 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
             <button onClick={() => scrollTo("menu")} className="bg-theme text-white px-8 py-4 rounded-full font-black text-lg shadow-2xl transition-all hover:-translate-y-1 hover:brightness-110">
               Voir le Menu & Commander
             </button>
-            {restaurant.settings?.reservationsEnabled && (
-              <Link href={`/${slug}/reserver`} className="bg-white/20 backdrop-blur-md text-white px-8 py-4 rounded-full font-black text-lg shadow-2xl border border-white/20 transition-all hover:-translate-y-1 hover:bg-white/30 flex items-center gap-2">
-                <CalendarDays className="w-5 h-5" /> Réserver une table
-              </Link>
-            )}
+            <Link href={`/${slug}/reserver`} className="bg-white/20 backdrop-blur-md text-white px-8 py-4 rounded-full font-black text-lg shadow-2xl border border-white/20 transition-all hover:-translate-y-1 hover:bg-white/30 flex items-center gap-2">
+              <CalendarDays className="w-5 h-5" /> Réserver une table
+            </Link>
           </div>
         </div>
 
@@ -331,33 +330,29 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
       </section>
 
       {/* Reservation CTA Section */}
-      {restaurant.settings?.reservationsEnabled && (
-        <section className="py-20 bg-gradient-to-r from-[#E8181B] to-[#FF6B35]">
-          <div className="w-full max-w-4xl mx-auto px-5 text-center">
-            <CalendarDays className="w-16 h-16 text-white/90 mx-auto mb-6" />
-            <h2 className="text-4xl md:text-5xl font-black text-white mb-4">Réservez votre table</h2>
-            <p className="text-white/80 text-lg mb-10 max-w-xl mx-auto">
-              Assurez-vous d'avoir une place pour une soirée inoubliable. Réservation rapide et confirmation immédiate.
-            </p>
-            <Link
-              href={`/${slug}/reserver`}
-              className="inline-flex items-center gap-3 bg-white text-[#E8181B] px-10 py-5 rounded-full font-black text-xl shadow-2xl transition-all hover:-translate-y-1 hover:shadow-3xl"
-            >
-              <CalendarDays className="w-6 h-6" /> Réserver une table
-            </Link>
-          </div>
-        </section>
-      )}
+      <section className="py-20 bg-gradient-to-r from-[#E8181B] to-[#FF6B35]">
+        <div className="w-full max-w-4xl mx-auto px-5 text-center">
+          <CalendarDays className="w-16 h-16 text-white/90 mx-auto mb-6" />
+          <h2 className="text-4xl md:text-5xl font-black text-white mb-4">Réservez votre table</h2>
+          <p className="text-white/80 text-lg mb-10 max-w-xl mx-auto">
+            Assurez-vous d'avoir une place pour une soirée inoubliable. Réservation rapide et confirmation immédiate.
+          </p>
+          <Link
+            href={`/${slug}/reserver`}
+            className="inline-flex items-center gap-3 bg-white text-[#E8181B] px-10 py-5 rounded-full font-black text-xl shadow-2xl transition-all hover:-translate-y-1 hover:shadow-3xl"
+          >
+            <CalendarDays className="w-6 h-6" /> Réserver une table
+          </Link>
+        </div>
+      </section>
 
       {/* Floating Reservation Button */}
-      {restaurant.settings?.reservationsEnabled && (
-        <Link
-          href={`/${slug}/reserver`}
-          className="fixed bottom-6 left-6 z-40 bg-[#E8181B] hover:bg-red-700 text-white px-5 py-3 rounded-full shadow-lg shadow-red-500/30 font-bold text-sm flex items-center gap-2 transition-all hover:scale-105"
-        >
-          <CalendarDays size={18} /> Réserver
-        </Link>
-      )}
+      <Link
+        href={`/${slug}/reserver`}
+        className="fixed bottom-6 left-6 z-40 bg-[#E8181B] hover:bg-red-700 text-white px-5 py-3 rounded-full shadow-lg shadow-red-500/30 font-bold text-sm flex items-center gap-2 transition-all hover:scale-105"
+      >
+        <CalendarDays size={18} /> Réserver
+      </Link>
 
       {/* Testimonials Section */}
       {restaurant.testimonials && restaurant.testimonials.length > 0 && (
