@@ -11,7 +11,6 @@ import { api } from "@/lib/api";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
 import ProductDrawer from "@/components/restaurant/ProductDrawer";
-import ChatWidget from "@/components/public/ChatWidget";
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function RestaurantPublicContent({ slug }: { slug: string }) {
@@ -512,9 +511,6 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           )}
         </div>
       </footer>
-
-      {/* Chat Widget */}
-      <ChatWidget restaurantSlug={slug} restaurantName={restaurant.name} />
     </main>
   );
 }
