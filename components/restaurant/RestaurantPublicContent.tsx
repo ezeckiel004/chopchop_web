@@ -330,6 +330,35 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
         </div>
       </section>
 
+      {/* Reservation CTA Section */}
+      {restaurant.settings?.reservationsEnabled && (
+        <section className="py-20 bg-gradient-to-r from-[#E8181B] to-[#FF6B35]">
+          <div className="w-full max-w-4xl mx-auto px-5 text-center">
+            <CalendarDays className="w-16 h-16 text-white/90 mx-auto mb-6" />
+            <h2 className="text-4xl md:text-5xl font-black text-white mb-4">Réservez votre table</h2>
+            <p className="text-white/80 text-lg mb-10 max-w-xl mx-auto">
+              Assurez-vous d'avoir une place pour une soirée inoubliable. Réservation rapide et confirmation immédiate.
+            </p>
+            <Link
+              href={`/${slug}/reserver`}
+              className="inline-flex items-center gap-3 bg-white text-[#E8181B] px-10 py-5 rounded-full font-black text-xl shadow-2xl transition-all hover:-translate-y-1 hover:shadow-3xl"
+            >
+              <CalendarDays className="w-6 h-6" /> Réserver une table
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {/* Floating Reservation Button */}
+      {restaurant.settings?.reservationsEnabled && (
+        <Link
+          href={`/${slug}/reserver`}
+          className="fixed bottom-6 left-6 z-40 bg-[#E8181B] hover:bg-red-700 text-white px-5 py-3 rounded-full shadow-lg shadow-red-500/30 font-bold text-sm flex items-center gap-2 transition-all hover:scale-105"
+        >
+          <CalendarDays size={18} /> Réserver
+        </Link>
+      )}
+
       {/* Testimonials Section */}
       {restaurant.testimonials && restaurant.testimonials.length > 0 && (
         <section className="py-24 bg-white dark:bg-[#1A1A1A]">
