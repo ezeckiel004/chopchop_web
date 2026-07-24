@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 interface ChatWidgetProps {
   restaurantSlug: string;
   restaurantName: string;
+  themeColor?: string;
 }
 
 interface Message {
@@ -16,7 +17,7 @@ interface Message {
   createdAt: string;
 }
 
-export default function ChatWidget({ restaurantSlug, restaurantName }: ChatWidgetProps) {
+export default function ChatWidget({ restaurantSlug, restaurantName, themeColor = "#E8181B" }: ChatWidgetProps) {
   const [open, setOpen] = useState(false);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -88,7 +89,8 @@ export default function ChatWidget({ restaurantSlug, restaurantName }: ChatWidge
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-6 right-6 z-50 w-14 h-14 bg-[#E8181B] hover:bg-red-700 text-white rounded-full shadow-lg shadow-red-500/30 flex items-center justify-center transition-all hover:scale-110"
+          className="fixed bottom-6 right-6 z-50 w-14 h-14 text-white rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-110"
+          style={{ backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}50` }}
         >
           <MessageCircle size={24} />
         </button>
@@ -98,7 +100,7 @@ export default function ChatWidget({ restaurantSlug, restaurantName }: ChatWidge
       {open && (
         <div className="fixed bottom-6 right-6 z-50 w-[360px] max-w-[calc(100vw-2rem)] bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-2xl border border-gray-200 dark:border-[#2D2D2D] flex flex-col overflow-hidden" style={{ height: "500px" }}>
           {/* Header */}
-          <div className="bg-gradient-to-r from-[#E8181B] to-[#FF6B35] text-white p-4 flex items-center justify-between shrink-0">
+          <div className="text-white p-4 flex items-center justify-between shrink-0" style={{ background: `linear-gradient(135deg, ${themeColor}, ${themeColor}CC)` }}>
             <div>
               <div className="font-bold text-lg">{restaurantName}</div>
               <div className="text-white/80 text-xs">Chat en direct</div>
@@ -123,12 +125,14 @@ export default function ChatWidget({ restaurantSlug, restaurantName }: ChatWidge
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && startChat()}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#E8181B]/50"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2"
+                  style={{ ["--tw-ring-color" as string]: `${themeColor}50` }}
                 />
                 <button
                   onClick={startChat}
                   disabled={!clientName.trim()}
-                  className="w-full py-2.5 bg-[#E8181B] hover:bg-red-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 text-white rounded-xl font-medium text-sm transition-colors"
+                  className="w-full py-2.5 disabled:bg-gray-300 dark:disabled:bg-gray-700 text-white rounded-xl font-medium text-sm transition-colors"
+                  style={{ backgroundColor: themeColor }}
                 >
                   Démarrer le chat
                 </button>
@@ -144,9 +148,11 @@ export default function ChatWidget({ restaurantSlug, restaurantName }: ChatWidge
                   <div key={msg.id} className={`flex ${msg.sender === "CLIENT" ? "justify-end" : "justify-start"}`}>
                     <div className={`max-w-[80%] px-3.5 py-2 rounded-2xl text-sm ${
                       msg.sender === "CLIENT"
-                        ? "bg-[#E8181B] text-white rounded-br-md"
+                        ? "text-white rounded-br-md"
                         : "bg-gray-100 dark:bg-[#2D2D2D] text-gray-900 dark:text-white rounded-bl-md"
-                    }`}>
+                    }`}
+                      style={msg.sender === "CLIENT" ? { backgroundColor: themeColor } : {}}
+                    >
                       {msg.content}
                     </div>
                   </div>
@@ -166,12 +172,14 @@ export default function ChatWidget({ restaurantSlug, restaurantName }: ChatWidge
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-[#E8181B]/50"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:ring-2"
+                  style={{ ["--tw-ring-color" as string]: `${themeColor}50` }}
                 />
                 <button
                   onClick={sendMessage}
                   disabled={!input.trim() || sending}
-                  className="p-2.5 bg-[#E8181B] hover:bg-red-700 disabled:bg-gray-300 dark:disabled:bg-gray-700 text-white rounded-xl transition-colors"
+                  className="p-2.5 disabled:bg-gray-300 dark:disabled:bg-gray-700 text-white rounded-xl transition-colors"
+                  style={{ backgroundColor: themeColor }}
                 >
                   <Send size={16} />
                 </button>

@@ -330,7 +330,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
       </section>
 
       {/* Reservation CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-[#E8181B] to-[#FF6B35]">
+      <section className="py-20" style={{ background: `linear-gradient(135deg, ${themeColor}, ${themeColor}CC)` }}>
         <div className="w-full max-w-4xl mx-auto px-5 text-center">
           <CalendarDays className="w-16 h-16 text-white/90 mx-auto mb-6" />
           <h2 className="text-4xl md:text-5xl font-black text-white mb-4">Réservez votre table</h2>
@@ -339,7 +339,8 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           </p>
           <Link
             href={`/${slug}/reserver`}
-            className="inline-flex items-center gap-3 bg-white text-[#E8181B] px-10 py-5 rounded-full font-black text-xl shadow-2xl transition-all hover:-translate-y-1 hover:shadow-3xl"
+            className="inline-flex items-center gap-3 bg-white px-10 py-5 rounded-full font-black text-xl shadow-2xl transition-all hover:-translate-y-1 hover:shadow-3xl"
+            style={{ color: themeColor }}
           >
             <CalendarDays className="w-6 h-6" /> Réserver une table
           </Link>
@@ -349,7 +350,8 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
       {/* Floating Reservation Button */}
       <Link
         href={`/${slug}/reserver`}
-        className="fixed bottom-6 left-6 z-40 bg-[#E8181B] hover:bg-red-700 text-white px-5 py-3 rounded-full shadow-lg shadow-red-500/30 font-bold text-sm flex items-center gap-2 transition-all hover:scale-105"
+        className="fixed bottom-6 left-6 z-40 text-white px-5 py-3 rounded-full shadow-lg font-bold text-sm flex items-center gap-2 transition-all hover:scale-105"
+        style={{ backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}50` }}
       >
         <CalendarDays size={18} /> Réserver
       </Link>
