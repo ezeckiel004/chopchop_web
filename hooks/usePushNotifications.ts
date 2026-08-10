@@ -90,7 +90,7 @@ export function usePushNotifications() {
   const fetchUnreadCount = useCallback(async () => {
     if (!accessToken) return;
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://chopchopapi.isroot.in"}/manager/notifications/unread-count`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://chopchop-api-aw55s4st.pandastack.app"}/manager/notifications/unread-count`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (res.ok) {

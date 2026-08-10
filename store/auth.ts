@@ -23,7 +23,7 @@ interface AuthState {
   setHasHydrated: (state: boolean) => void;
 }
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://chopchopapi.isroot.in';
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://chopchop-api-aw55s4st.pandastack.app';
 
 export const useAuthStore = create<AuthState>()(
   persist(
