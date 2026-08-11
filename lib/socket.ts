@@ -10,7 +10,7 @@ export function getSocket(restaurantId: string, token?: string): Socket {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://chopchop-api-aw55s4st.pandastack.app";
 
   socket = io(apiUrl, {
-    transports: ["websocket", "polling"],
+    transports: ["polling"],
     autoConnect: false,
     auth: token ? { token } : undefined,
     query: restaurantId ? { restaurantId } : undefined,
