@@ -29,6 +29,10 @@ class ApiClient {
       ...(options.headers as Record<string, string> || {}),
     };
 
+    if (typeof FormData !== 'undefined' && options.body instanceof FormData) {
+      delete headers['Content-Type'];
+    }
+
     const res = await fetch(`${this.baseUrl}${path}`, {
       ...options,
       headers,
@@ -41,6 +45,9 @@ class ApiClient {
           ...this.getHeaders(),
           ...(options.headers as Record<string, string> || {}),
         };
+        if (typeof FormData !== 'undefined' && options.body instanceof FormData) {
+          delete retryHeaders['Content-Type'];
+        }
         const retryRes = await fetch(`${this.baseUrl}${path}`, {
           ...options,
           headers: retryHeaders,
