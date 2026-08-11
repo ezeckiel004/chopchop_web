@@ -106,15 +106,22 @@ class ApiClient {
   }
 
   upload<T>(path: string, formData: FormData): Promise<T> {
-    const token = useAuthStore.getState().accessToken;
-    const headers: Record<string, string> = {};
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    const file = formData.get('file');
+    if (!(file instanceof File)) {
+      return Promise.reject(new Error('Aucun fichier fourni'));
     }
-    return this.request<T>(path, {
-      method: 'POST',
-      headers,
-      body: formData,
+    return new Promise<T>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        const base64 = result.split(',')[1] || result;
+        this.request<T>('/upload/base64', {
+          method: 'POST',
+          body: JSON.stringify({ fileBase64: base64, fileName: file.name }),
+        }).then(resolve, reject);
+      };
+      reader.onerror = () => reject(reader.error || new Error('Lecture du fichier impossible'));
+      reader.readAsDataURL(file);
     });
   }
 }
