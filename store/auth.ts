@@ -15,6 +15,8 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
   login: (email: string, password: string) => Promise<boolean>;
   register: (data: any) => Promise<boolean>;
   logout: () => void;
@@ -32,6 +34,8 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
+      authError: null,
+      clearAuthError: () => set({ authError: null }),
       _hasHydrated: false,
       setHasHydrated: (state) => set({ _hasHydrated: state }),
 
@@ -67,9 +71,19 @@ export const useAuthStore = create<AuthState>()(
             body: JSON.stringify(data),
           });
 
-          return res.ok;
-        } catch (error) {
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            const message = errJson?.message || 'Erreur lors de l\'inscription';
+            const formatted = Array.isArray(message) ? message.join(', ') : message;
+            useAuthStore.setState({ authError: formatted });
+            return false;
+          }
+
+          useAuthStore.setState({ authError: null });
+          return true;
+        } catch (error: any) {
           console.error('Register error:', error);
+          useAuthStore.setState({ authError: error?.message || 'Erreur réseau de connexion au serveur' });
           return false;
         }
       },

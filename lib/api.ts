@@ -114,11 +114,21 @@ class ApiClient {
       const reader = new FileReader();
       reader.onload = () => {
         const result = reader.result as string;
-        const base64 = result.split(',')[1] || result;
+        const base64 = result.includes(',') ? result.split(',')[1] : result;
         this.request<T>('/upload/base64', {
           method: 'POST',
           body: JSON.stringify({ fileBase64: base64, fileName: file.name }),
-        }).then(resolve, reject);
+        })
+          .then(resolve)
+          .catch((base64Err) => {
+            console.warn('[ApiClient] uploadBase64 a échoué, tentative via multipart /upload...', base64Err);
+            const form = new FormData();
+            form.append('file', file);
+            this.request<T>('/upload', {
+              method: 'POST',
+              body: form,
+            }).then(resolve, reject);
+          });
       };
       reader.onerror = () => reject(reader.error || new Error('Lecture du fichier impossible'));
       reader.readAsDataURL(file);

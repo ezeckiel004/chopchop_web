@@ -162,7 +162,8 @@ export default function RegisterContent() {
     if (success) {
       router.push("/login?registered=true");
     } else {
-      alert(t("errorSubmissionFailed"));
+      const err = useAuthStore.getState().authError;
+      alert(err || t("errorSubmissionFailed"));
     }
   };
 
