@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Search, MapPin, Star, MoreVertical, ShieldCheck, ShieldAlert, Filter, ChevronRight, CheckCircle, XCircle } from "lucide-react";
+import { Search, MapPin, Star, MoreVertical, ShieldCheck, ShieldAlert, Filter, ChevronRight, CheckCircle, XCircle, Trash2 } from "lucide-react";
 import { api } from "@/lib/api";
 
 export default function RestaurantsContent() {
@@ -47,6 +47,20 @@ export default function RestaurantsContent() {
       setSelectedResto(null);
     } catch (error) {
       console.error("Failed to update status", error);
+    }
+  };
+
+  const deleteRestaurant = async (id: string, name: string) => {
+    if (!window.confirm(`Êtes-vous sûr de vouloir supprimer DÉFINITIVEMENT le restaurant "${name}" et toutes ses données associées (menus, commandes, avis) ? Cette action est irréversible.`)) {
+      return;
+    }
+    try {
+      await api.delete(`/admin/restaurants/${id}`);
+      setRestaurants(restaurants.filter(r => r.id !== id));
+      setSelectedResto(null);
+    } catch (error) {
+      console.error("Failed to delete restaurant", error);
+      alert("Erreur lors de la suppression définitive du restaurant.");
     }
   };
 
@@ -297,6 +311,12 @@ export default function RestaurantsContent() {
                   <CheckCircle size={20} /> Réactiver le compte
                 </button>
               )}
+              <button 
+                onClick={() => deleteRestaurant(selectedResto.id, selectedResto.name)}
+                className="w-full py-3 bg-red-50 hover:bg-red-100 dark:bg-red-950/40 text-red-600 rounded-xl font-inter font-bold transition-all flex justify-center items-center gap-2 border border-red-200 dark:border-red-900/40"
+              >
+                <Trash2 size={18} /> Supprimer définitivement ce restaurant
+              </button>
               <button 
                 onClick={() => setSelectedResto(null)}
                 className="w-full py-3.5 bg-gray-100 dark:bg-[#2D2D2D] text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-xl font-inter font-bold transition-all"
