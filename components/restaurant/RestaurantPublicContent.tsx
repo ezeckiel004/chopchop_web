@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowLeft, ShoppingCart, MapPin, Star, Phone, Globe, Clock,
-  Plus, Minus, ChevronDown, ChevronUp, MessageSquare, Camera, CalendarDays
+  Plus, Minus, ChevronDown, ChevronUp, MessageSquare, Camera, CalendarDays, MessageCircle
 } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
@@ -479,7 +479,9 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
                   <div className="w-14 h-14 rounded-full bg-white/10 flex items-center justify-center shrink-0"><Phone className="w-6 h-6 text-theme" /></div>
                   <div>
                     <h4 className="text-xl font-bold mb-2">Contactez-nous</h4>
-                    <p className="text-gray-300 text-lg">+225 00 00 00 00 00</p>
+                    <p className="text-gray-300 text-lg">
+                      {restaurant.settings?.socialLinks?.whatsapp || restaurant.phone || restaurant.owner?.phone || "+225 00 00 00 00 00"}
+                    </p>
                     <p className="text-gray-400">contact@{restaurant.slug}.com</p>
                   </div>
                 </div>
@@ -537,6 +539,27 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           )}
         </div>
       </footer>
+
+      {/* Floating WhatsApp Quick Contact Button */}
+      {(() => {
+        const rawPhone = restaurant.settings?.socialLinks?.whatsapp || restaurant.phone || restaurant.owner?.phone || "";
+        let cleanPhone = rawPhone.replace(/[^0-9]/g, "");
+        if (cleanPhone.length === 10 && cleanPhone.startsWith("0")) cleanPhone = "225" + cleanPhone;
+        if (!cleanPhone) return null;
+        const defaultMsg = `Bonjour *${restaurant.name}*, je consulte votre menu sur ChopChop et j'aimerais avoir des informations.`;
+        return (
+          <a
+            href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(defaultMsg)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="fixed bottom-6 right-6 z-40 flex items-center gap-2.5 bg-[#25D366] text-white px-4 py-3 rounded-full shadow-2xl hover:scale-105 hover:bg-[#20bd5a] transition-all group"
+            title="Discuter sur WhatsApp"
+          >
+            <MessageCircle size={22} className="fill-white text-[#25D366] group-hover:rotate-12 transition-transform" />
+            <span className="font-bold text-sm hidden sm:inline">WhatsApp</span>
+          </a>
+        );
+      })()}
     </main>
   );
 }

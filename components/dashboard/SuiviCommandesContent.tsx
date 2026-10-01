@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  RefreshCw, Filter, Printer, Wifi, WifiOff, Bell, BellOff,
+  RefreshCw, Filter, Printer, ChefHat, Wifi, WifiOff, Bell, BellOff,
   ChevronDown, ChevronUp, X, Eye, Clock, CheckCircle2,
   ShoppingBag, Bike, UtensilsCrossed, Package, AlertCircle
 } from "lucide-react";
@@ -10,6 +10,7 @@ import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import { connectSocket, disconnectSocket } from "@/lib/socket";
 import { useTranslations } from "@/lib/i18n";
+import { printThermalReceipt } from "@/lib/print";
 import type { Socket } from "socket.io-client";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -22,20 +23,25 @@ interface OrderItem {
   productNameSnapshot: string;
   quantity: number;
   unitPriceSnapshot: number;
+  note?: string;
 }
 
 interface Order {
   id: string;
   orderNumber: string;
   customerName: string;
-  customer?: { firstName: string; lastName: string } | null;
+  customer?: { firstName: string; lastName: string; phone?: string } | null;
+  restaurant?: { name: string; phone?: string; address?: string; city?: string } | null;
   status: OrderStatus;
   orderMode: OrderMode;
   totalAmount: number;
+  discountAmount?: number;
   items: OrderItem[];
   createdAt: string;
   updatedAt: string;
   paymentMethod: string;
+  paymentStatus?: string;
+  tableNumber?: number | null;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -105,53 +111,25 @@ async function removePendingUpdate(id: number) {
   });
 }
 
-// ─── Ticket Print ─────────────────────────────────────────────────────────────
+// ─── Thermal Receipt Print ───────────────────────────────────────────────────
 
-function printTicket(order: Order, t: (key: string) => string) {
-  const customerName =
-    order.customerName ||
-    (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : t("ticket.unknownCustomer"));
-  const modeLabel = MODE_CONFIG[order.orderMode]?.label ?? order.orderMode;
-  const lines = order.items
-    .map((i) => `  ${i.quantity}x ${i.productNameSnapshot.padEnd(24)} ${(i.quantity * Number(i.unitPriceSnapshot)).toLocaleString("fr-FR")} F`)
-    .join("\n");
-
-  const ticketHtml = `
-    <html><head><title>Ticket #${order.orderNumber}</title>
-    <style>
-      body { font-family: 'Courier New', monospace; font-size: 13px; width: 300px; margin: auto; padding: 16px; }
-      h2 { text-align: center; font-size: 18px; margin: 0; letter-spacing: 2px; }
-      .sep { border-top: 1px dashed #000; margin: 8px 0; }
-      .row { display: flex; justify-content: space-between; }
-      .total { font-size: 16px; font-weight: bold; }
-      @media print { @page { margin: 0; } body { width: 100%; } }
-    </style></head>
-    <body>
-      <h2>🍴 ChopChop</h2>
-      <p style="text-align:center;font-size:11px;margin:2px 0">${new Date(order.createdAt).toLocaleString("fr-FR")}</p>
-      <div class="sep"></div>
-      <div class="row"><span><b>${t("ticket.orderLabel")}</b></span><span>${order.orderNumber}</span></div>
-      <div class="row"><span><b>${t("ticket.customerLabel")}</b></span><span>${customerName}</span></div>
-      <div class="row"><span><b>${t("ticket.modeLabel")}</b></span><span>${modeLabel}</span></div>
-      <div class="row"><span><b>${t("ticket.paymentLabel")}</b></span><span>${order.paymentMethod}</span></div>
-      <div class="sep"></div>
-      <b>${t("ticket.itemsLabel")}</b>
-      <pre style="margin:4px 0">${lines}</pre>
-      <div class="sep"></div>
-      <div class="row total"><span>${t("ticket.total")}</span><span>${Number(order.totalAmount).toLocaleString("fr-FR")} FCFA</span></div>
-      <div class="sep"></div>
-      <p style="text-align:center;font-size:11px">${t("ticket.thankYou")}</p>
-    </body></html>
-  `;
-
-  const win = window.open("", "_blank", "width=380,height=600");
-  if (win) {
-    win.document.write(ticketHtml);
-    win.document.close();
-    win.focus();
-    win.print();
-    win.close();
-  }
+function printTicket(order: Order, type: "kitchen" | "customer" = "kitchen") {
+  printThermalReceipt({
+    orderNumber: order.orderNumber,
+    customerName: order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : undefined),
+    customerPhone: order.customer?.phone,
+    orderMode: order.orderMode,
+    tableNumber: order.tableNumber,
+    items: order.items,
+    totalAmount: order.totalAmount,
+    discountAmount: order.discountAmount,
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    createdAt: order.createdAt,
+    restaurantName: order.restaurant?.name,
+    restaurantPhone: (order.restaurant as any)?.owner?.phone || order.restaurant?.phone,
+    restaurantAddress: order.restaurant?.address ? `${order.restaurant.address}, ${order.restaurant.city || ''}` : undefined,
+  }, type);
 }
 
 // ─── Main Component ───────────────────────────────────────────────────────────
@@ -709,11 +687,19 @@ export default function SuiviCommandesContent() {
                       >
                         <Eye size={16} />
                       </button>
-                      {/* Print */}
+                      {/* Print Kitchen Bon */}
                       <button
-                        onClick={() => printTicket(order, t)}
+                        onClick={() => printTicket(order, "kitchen")}
+                        className="w-10 h-10 rounded-xl border border-gray-200 dark:border-[#2D2D2D] flex items-center justify-center text-gray-500 dark:text-gray-400 hover:border-amber-300 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all shrink-0"
+                        title="Imprimer le bon de cuisine (80mm)"
+                      >
+                        <ChefHat size={16} />
+                      </button>
+                      {/* Print Customer Ticket */}
+                      <button
+                        onClick={() => printTicket(order, "customer")}
                         className="w-10 h-10 rounded-xl border border-gray-200 dark:border-[#2D2D2D] flex items-center justify-center text-gray-500 dark:text-gray-400 hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all shrink-0"
-                        title={t("printTicketTitle")}
+                        title="Imprimer le ticket client (80mm)"
                       >
                         <Printer size={16} />
                       </button>
@@ -824,10 +810,18 @@ export default function SuiviCommandesContent() {
                   </button>
                 )}
                 <button
-                  onClick={() => printTicket(selectedOrder, t)}
-                  className="px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all flex items-center gap-2"
+                  onClick={() => printTicket(selectedOrder, "kitchen")}
+                  className="px-3 py-3 rounded-xl border-2 border-amber-200 dark:border-amber-900/40 text-amber-700 dark:text-amber-400 font-bold text-sm hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all flex items-center gap-1.5"
+                  title="Imprimer le bon de cuisine (80mm)"
                 >
-                  <Printer size={16} /> {t("ticketButton")}
+                  <ChefHat size={16} /> Bon Cuisine
+                </button>
+                <button
+                  onClick={() => printTicket(selectedOrder, "customer")}
+                  className="px-3 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all flex items-center gap-1.5"
+                  title="Imprimer le ticket de caisse client (80mm)"
+                >
+                  <Printer size={16} /> Ticket Caisse
                 </button>
               </div>
             </div>

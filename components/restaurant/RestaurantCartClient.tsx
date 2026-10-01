@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare } from "lucide-react";
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
@@ -65,6 +65,48 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
     } finally {
       setIsCheckout(false);
     }
+  };
+
+  const handleWhatsAppOrder = () => {
+    const rawPhone =
+      restaurant?.settings?.socialLinks?.whatsapp ||
+      restaurant?.phone ||
+      restaurant?.owner?.phone ||
+      "";
+    let cleanPhone = rawPhone.replace(/[^0-9]/g, "");
+    if (cleanPhone.length === 10 && cleanPhone.startsWith("0")) {
+      cleanPhone = "225" + cleanPhone;
+    }
+
+    if (!cleanPhone) {
+      alert("Ce restaurant n'a pas encore configuré de numéro WhatsApp pour recevoir des commandes directes.");
+      return;
+    }
+
+    const modeText =
+      deliveryMode === "sur-place" ? "Sur place" :
+      deliveryMode === "livraison" ? "Livraison à domicile" : "À emporter";
+
+    const clientName = user?.firstName
+      ? `${user.firstName} ${user.lastName || ""}`.trim()
+      : "Client";
+
+    const itemsList = items
+      .map((i) => `• ${i.qty}x *${i.name}* (${(i.price * i.qty).toLocaleString("fr-FR")} FCFA)${i.note ? `\n   ↳ 📝 _Note : ${i.note}_` : ""}`)
+      .join("\n");
+
+    const text = `Bonjour *${restaurant.name}* ! 🍴\n\n` +
+      `Je souhaite passer une commande via *ChopChop* :\n\n` +
+      `📋 *COMMANDE :*\n${itemsList}\n\n` +
+      `🛵 *Mode :* ${modeText}\n` +
+      (deliveryFee > 0 ? `📦 *Frais de livraison :* ${deliveryFee.toLocaleString("fr-FR")} FCFA\n` : "") +
+      (discount > 0 ? `🏷️ *Réduction appliquée :* -${discount.toLocaleString("fr-FR")} FCFA\n` : "") +
+      `💰 *TOTAL ESTIMÉ :* *${finalTotal.toLocaleString("fr-FR")} FCFA*\n` +
+      `👤 *Client :* ${clientName}\n\n` +
+      `Merci de me confirmer la prise en compte et le délai de préparation !`;
+
+    const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+    window.open(waUrl, "_blank");
   };
 
   useEffect(() => {
@@ -136,9 +178,32 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
             <p className="text-gray-500 dark:text-gray-400 mb-2 leading-relaxed text-lg">
               Votre commande <strong style={{ color: themeColor }}>{orderNumber}</strong> a été enregistrée avec succès.
             </p>
-            <p className="text-sm text-gray-400 dark:text-gray-500 mb-8">
+            <p className="text-sm text-gray-400 dark:text-gray-500 mb-6">
               Paiement simulé validé. Le restaurant a été notifié.
             </p>
+            <button
+              onClick={() => {
+                const rawPhone =
+                  restaurant?.settings?.socialLinks?.whatsapp ||
+                  restaurant?.phone ||
+                  restaurant?.owner?.phone ||
+                  "";
+                let cleanPhone = rawPhone.replace(/[^0-9]/g, "");
+                if (cleanPhone.length === 10 && cleanPhone.startsWith("0")) {
+                  cleanPhone = "225" + cleanPhone;
+                }
+                if (!cleanPhone) {
+                  alert("Numéro WhatsApp du restaurant non disponible.");
+                  return;
+                }
+                const msg = `Bonjour *${restaurant.name}*, je viens de valider la commande *#${orderNumber}* sur ChopChop d'un montant de *${finalTotal.toLocaleString("fr-FR")} FCFA*. Merci !`;
+                window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+              }}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 mb-3 text-white rounded-full font-bold transition-transform hover:scale-105 w-full shadow-md bg-[#25D366] hover:bg-[#20bd5a]"
+            >
+              <MessageCircle size={18} />
+              Notifier le restaurant sur WhatsApp
+            </button>
             <Link href={`/${slug}`} className="inline-flex items-center justify-center gap-2 px-6 py-4 text-white rounded-full font-bold transition-transform hover:scale-105 w-full shadow-lg" style={{ backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}40` }}>
               Retour au menu
             </Link>
@@ -382,6 +447,23 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                       <ArrowRight size={16} />
                     </>
                   )}
+                </button>
+
+                {/* Direct WhatsApp Ordering */}
+                <div className="relative flex py-3 items-center">
+                  <div className="flex-grow border-t border-gray-100 dark:border-[#2D2D2D]"></div>
+                  <span className="flex-shrink mx-3 text-[11px] uppercase font-bold text-gray-400">ou</span>
+                  <div className="flex-grow border-t border-gray-100 dark:border-[#2D2D2D]"></div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleWhatsAppOrder}
+                  className="w-full flex items-center justify-center gap-2 p-3.5 text-white rounded-full font-bold text-[14px] border-none cursor-pointer transition-all hover:scale-[1.02] shadow-md bg-[#25D366] hover:bg-[#20bd5a]"
+                  title="Commander directement via WhatsApp avec les articles pré-remplis"
+                >
+                  <MessageCircle size={18} />
+                  Commander via WhatsApp
                 </button>
 
                 <AuthModal

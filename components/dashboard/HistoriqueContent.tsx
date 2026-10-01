@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
+import { printThermalReceipt } from "@/lib/print";
 
 type OrderStatus = "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED";
 type OrderMode = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
@@ -32,41 +33,23 @@ const MODE_CONFIG: Record<OrderMode, { label: string; icon: React.ReactNode }> =
   DELIVERY: { label: "Livraison",  icon: <Bike size={13} /> },
 };
 
-function printTicket(order: any) {
-  const customerName = order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : "Client Inconnu");
-  const modeLabel = order.orderMode ? (MODE_CONFIG[order.orderMode as OrderMode]?.label ?? order.orderMode) : "";
-  const lines = (order.items || [])
-    .map((i: any) => `  ${i.quantity}x ${i.productNameSnapshot.padEnd(24)} ${(i.quantity * Number(i.unitPriceSnapshot)).toLocaleString("fr-FR")} F`)
-    .join("\n");
-
-  const html = `<html><head><title>Ticket #${order.orderNumber}</title>
-  <style>
-    body { font-family: 'Courier New', monospace; font-size: 13px; width: 300px; margin: auto; padding: 16px; }
-    h2 { text-align: center; font-size: 18px; margin: 0; letter-spacing: 2px; }
-    .sep { border-top: 1px dashed #000; margin: 8px 0; }
-    .row { display: flex; justify-content: space-between; }
-    .total { font-size: 16px; font-weight: bold; }
-    @media print { @page { margin: 0; } body { width: 100%; } }
-  </style></head>
-  <body>
-    <h2>🍴 ChopChop</h2>
-    <p style="text-align:center;font-size:11px;margin:2px 0">${new Date(order.createdAt).toLocaleString("fr-FR")}</p>
-    <div class="sep"></div>
-    <div class="row"><span><b>Commande :</b></span><span>${order.orderNumber}</span></div>
-    <div class="row"><span><b>Client :</b></span><span>${customerName}</span></div>
-    ${modeLabel ? `<div class="row"><span><b>Mode :</b></span><span>${modeLabel}</span></div>` : ""}
-    <div class="row"><span><b>Paiement :</b></span><span>${order.paymentMethod || "-"}</span></div>
-    <div class="sep"></div>
-    <b>Articles :</b>
-    <pre style="margin:4px 0">${lines}</pre>
-    <div class="sep"></div>
-    <div class="row total"><span>TOTAL</span><span>${Number(order.totalAmount).toLocaleString("fr-FR")} FCFA</span></div>
-    <div class="sep"></div>
-    <p style="text-align:center;font-size:11px">Merci de votre commande !</p>
-  </body></html>`;
-
-  const win = window.open("", "_blank", "width=380,height=600");
-  if (win) { win.document.write(html); win.document.close(); win.focus(); win.print(); win.close(); }
+function printTicket(order: any, type: "kitchen" | "customer" = "customer") {
+  printThermalReceipt({
+    orderNumber: order.orderNumber,
+    customerName: order.customerName || (order.customer ? `${order.customer.firstName} ${order.customer.lastName}` : undefined),
+    customerPhone: order.customer?.phone,
+    orderMode: order.orderMode,
+    tableNumber: order.tableNumber,
+    items: order.items || [],
+    totalAmount: order.totalAmount,
+    discountAmount: order.discountAmount,
+    paymentMethod: order.paymentMethod,
+    paymentStatus: order.paymentStatus,
+    createdAt: order.createdAt,
+    restaurantName: order.restaurant?.name,
+    restaurantPhone: order.restaurant?.owner?.phone || order.restaurant?.phone,
+    restaurantAddress: order.restaurant?.address ? `${order.restaurant.address}, ${order.restaurant.city || ''}` : undefined,
+  }, type);
 }
 
 export default function HistoriqueContent() {
@@ -345,9 +328,16 @@ export default function HistoriqueContent() {
                             <Eye size={16} />
                           </button>
                           <button
-                            onClick={() => printTicket(order)}
+                            onClick={() => printTicket(order, "kitchen")}
+                            className="p-1.5 rounded-lg text-gray-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+                            title="Imprimer le bon de cuisine (80mm)"
+                          >
+                            <ChefHat size={16} />
+                          </button>
+                          <button
+                            onClick={() => printTicket(order, "customer")}
                             className="p-1.5 rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors"
-                            title="Imprimer le ticket"
+                            title="Imprimer le ticket client (80mm)"
                           >
                             <Printer size={16} />
                           </button>
@@ -432,10 +422,18 @@ export default function HistoriqueContent() {
                   </button>
                 )}
                 <button
-                  onClick={() => printTicket(selectedOrder)}
-                  className="px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all flex items-center gap-2"
+                  onClick={() => printTicket(selectedOrder, "kitchen")}
+                  className="px-3 py-3 rounded-xl border-2 border-amber-200 dark:border-amber-900/40 text-amber-700 dark:text-amber-400 font-bold text-sm hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-all flex items-center gap-1.5"
+                  title="Imprimer le bon de cuisine (80mm)"
                 >
-                  <Printer size={16} /> Ticket
+                  <ChefHat size={16} /> Bon Cuisine
+                </button>
+                <button
+                  onClick={() => printTicket(selectedOrder, "customer")}
+                  className="px-3 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] text-gray-600 dark:text-gray-400 font-bold text-sm hover:border-blue-300 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-all flex items-center gap-1.5"
+                  title="Imprimer le ticket de caisse client (80mm)"
+                >
+                  <Printer size={16} /> Ticket Caisse
                 </button>
                 <button
                   onClick={() => setSelectedOrder(null)}
