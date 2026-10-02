@@ -18,6 +18,22 @@ export const metadata: Metadata = {
     url: `${BASE_URL}/restaurants`,
     siteName: "ChopChop Africa",
     type: "website",
+    images: [
+      {
+        url: `${BASE_URL}/og-image.png`,
+        secureUrl: `${BASE_URL}/og-image.png`,
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Restaurants ChopChop",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Tous les Restaurants & Menus en Ligne | ChopChop",
+    description: "Explorez notre sélection de restaurants partenaires. Commandez en ligne vos plats préférés sur ChopChop Africa.",
+    images: [`${BASE_URL}/og-image.png`],
   },
 };
 

@@ -36,13 +36,20 @@ export async function generateMetadata({
   const description = restaurant.description
     ? restaurant.description.substring(0, 155)
     : `Consultez le menu et les spécialités de ${restaurant.name} à ${restaurant.city || "Abidjan"}. Commandez en ligne avec livraison ou à emporter sur ChopChop.`;
-  const image = restaurant.coverUrl || restaurant.logoUrl || `${BASE_URL}/icon.jpg`;
+  const image = restaurant.coverUrl || restaurant.logoUrl || `${BASE_URL}/og-image.png`;
   const pageUrl = `${BASE_URL}/${slug}`;
 
   return {
     title,
     description,
     keywords: [restaurant.name, restaurant.speciality, restaurant.city, "restaurant", "menu", "commande en ligne", "livraison"].filter(Boolean),
+    icons: {
+      icon: [
+        { url: restaurant.logoUrl || `${BASE_URL}/icon.png`, type: "image/png" },
+        { url: `${BASE_URL}/favicon.ico` },
+      ],
+      apple: restaurant.logoUrl || `${BASE_URL}/icon.png`,
+    },
     alternates: {
       canonical: pageUrl,
     },
@@ -56,6 +63,10 @@ export async function generateMetadata({
       images: [
         {
           url: image,
+          secureUrl: image,
+          width: 1200,
+          height: 630,
+          type: image.endsWith(".png") ? "image/png" : "image/jpeg",
           alt: restaurant.name,
         },
       ],
