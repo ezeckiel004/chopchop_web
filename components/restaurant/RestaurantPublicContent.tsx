@@ -169,9 +169,18 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
             <span className="flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full border border-white/10"><MapPin className="w-5 h-5 text-theme" /> {restaurant.city}</span>
             <span className="flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full border border-white/10"><Star className="w-5 h-5 text-yellow-400 fill-current" /> {restaurant.averageRating > 0 ? restaurant.averageRating.toFixed(1) : "Nouveau"}</span>
           </div>
-          <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed mb-10 font-medium">
-            {restaurant.description || "Bienvenue dans notre univers culinaire. Découvrez des saveurs authentiques et une expérience inoubliable."}
-          </p>
+          <div className="max-w-2xl mx-auto mb-10">
+            {restaurant.description ? (
+              <SafeHtml
+                html={restaurant.description}
+                className="text-lg md:text-xl text-white/80 leading-relaxed font-medium"
+              />
+            ) : (
+              <p className="text-lg md:text-xl text-white/80 leading-relaxed font-medium">
+                Bienvenue dans notre univers culinaire. Découvrez des saveurs authentiques et une expérience inoubliable.
+              </p>
+            )}
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <button onClick={() => scrollTo("menu")} className="bg-theme text-white px-8 py-4 rounded-full font-black text-lg shadow-2xl transition-all hover:-translate-y-1 hover:brightness-110">
               Voir le Menu & Commander
@@ -531,10 +540,10 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           &copy; {new Date().getFullYear()} {restaurant.name}. Propulsé par <Link href="/" className="text-white hover-text-theme font-bold transition-colors">ChopChop</Link>
         </p>
         <div className="max-w-4xl mx-auto px-5 mt-8 pt-8 border-t border-white/5 flex flex-wrap justify-center gap-6">
-          {restaurant.settings?.legalMentions && (
+          {restaurant.settings?.legalMentions && restaurant.settings.legalMentions.replace(/<[^>]*>/g, '').trim().length > 0 && (
             <Link href={`/${slug}/legal/mentions`} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">Mentions Légales</Link>
           )}
-          {restaurant.settings?.privacyPolicy && (
+          {restaurant.settings?.privacyPolicy && restaurant.settings.privacyPolicy.replace(/<[^>]*>/g, '').trim().length > 0 && (
             <Link href={`/${slug}/legal/privacy`} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">Politique de Confidentialité</Link>
           )}
         </div>
