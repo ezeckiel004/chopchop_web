@@ -541,15 +541,15 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
 
       {/* Footer */}
       <footer className="py-12 bg-black text-center border-t border-white/10">
-        <p className="text-gray-500 text-sm mb-6">
-          &copy; {new Date().getFullYear()} {restaurant.name}. Propulsé par <Link href="/" className="text-white hover-text-theme font-bold transition-colors">ChopChop</Link>
+        <p className="text-gray-400 text-sm mb-6">
+          &copy; {new Date().getFullYear()} {restaurant.name}. Propulsé par <Link href="/" className="text-white hover:text-theme font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">ChopChop</Link>
         </p>
         <div className="max-w-4xl mx-auto px-5 mt-8 pt-8 border-t border-white/5 flex flex-wrap justify-center gap-6">
           {hasTextContent(restaurant.settings?.legalMentions) && (
-            <Link href={`/${slug}/legal/mentions`} className="text-gray-500 hover:text-theme transition-colors text-sm font-medium">Mentions Légales</Link>
+            <Link href={`/${slug}/legal/mentions`} className="text-gray-400 hover:text-white transition-colors text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Mentions Légales</Link>
           )}
           {hasTextContent(restaurant.settings?.privacyPolicy) && (
-            <Link href={`/${slug}/legal/privacy`} className="text-gray-500 hover:text-theme transition-colors text-sm font-medium">Politique de Confidentialité</Link>
+            <Link href={`/${slug}/legal/privacy`} className="text-gray-400 hover:text-white transition-colors text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">Politique de Confidentialité</Link>
           )}
         </div>
       </footer>

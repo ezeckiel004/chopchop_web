@@ -45,8 +45,15 @@ export default function ProductDrawer({ product, restaurant, themeColor, onClose
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [onClose]);
 
   const handleNoteChange = (val: string) => {
     setNote(val);
@@ -90,7 +97,7 @@ export default function ProductDrawer({ product, restaurant, themeColor, onClose
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex">
+    <div className="fixed inset-0 z-[200] flex" role="dialog" aria-modal="true" aria-labelledby="product-drawer-title">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
 
       <div
@@ -99,7 +106,8 @@ export default function ProductDrawer({ product, restaurant, themeColor, onClose
       >
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 dark:bg-[#2D2D2D]/90 backdrop-blur-md flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#3D3D3D] transition-colors shadow-md"
+          aria-label="Fermer la fenêtre"
+          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 dark:bg-[#2D2D2D]/90 backdrop-blur-md flex items-center justify-center text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-[#3D3D3D] transition-colors shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme"
         >
           <X className="w-5 h-5" />
         </button>
@@ -113,15 +121,15 @@ export default function ProductDrawer({ product, restaurant, themeColor, onClose
 
           {images.length > 1 && (
             <>
-              <button onClick={() => setActiveImg((i) => (i - 1 + images.length) % images.length)} className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 transition">
+              <button onClick={() => setActiveImg((i) => (i - 1 + images.length) % images.length)} aria-label="Image précédente" className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 <ChevronLeft className="w-5 h-5" />
               </button>
-              <button onClick={() => setActiveImg((i) => (i + 1) % images.length)} className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 transition">
+              <button onClick={() => setActiveImg((i) => (i + 1) % images.length)} aria-label="Image suivante" className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/40 backdrop-blur-md text-white flex items-center justify-center hover:bg-black/70 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
                 <ChevronRight className="w-5 h-5" />
               </button>
               <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
                 {images.map((_: any, idx: number) => (
-                  <button key={idx} onClick={() => setActiveImg(idx)} className="w-2 h-2 rounded-full transition-all" style={{ backgroundColor: idx === activeImg ? themeColor : "rgba(255,255,255,0.5)" }} />
+                  <button key={idx} onClick={() => setActiveImg(idx)} aria-label={`Afficher l'image ${idx + 1}`} className="w-2 h-2 rounded-full transition-all" style={{ backgroundColor: idx === activeImg ? themeColor : "rgba(255,255,255,0.5)" }} />
                 ))}
               </div>
             </>
@@ -135,7 +143,7 @@ export default function ProductDrawer({ product, restaurant, themeColor, onClose
         <div className="flex-1 overflow-y-auto">
           <div className="p-6">
             <div className="flex items-start justify-between gap-3 mb-2">
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white leading-tight">{product.name}</h2>
+              <h2 id="product-drawer-title" className="text-2xl font-black text-gray-900 dark:text-white leading-tight">{product.name}</h2>
               {avgRating && (
                 <div className="flex items-center gap-1 shrink-0 bg-yellow-50 dark:bg-yellow-900/20 px-3 py-1.5 rounded-full border border-yellow-200 dark:border-yellow-800">
                   <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
