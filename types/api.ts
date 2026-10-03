@@ -27,15 +27,23 @@ export interface User {
 }
 
 export interface RestaurantSettings {
-  id: string;
+  id?: string;
   restaurantId: string;
-  themeColor: string;
-  fontFamily: string;
-  socialLinks: Record<string, string>;
-  openHours: Record<string, string>;
-  phone: string | null;
-  email: string | null;
-  website: string | null;
+  themeColor?: string;
+  fontFamily?: string;
+  socialLinks?: Record<string, string>;
+  openHours?: Record<string, string>;
+  businessHours?: Record<string, string>;
+  paymentMethods?: Record<string, any>;
+  phone?: string | null;
+  email?: string | null;
+  website?: string | null;
+  legalMentions?: string | null;
+  privacyPolicy?: string | null;
+  reservationsEnabled?: boolean;
+  tablesCount?: number;
+  reservationSlotMinutes?: number;
+  maxPartySize?: number;
 }
 
 export interface Restaurant {
@@ -159,12 +167,13 @@ export interface Testimonial {
   customerName: string;
   rating: number;
   comment: string;
+  status?: ReviewStatus;
   createdAt: string;
 }
 
 export type PostStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 
-export type NotificationType = 'NEW_ORDER' | 'ORDER_STATUS_CHANGE' | 'LOW_STOCK' | 'REVIEW' | 'SYSTEM';
+export type NotificationType = 'NEW_ORDER' | 'ORDER_STATUS_CHANGE' | 'LOW_STOCK' | 'REVIEW' | 'SYSTEM' | 'RESERVATION' | 'CHAT_MESSAGE';
 
 export interface Post {
   id: string;
