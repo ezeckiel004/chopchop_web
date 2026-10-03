@@ -87,6 +87,8 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href={`${BASE_URL}/icon.png`} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://chopchop-api-t158.onrender.com" />
+        <link rel="dns-prefetch" href="https://chopchop-api-t158.onrender.com" />
         <link
           href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Inter:wght@300;400;500;600;700&display=swap"
           rel="stylesheet"
