@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import DOMPurify from "dompurify";
 
 interface SafeHtmlProps {
@@ -9,41 +9,35 @@ interface SafeHtmlProps {
   tag?: "div" | "span" | "p";
 }
 
+const ALLOWED_TAGS = [
+  "p", "br", "strong", "em", "u", "s", "h1", "h2", "h3", "h4", "h5", "h6",
+  "ul", "ol", "li", "a", "img", "blockquote", "code", "pre", "span", "div"
+];
+
+const ALLOWED_ATTR = ["href", "src", "alt", "class", "style", "target", "rel"];
+
+function prepareHtmlContent(rawText: string): string {
+  if (!rawText) return "";
+  const hasHtmlTags = /<[a-z][\s\S]*>/i.test(rawText);
+  return hasHtmlTags ? rawText : rawText.replace(/\n/g, "<br />");
+}
+
 export default function SafeHtml({ html, className = "", tag: Tag = "div" }: SafeHtmlProps) {
-  const [sanitizedHtml, setSanitizedHtml] = useState<string>("");
+  const prepared = useMemo(() => prepareHtmlContent(html), [html]);
+  const [sanitizedHtml, setSanitizedHtml] = useState<string>(prepared);
 
   useEffect(() => {
-    if (!html) {
-      setSanitizedHtml("");
-      return;
-    }
-
-    const hasHtmlTags = /<[a-z][\s\S]*>/i.test(html);
-    const contentToSanitize = hasHtmlTags
-      ? html
-      : html.replace(/\n/g, "<br />");
-
-    const clean = DOMPurify.sanitize(contentToSanitize, {
-      ALLOWED_TAGS: [
-        "p", "br", "strong", "em", "u", "s", "h1", "h2", "h3", "h4", "h5", "h6",
-        "ul", "ol", "li", "a", "img", "blockquote", "code", "pre", "span", "div"
-      ],
-      ALLOWED_ATTR: ["href", "src", "alt", "class", "style", "target", "rel"],
-    });
-
+    if (!html) return;
+    const clean = DOMPurify.sanitize(prepared, { ALLOWED_TAGS, ALLOWED_ATTR });
     setSanitizedHtml(clean);
-  }, [html]);
+  }, [html, prepared]);
 
   if (!html) return null;
 
-  const initialContent = /<[a-z][\s\S]*>/i.test(html)
-    ? html
-    : html.replace(/\n/g, "<br />");
-
   return (
     <Tag
-      className={`rich-text-content ${className}`}
-      dangerouslySetInnerHTML={{ __html: sanitizedHtml || initialContent }}
+      className={`rich-text-content ${className}`.trim()}
+      dangerouslySetInnerHTML={{ __html: sanitizedHtml || prepared }}
     />
   );
 }

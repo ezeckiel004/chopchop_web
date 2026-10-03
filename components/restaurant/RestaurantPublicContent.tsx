@@ -12,6 +12,11 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
 import ProductDrawer from "@/components/restaurant/ProductDrawer";
 
+function hasTextContent(html?: string): boolean {
+  if (!html) return false;
+  return html.replace(/<[^>]*>/g, "").trim().length > 0;
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function RestaurantPublicContent({ slug }: { slug: string }) {
   const [restaurant, setRestaurant] = useState<any>(null);
@@ -170,7 +175,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
             <span className="flex items-center gap-2 bg-white/20 backdrop-blur-md px-4 py-2 rounded-full border border-white/10"><Star className="w-5 h-5 text-yellow-400 fill-current" /> {restaurant.averageRating > 0 ? restaurant.averageRating.toFixed(1) : "Nouveau"}</span>
           </div>
           <div className="max-w-2xl mx-auto mb-10">
-            {restaurant.description ? (
+            {hasTextContent(restaurant.description) ? (
               <SafeHtml
                 html={restaurant.description}
                 className="text-lg md:text-xl text-white/80 leading-relaxed font-medium"
@@ -540,11 +545,11 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           &copy; {new Date().getFullYear()} {restaurant.name}. Propulsé par <Link href="/" className="text-white hover-text-theme font-bold transition-colors">ChopChop</Link>
         </p>
         <div className="max-w-4xl mx-auto px-5 mt-8 pt-8 border-t border-white/5 flex flex-wrap justify-center gap-6">
-          {restaurant.settings?.legalMentions && restaurant.settings.legalMentions.replace(/<[^>]*>/g, '').trim().length > 0 && (
-            <Link href={`/${slug}/legal/mentions`} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">Mentions Légales</Link>
+          {hasTextContent(restaurant.settings?.legalMentions) && (
+            <Link href={`/${slug}/legal/mentions`} className="text-gray-500 hover:text-theme transition-colors text-sm font-medium">Mentions Légales</Link>
           )}
-          {restaurant.settings?.privacyPolicy && restaurant.settings.privacyPolicy.replace(/<[^>]*>/g, '').trim().length > 0 && (
-            <Link href={`/${slug}/legal/privacy`} className="text-gray-500 hover-text-theme transition-colors text-sm font-medium">Politique de Confidentialité</Link>
+          {hasTextContent(restaurant.settings?.privacyPolicy) && (
+            <Link href={`/${slug}/legal/privacy`} className="text-gray-500 hover:text-theme transition-colors text-sm font-medium">Politique de Confidentialité</Link>
           )}
         </div>
       </footer>
