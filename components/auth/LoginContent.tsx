@@ -32,6 +32,8 @@ export default function LoginContent() {
         router.push("/dashboard/commandes");
       } else if (role === "CLIENT") {
         router.push("/compte/commandes");
+      } else if (role === "DRIVER") {
+        router.push("/livreur");
       } else {
         router.push("/");
       }

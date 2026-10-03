@@ -76,6 +76,7 @@ export default function Header() {
                 href={
                   user?.role === "SUPERADMIN" ? "/admin/restaurants" :
                   user?.role === "CLIENT" ? "/compte/commandes" :
+                  user?.role === "DRIVER" ? "/livreur" :
                   "/dashboard"
                 }
                 className="font-body font-semibold text-[15px] text-[#E8181B] flex items-center gap-1.5 hover:text-[#C41114] transition-colors"
@@ -157,6 +158,7 @@ export default function Header() {
               href={
                 user?.role === "SUPERADMIN" ? "/admin/restaurants" :
                 user?.role === "CLIENT" ? "/compte/commandes" :
+                user?.role === "DRIVER" ? "/livreur" :
                 "/dashboard"
               }
               onClick={closeMobile}

@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles: ("STAFF" | "MANAGER" | "SUPERADMIN" | "CLIENT")[];
+  allowedRoles: ("STAFF" | "MANAGER" | "SUPERADMIN" | "CLIENT" | "DRIVER")[];
 }
 
 export default function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
@@ -32,6 +32,8 @@ export default function ProtectedRoute({ children, allowedRoles }: ProtectedRout
           router.push("/dashboard/commandes");
         } else if (userRole === "CLIENT") {
           router.push("/compte/commandes");
+        } else if (userRole === "DRIVER") {
+          router.push("/livreur");
         } else {
           router.push("/");
         }

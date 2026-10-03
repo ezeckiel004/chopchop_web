@@ -1,6 +1,6 @@
 // ─── Enums ────────────────────────────────────────────────────────────────────
 
-export type UserRole = 'CLIENT' | 'STAFF' | 'MANAGER' | 'SUPERADMIN';
+export type UserRole = 'CLIENT' | 'STAFF' | 'MANAGER' | 'SUPERADMIN' | 'DRIVER';
 export type UserStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
 export type RestaurantStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED';
 export type SaaSPlan = 'STARTER' | 'CROISSANCE' | 'BUSINESS';

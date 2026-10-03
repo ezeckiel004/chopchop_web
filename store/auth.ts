@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-type Role = 'CLIENT' | 'STAFF' | 'MANAGER' | 'SUPERADMIN' | null;
+type Role = 'CLIENT' | 'STAFF' | 'MANAGER' | 'SUPERADMIN' | 'DRIVER' | null;
 
 interface AuthState {
   user: {
