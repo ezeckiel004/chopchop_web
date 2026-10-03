@@ -31,6 +31,7 @@ const navItems = [
   { icon: <BarChart3 size={20} />, label: "Statistiques", href: "/admin/statistiques" },
   { icon: <Users size={20} />, label: "Utilisateurs & Équipe", href: "/admin/equipe" },
   { icon: <ShieldAlert size={20} />, label: "Modération", href: "/admin/moderation" },
+  { icon: <ShieldAlert size={20} />, label: "KYC Livreurs", href: "/admin/kyc" },
   { icon: <LifeBuoy size={20} />, label: "Support", href: "/admin/support" },
   { icon: <Network size={20} />, label: "Intégrations", href: "/admin/integrations" },
   { icon: <Lock size={20} />, label: "Sécurité", href: "/admin/securite" },
