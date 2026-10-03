@@ -5,6 +5,7 @@ import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, Cred
 import { api } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
+import CountrySelect from "@/components/ui/CountrySelect";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
@@ -205,15 +206,11 @@ export default function SettingsContent() {
                   className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Pays</label>
-                <input 
-                  type="text" 
-                  value={settings.country} 
-                  onChange={e => setSettings({...settings, country: e.target.value})}
-                  className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3"
+                <CountrySelect
+                  value={settings.country}
+                  onChange={(c) => setSettings({ ...settings, country: c.code })}
+                  label="Pays"
                 />
-              </div>
             </div>
           </div>
         </div>

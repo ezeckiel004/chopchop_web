@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { X, Phone, Lock, Eye, EyeOff, User, MapPin, ArrowRight, Loader2, CheckCircle, Mail } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
+import PhoneInput from "@/components/ui/PhoneInput";
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -247,22 +248,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
               </div>
             )}
 
-            <div>
-              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">
-                Numéro de téléphone
-              </label>
-              <div className="relative">
-                <Phone size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="tel"
-                  required
-                  value={loginPhone}
-                  onChange={(e) => setLoginPhone(e.target.value)}
-                  placeholder="+225 07 00 00 00 00"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[#E8181B] transition-colors"
-                />
-              </div>
-            </div>
+            <PhoneInput
+              value={loginPhone}
+              onChange={(fullPhone) => setLoginPhone(fullPhone)}
+              label="Numéro de téléphone"
+              required
+            />
 
             <div>
               <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">
@@ -314,23 +305,12 @@ export default function AuthModal({ isOpen, onClose, onSuccess, reason }: AuthMo
               </div>
             )}
 
-            {/* Phone — champ principal */}
-            <div>
-              <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5 block">
-                Téléphone <span className="text-[#E8181B]">*</span>
-              </label>
-              <div className="relative">
-                <Phone size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
-                  type="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+225 07 00 00 00 00"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:outline-none focus:border-[#E8181B] transition-colors"
-                />
-              </div>
-            </div>
+            <PhoneInput
+              value={phone}
+              onChange={(fullPhone) => setPhone(fullPhone)}
+              label="Téléphone"
+              required
+            />
 
             {/* Nom & Prénom */}
             <div className="grid grid-cols-2 gap-3">

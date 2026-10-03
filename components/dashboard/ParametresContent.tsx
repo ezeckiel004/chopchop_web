@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Save, Store, Clock, CreditCard } from "lucide-react";
 import { api } from "@/lib/api";
+import PhoneInput from "@/components/ui/PhoneInput";
 
 export default function ParametresContent() {
   const [restaurantName, setRestaurantName] = useState("");
@@ -92,24 +93,38 @@ export default function ParametresContent() {
               </h2>
             </div>
             <div className="space-y-5">
-              {[
-                { id: "params-name", label: "Nom du restaurant", value: restaurantName, setter: setRestaurantName },
-                { id: "params-phone", label: "Téléphone", value: phone, setter: setPhone },
-                { id: "params-address", label: "Adresse", value: address, setter: setAddress },
-              ].map((field) => (
-                <div key={field.id}>
-                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2 font-['Inter']">
-                    {field.label}
-                  </label>
-                  <input
-                    id={field.id}
-                    type="text"
-                    value={field.value}
-                    onChange={(e) => field.setter(e.target.value)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-gray-100 dark:border-[#2D2D2D] font-['Inter'] text-sm outline-none transition-colors focus:border-[#E8181B] bg-gray-50 dark:bg-[#111111] focus:bg-white dark:bg-[#1A1A1A] text-gray-900 dark:text-white"
-                  />
-                </div>
-              ))}
+              <div>
+                <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2 font-['Inter']">
+                  Nom du restaurant
+                </label>
+                <input
+                  id="params-name"
+                  type="text"
+                  value={restaurantName}
+                  onChange={(e) => setRestaurantName(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-100 dark:border-[#2D2D2D] font-['Inter'] text-sm outline-none transition-colors focus:border-[#E8181B] bg-gray-50 dark:bg-[#111111] focus:bg-white text-gray-900 dark:text-white"
+                />
+              </div>
+
+              <PhoneInput
+                id="params-phone"
+                value={phone}
+                onChange={(fullPhone) => setPhone(fullPhone)}
+                label="Téléphone"
+              />
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2 font-['Inter']">
+                  Adresse
+                </label>
+                <input
+                  id="params-address"
+                  type="text"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border-2 border-gray-100 dark:border-[#2D2D2D] font-['Inter'] text-sm outline-none transition-colors focus:border-[#E8181B] bg-gray-50 dark:bg-[#111111] focus:bg-white text-gray-900 dark:text-white"
+                />
+              </div>
             </div>
           </div>
 

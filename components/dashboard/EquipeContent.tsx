@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Plus, Trash2, Mail, Phone, X, Check, Clock, Send, AlertCircle } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
+import PhoneInput from "@/components/ui/PhoneInput";
 
 const ROLE_COLORS: Record<string, { bg: string; text: string }> = {
   "MANAGER": { bg: "bg-blue-100", text: "text-blue-600" },
@@ -367,16 +368,11 @@ export default function EquipeContent() {
                 </select>
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1.5 font-['Inter']">Téléphone <span className="text-gray-400 font-normal">(optionnel)</span></label>
-                <input
-                  type="tel"
-                  value={newMember.phone}
-                  onChange={e => setNewMember({...newMember, phone: e.target.value})}
-                  className="w-full px-4 py-2.5 rounded-xl border-2 border-gray-100 dark:border-[#2D2D2D] font-['Inter'] text-sm focus:border-[#E8181B] focus:bg-white dark:bg-[#1A1A1A] bg-gray-50 dark:bg-[#111111] outline-none transition-colors"
-                  placeholder="+225 01 02 03 04"
-                />
-              </div>
+              <PhoneInput
+                value={newMember.phone}
+                onChange={(fullPhone) => setNewMember({ ...newMember, phone: fullPhone })}
+                label="Téléphone (optionnel)"
+              />
 
               <div className="mt-4 flex justify-end gap-3">
                 <button

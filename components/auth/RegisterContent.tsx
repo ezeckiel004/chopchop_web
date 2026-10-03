@@ -21,6 +21,8 @@ import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import Image from "next/image";
 import { useTranslations } from "@/lib/i18n";
+import PhoneInput from "@/components/ui/PhoneInput";
+import CountrySelect from "@/components/ui/CountrySelect";
 
 export default function RegisterContent() {
   const t = useTranslations("register");
@@ -285,20 +287,13 @@ export default function RegisterContent() {
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  {t("phoneLabel")}
-                </label>
-                <input
-                  type="tel"
-                  name="phone"
-                  required
-                  value={formData.phone}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all"
-                  placeholder="+225 00 00 00 00 00"
-                />
-              </div>
+              <PhoneInput
+                value={formData.phone}
+                onChange={(fullPhone) => setFormData({ ...formData, phone: fullPhone })}
+                label={t("phoneLabel")}
+                required
+                defaultCountryCode={formData.country || "CI"}
+              />
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative">
@@ -514,23 +509,12 @@ export default function RegisterContent() {
                     placeholder="Abidjan"
                   />
                 </div>
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    {t("countryLabel")}
-                  </label>
-                  <select
-                    name="country"
-                    required
-                    value={formData.country}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all"
-                  >
-                    <option value="CI">{t("countryCI")}</option>
-                    <option value="SN">{t("countrySN")}</option>
-                    <option value="BJ">{t("countryBJ")}</option>
-                    <option value="TG">{t("countryTG")}</option>
-                  </select>
-                </div>
+                <CountrySelect
+                  value={formData.country}
+                  onChange={(c) => setFormData({ ...formData, country: c.code })}
+                  label={t("countryLabel")}
+                  required
+                />
               </div>
             </div>
           )}

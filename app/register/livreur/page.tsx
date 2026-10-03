@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Bike, ShieldCheck, ArrowRight, Upload, CheckCircle2, AlertCircle } from "lucide-react";
 import { api } from "@/lib/api";
 
+import PhoneInput from "@/components/ui/PhoneInput";
+
 export default function RegisterDriverPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -117,17 +119,12 @@ export default function RegisterDriverPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Téléphone</label>
-                  <input
-                    type="tel"
-                    required
-                    value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-[#E8181B] focus:outline-none"
-                    placeholder="+2250700000000"
-                  />
-                </div>
+                <PhoneInput
+                  value={formData.phone}
+                  onChange={(fullPhone) => setFormData({ ...formData, phone: fullPhone })}
+                  label="Téléphone"
+                  required
+                />
                 <div>
                   <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">E-mail (Optionnel)</label>
                   <input

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { Calendar, Clock, Users, Phone, Mail, Check, Loader2, CalendarDays } from "lucide-react";
 import { api } from "@/lib/api";
+import PhoneInput from "@/components/ui/PhoneInput";
 
 interface RestaurantData {
   id: string;
@@ -248,18 +249,12 @@ export default function ReservationPageContent({ slug }: { slug: string }) {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
-                <Phone className="inline w-4 h-4 mr-1" /> Téléphone *
-              </label>
-              <input
-                type="tel"
-                value={customerPhone}
-                onChange={(e) => setCustomerPhone(e.target.value)}
-                placeholder="+225 01 02 03 04"
-                className="w-full px-3 py-2.5 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-black text-gray-900 dark:text-white text-sm"
-              />
-            </div>
+                <PhoneInput
+                  value={customerPhone}
+                  onChange={(fullPhone) => setCustomerPhone(fullPhone)}
+                  label="Téléphone"
+                  required
+                />
             <div>
               <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">
                 <Mail className="inline w-4 h-4 mr-1" /> Email

@@ -10,6 +10,7 @@ import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import AuthModal from "@/components/public/AuthModal";
 import { useTranslations } from "@/lib/i18n";
+import PhoneInput from "@/components/ui/PhoneInput";
 
 export default function CartPageContent() {
   const t = useTranslations("cart");
@@ -181,15 +182,11 @@ export default function CartPageContent() {
 
             {paymentMethod !== "CASH" && (
               <div className="mt-4">
-                <label className="block text-[13px] font-semibold text-gray-900 dark:text-gray-200 mb-1.5 font-inter">
-                  {t("paymentStep.phoneLabel")}
-                </label>
-                <input
-                  type="tel"
+                <PhoneInput
                   value={phoneNumber}
-                  onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="+225 07 08 09 10"
-                  className="w-full py-3 px-4 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-[#1A1A1A] dark:text-white font-inter text-sm outline-none focus:border-[#E8181B] transition-colors"
+                  onChange={(fullPhone) => setPhoneNumber(fullPhone)}
+                  label={t("paymentStep.phoneLabel")}
+                  required
                 />
                 <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-1 font-inter">
                   {t("paymentStep.simulationNote")}
