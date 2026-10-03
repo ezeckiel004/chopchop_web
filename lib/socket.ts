@@ -10,7 +10,8 @@ export function getSocket(restaurantId: string, token?: string): Socket {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://chopchop-api-t158.onrender.com";
 
   socket = io(apiUrl, {
-    transports: ["polling"],
+    transports: ["polling", "websocket"],
+    withCredentials: true,
     autoConnect: false,
     auth: token ? { token } : undefined,
     query: restaurantId ? { restaurantId } : undefined,
