@@ -4,18 +4,46 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Bike, Wallet, CheckCircle2, Clock, AlertTriangle, ArrowRight,
-  ShieldCheck, MapPin, Phone, RefreshCw, LogOut, Check, ArrowUpRight
+  Bike,
+  Wallet,
+  Clock,
+  ArrowRight,
+  ShieldCheck,
+  MapPin,
+  Phone,
+  RefreshCw,
+  LogOut,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  X,
+  Check,
+  Radio,
+  User,
+  Bell,
+  AlertTriangle
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import { ThemeToggle } from "@/components/ThemeToggle";
+
+const navItems = [
+  { id: "deliveries", icon: <Bike size={20} />, label: "Courses & Livraisons" },
+  { id: "wallet", icon: <Wallet size={20} />, label: "Portefeuille & Gains" },
+  { id: "profile", icon: <ShieldCheck size={20} />, label: "Dossier KYC & Profil" },
+];
 
 export default function DriverDashboardPage() {
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuthStore();
 
   const [activeTab, setActiveTab] = useState<"deliveries" | "wallet" | "profile">("deliveries");
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Data states
   const [profile, setProfile] = useState<any>(null);
   const [wallet, setWallet] = useState<any>(null);
   const [availableDeliveries, setAvailableDeliveries] = useState<any[]>([]);
@@ -61,7 +89,10 @@ export default function DriverDashboardPage() {
     try {
       const updated = await api.patch<any>("/drivers/status", { status: newStatus });
       setProfile({ ...profile, status: updated.status });
-      setMessage({ type: "success", text: `Statut mis à jour : ${newStatus === "AVAILABLE" ? "En ligne" : "Hors ligne"}` });
+      setMessage({
+        type: "success",
+        text: `Statut mis à jour : ${newStatus === "AVAILABLE" ? "En ligne" : "Hors ligne"}`,
+      });
       loadData();
     } catch (err: any) {
       setMessage({ type: "error", text: err.message || "Erreur lors du changement de statut." });
@@ -89,7 +120,10 @@ export default function DriverDashboardPage() {
       await api.patch(`/drivers/deliveries/${orderId}/status`, { status });
       setMessage({
         type: "success",
-        text: status === "PICKED_UP" ? "Commande récupérée en cuisine !" : "Commande marquée comme livrée ! Vos gains ont été crédités sur votre Wallet.",
+        text:
+          status === "PICKED_UP"
+            ? "Commande récupérée en cuisine !"
+            : "Commande marquée comme livrée ! Vos gains ont été crédités sur votre Wallet.",
       });
       loadData();
     } catch (err: any) {
@@ -126,365 +160,538 @@ export default function DriverDashboardPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-[#111111] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#E8181B] border-t-transparent rounded-full animate-spin" />
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-12 h-12 border-4 border-[#E8181B] border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm font-semibold text-gray-500 dark:text-gray-400">Chargement de votre espace livreur...</p>
+        </div>
       </div>
     );
   }
 
   return (
     <ProtectedRoute allowedRoles={["DRIVER", "SUPERADMIN"]}>
-      <div className="min-h-screen bg-gray-50 dark:bg-[#111111]">
-        {/* Top Header */}
-        <header className="bg-white dark:bg-[#1A1A1A] border-b border-gray-100 dark:border-[#2D2D2D] sticky top-0 z-40 px-4 py-3 shadow-sm">
-          <div className="max-w-5xl mx-auto flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-[#E8181B] text-white flex items-center justify-center font-black text-xl">
-                🚀
-              </div>
-              <div>
-                <h1 className="font-black text-base text-gray-900 dark:text-white leading-tight">
-                  {user?.firstName} {user?.lastName}
-                </h1>
-                <span className="text-xs text-gray-500 font-medium">Livreur Indépendant</span>
-              </div>
+      <div className="flex min-h-screen bg-gray-50 dark:bg-[#111111] font-sans text-gray-900 dark:text-white selection:bg-red-500/30">
+        
+        {/* Mobile Topbar / Header */}
+        <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-[#1A1A1A]/90 backdrop-blur-md border-b border-gray-200 dark:border-[#2D2D2D] z-40 flex items-center justify-between px-4 shadow-sm">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black text-lg shadow-lg shadow-red-500/20 shrink-0">
+              🚀
+            </div>
+            <span className="font-condensed font-extrabold text-xl tracking-tight text-gray-900 dark:text-white">
+              ChopChop <span className="text-[#E8181B]">Livreur</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {profile?.kycStatus === "APPROVED" && (
+              <button
+                onClick={() => toggleStatus(profile?.status === "AVAILABLE" ? "OFFLINE" : "AVAILABLE")}
+                disabled={actionLoading}
+                className={`px-3 py-1.5 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm ${
+                  profile?.status === "AVAILABLE"
+                    ? "bg-green-500 text-white"
+                    : "bg-gray-200 dark:bg-[#2D2D2D] text-gray-700 dark:text-gray-300"
+                }`}
+              >
+                <span className={`w-2 h-2 rounded-full ${profile?.status === "AVAILABLE" ? "bg-white animate-pulse" : "bg-gray-400"}`} />
+                {profile?.status === "AVAILABLE" ? "En ligne" : "Hors ligne"}
+              </button>
+            )}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-[#2D2D2D] transition-colors"
+            >
+              {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu Overlay */}
+        {mobileMenuOpen && (
+          <div
+            className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-40 lg:hidden transition-opacity"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+        )}
+
+        {/* Sidebar */}
+        <aside
+          className={`
+            fixed top-0 left-0 h-full bg-white dark:bg-[#1A1A1A]/95 backdrop-blur-xl border-r border-gray-200 dark:border-[#2D2D2D] z-50 flex flex-col shadow-2xl lg:shadow-[2px_0_12px_rgba(0,0,0,0.04)]
+            transition-all duration-300 ease-in-out
+            ${mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}
+            ${collapsed ? "lg:w-[88px]" : "lg:w-[260px]"}
+            w-[280px]
+          `}
+        >
+          {/* Sidebar Header / Logo */}
+          <div className="p-5 flex items-center gap-3 border-b border-gray-100 dark:border-[#2D2D2D] h-20 shrink-0">
+            <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black text-lg shrink-0 shadow-lg shadow-red-500/20">
+              🚀
+            </div>
+            <span
+              className={`font-condensed font-extrabold text-2xl tracking-tight text-gray-900 dark:text-white whitespace-nowrap transition-opacity duration-200 ${
+                collapsed ? "lg:opacity-0 lg:w-0 lg:overflow-hidden" : "opacity-100"
+              }`}
+            >
+              ChopChop <span className="text-[#E8181B]">Livreur</span>
+            </span>
+          </div>
+
+          {/* Nav Items */}
+          <nav className="flex-1 p-4 flex flex-col gap-1.5 overflow-y-auto no-scrollbar">
+            {navItems.map((item) => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setActiveTab(item.id as any);
+                    setMobileMenuOpen(false);
+                  }}
+                  title={collapsed ? item.label : undefined}
+                  className={`
+                    group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-all duration-200 font-medium text-[15px] w-full text-left
+                    ${
+                      isActive
+                        ? "bg-red-50 dark:bg-red-900/20 text-[#E8181B] dark:text-red-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] shadow-sm"
+                        : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#111111] hover:text-gray-900 dark:hover:text-white"
+                    }
+                  `}
+                >
+                  {isActive && (
+                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-[#E8181B] rounded-r-md shadow-[0_0_8px_rgba(232,24,27,0.5)]" />
+                  )}
+                  <span className={`shrink-0 transition-transform duration-200 ${isActive ? "scale-110" : "group-hover:scale-110"}`}>
+                    {item.icon}
+                  </span>
+                  <span className={`whitespace-nowrap transition-opacity duration-200 ${collapsed ? "lg:opacity-0 lg:hidden" : "opacity-100"}`}>
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Bottom Actions */}
+          <div className="p-4 border-t border-gray-100 dark:border-[#2D2D2D] flex flex-col gap-1.5 shrink-0">
+            <div className="flex items-center justify-between mb-2 px-2">
+              {!collapsed && <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Thème</span>}
+              <ThemeToggle />
             </div>
 
-            <div className="flex items-center gap-2">
+            <button
+              onClick={loadData}
+              title={collapsed ? "Actualiser" : undefined}
+              className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#111111] hover:text-gray-900 dark:hover:text-white transition-colors w-full font-medium text-[15px] group"
+            >
+              <span className="group-hover:rotate-180 transition-transform duration-500">
+                <RefreshCw size={20} />
+              </span>
+              <span className={`whitespace-nowrap transition-opacity duration-200 ${collapsed ? "lg:opacity-0 lg:hidden" : "opacity-100"}`}>
+                Actualiser les données
+              </span>
+            </button>
+
+            <button
+              onClick={() => {
+                logout();
+                router.push("/login");
+              }}
+              title={collapsed ? "Déconnexion" : undefined}
+              className="flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors w-full font-medium text-[15px]"
+            >
+              <LogOut size={20} />
+              <span className={`whitespace-nowrap transition-opacity duration-200 ${collapsed ? "lg:opacity-0 lg:hidden" : "opacity-100"}`}>
+                Déconnexion
+              </span>
+            </button>
+          </div>
+
+          {/* Desktop Collapse Button */}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="hidden lg:flex absolute -right-4 top-24 w-8 h-8 rounded-full bg-white dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#2D2D2D] items-center justify-center text-gray-400 hover:text-[#E8181B] hover:border-[#E8181B] hover:shadow-md transition-all z-10"
+          >
+            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+          </button>
+        </aside>
+
+        {/* Main Content Area */}
+        <main
+          className={`
+            flex-1 min-h-screen transition-all duration-300 ease-in-out
+            pt-16 lg:pt-0
+            ${collapsed ? "lg:ml-[88px]" : "lg:ml-[260px]"}
+          `}
+        >
+          {/* Topbar (Desktop Header) */}
+          <header className="hidden lg:flex sticky top-0 z-30 h-20 bg-white/80 dark:bg-[#1A1A1A]/80 backdrop-blur-xl border-b border-gray-200/80 dark:border-[#2D2D2D] px-8 items-center justify-between shadow-xs">
+            <div>
+              <h1 className="text-xl font-extrabold text-gray-900 dark:text-white font-display">
+                {activeTab === "deliveries" && "Courses & Livraisons"}
+                {activeTab === "wallet" && "Portefeuille & Retraits Mobile Money"}
+                {activeTab === "profile" && "Dossier de Vérification KYC"}
+              </h1>
+              <p className="text-xs text-gray-500 dark:text-gray-400 font-medium mt-0.5">
+                {activeTab === "deliveries" && "Gérez vos courses attribuées et acceptez les demandes de livraison en temps réel."}
+                {activeTab === "wallet" && "Consultez vos gains accumulés et effectuez vos demandes de retrait vers Wave ou Mobile Money."}
+                {activeTab === "profile" && "Vérifiez vos informations personnelles et le statut de vos pièces d'identité."}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4">
+              {/* Wallet Pill */}
+              <div className="bg-gray-100 dark:bg-[#252525] border border-gray-200 dark:border-gray-700 px-4 py-2 rounded-2xl flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-[#E8181B]" />
+                <span className="text-xs font-semibold text-gray-500 dark:text-gray-400">Solde :</span>
+                <span className="text-sm font-black text-gray-900 dark:text-white">
+                  {Number(wallet?.balance || 0).toLocaleString()} F
+                </span>
+              </div>
+
+              {/* Online/Offline Toggle Button */}
               {profile?.kycStatus === "APPROVED" && (
                 <button
                   onClick={() => toggleStatus(profile?.status === "AVAILABLE" ? "OFFLINE" : "AVAILABLE")}
                   disabled={actionLoading}
-                  className={`px-4 py-2 rounded-full font-bold text-xs flex items-center gap-2 transition-all shadow-md ${
+                  className={`px-4 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 transition-all shadow-md ${
                     profile?.status === "AVAILABLE"
-                      ? "bg-green-500 text-white"
-                      : "bg-gray-200 dark:bg-[#2D2D2D] text-gray-700 dark:text-gray-300"
+                      ? "bg-green-500 text-white shadow-green-500/20 hover:bg-green-600"
+                      : "bg-gray-200 dark:bg-[#252525] text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-[#303030]"
                   }`}
                 >
                   <span className={`w-2.5 h-2.5 rounded-full ${profile?.status === "AVAILABLE" ? "bg-white animate-pulse" : "bg-gray-400"}`} />
-                  {profile?.status === "AVAILABLE" ? "En Ligne" : "Hors Ligne"}
+                  {profile?.status === "AVAILABLE" ? "Statut : En Ligne" : "Statut : Hors Ligne"}
                 </button>
               )}
 
-              <button
-                onClick={() => { logout(); router.push("/login"); }}
-                className="p-2 rounded-xl text-gray-400 hover:text-red-600 transition-colors"
-                title="Déconnexion"
-              >
-                <LogOut className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* Main Content Area */}
-        <main className="max-w-5xl mx-auto px-4 py-6">
-          {message && (
-            <div
-              className={`p-4 rounded-2xl mb-6 text-sm font-semibold flex items-center justify-between ${
-                message.type === "success"
-                  ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200"
-                  : "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200"
-              }`}
-            >
-              <span>{message.text}</span>
-              <button onClick={() => setMessage(null)} className="font-bold ml-4">✕</button>
-            </div>
-          )}
-
-          {/* KYC Status Warning Banner */}
-          {profile?.kycStatus !== "APPROVED" && (
-            <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-6 rounded-3xl mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                  <Clock className="w-6 h-6" />
+              {/* Driver Profile Badge */}
+              <div className="flex items-center gap-3 pl-2 border-l border-gray-200 dark:border-gray-800">
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white flex items-center justify-center font-black text-sm shadow-md">
+                  {user?.firstName ? user.firstName.substring(0, 1).toUpperCase() : "L"}
                 </div>
                 <div>
-                  <h2 className="text-lg font-black text-amber-900 dark:text-amber-300">
-                    {profile?.kycStatus === "PENDING" ? "Dossier KYC en cours de vérification" : "Dossier KYC Rejeté"}
-                  </h2>
-                  <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
-                    {profile?.kycStatus === "PENDING"
-                      ? "L'équipe d'administration ChopChop vérifie vos pièces d'identité. Vous pourrez accepter des livraisons dès validation."
-                      : `Raison du rejet : ${profile?.kycRejectionReason || "Documents non conformes"}.`}
-                  </p>
+                  <h3 className="font-extrabold text-sm text-gray-900 dark:text-white leading-tight">
+                    {user?.firstName} {user?.lastName}
+                  </h3>
+                  <span className="text-[11px] text-gray-400 font-medium">Livreur Indépendant</span>
                 </div>
               </div>
             </div>
-          )}
+          </header>
 
-          {/* Navigation Tabs */}
-          <div className="flex bg-white dark:bg-[#1A1A1A] p-1.5 rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] mb-6 gap-1">
-            <button
-              onClick={() => setActiveTab("deliveries")}
-              className={`flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                activeTab === "deliveries"
-                  ? "bg-[#E8181B] text-white shadow-md"
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#2D2D2D]"
-              }`}
-            >
-              <Bike className="w-4 h-4" /> Livraisons
-            </button>
-            <button
-              onClick={() => setActiveTab("wallet")}
-              className={`flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                activeTab === "wallet"
-                  ? "bg-[#E8181B] text-white shadow-md"
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#2D2D2D]"
-              }`}
-            >
-              <Wallet className="w-4 h-4" /> Portefeuille ({Number(wallet?.balance || 0).toLocaleString()} F)
-            </button>
-            <button
-              onClick={() => setActiveTab("profile")}
-              className={`flex-1 py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                activeTab === "profile"
-                  ? "bg-[#E8181B] text-white shadow-md"
-                  : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#2D2D2D]"
-              }`}
-            >
-              <ShieldCheck className="w-4 h-4" /> Mon Profil KYC
-            </button>
-          </div>
+          {/* Content Wrapper */}
+          <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+            {/* Feedback Message */}
+            {message && (
+              <div
+                className={`p-4 rounded-2xl text-sm font-semibold flex items-center justify-between shadow-sm transition-all ${
+                  message.type === "success"
+                    ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 border border-green-200 dark:border-green-800"
+                    : "bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800"
+                }`}
+              >
+                <span>{message.text}</span>
+                <button onClick={() => setMessage(null)} className="font-bold ml-4 hover:opacity-75">
+                  ✕
+                </button>
+              </div>
+            )}
 
-          {/* TAB 1: DELIVERIES */}
-          {activeTab === "deliveries" && (
-            <div className="space-y-6">
-              {/* Active Deliveries */}
-              {profile?.deliveries?.filter((d: any) => d.status !== "DELIVERED" && d.status !== "CANCELLED").length > 0 && (
+            {/* KYC Status Warning Banner */}
+            {profile?.kycStatus !== "APPROVED" && (
+              <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 p-6 rounded-3xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow-md">
+                    <Clock className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg font-black text-amber-900 dark:text-amber-300">
+                      {profile?.kycStatus === "PENDING" ? "Dossier KYC en cours de vérification" : "Dossier KYC Rejeté"}
+                    </h2>
+                    <p className="text-sm text-amber-700 dark:text-amber-400 mt-1">
+                      {profile?.kycStatus === "PENDING"
+                        ? "L'équipe d'administration ChopChop vérifie vos pièces d'identité. Vous pourrez passer en ligne et accepter des livraisons dès validation."
+                        : `Raison du rejet : ${profile?.kycRejectionReason || "Documents non conformes"}.`}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 1: DELIVERIES */}
+            {activeTab === "deliveries" && (
+              <div className="space-y-6">
+                {/* Active Deliveries */}
+                {profile?.deliveries?.filter((d: any) => d.status !== "DELIVERED" && d.status !== "CANCELLED").length > 0 && (
+                  <div>
+                    <h2 className="text-xl font-black text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-full bg-green-500 animate-ping" /> Course en cours
+                    </h2>
+                    <div className="space-y-4">
+                      {profile.deliveries
+                        .filter((d: any) => d.status !== "DELIVERED" && d.status !== "CANCELLED")
+                        .map((delivery: any) => (
+                          <div
+                            key={delivery.id}
+                            className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-xl border-2 border-[#E8181B]"
+                          >
+                            <div className="flex justify-between items-start mb-4">
+                              <div>
+                                <span className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-[#E8181B] font-bold text-xs rounded-full">
+                                  Commande #{delivery.order?.orderNumber}
+                                </span>
+                                <h3 className="text-xl font-black text-gray-900 dark:text-white mt-2">
+                                  {delivery.order?.customerName}
+                                </h3>
+                              </div>
+                              <div className="text-right">
+                                <span className="text-2xl font-black text-[#E8181B]">
+                                  {Number(delivery.deliveryFee).toLocaleString()} FCFA
+                                </span>
+                                <p className="text-xs text-gray-500">Gain de livraison</p>
+                              </div>
+                            </div>
+
+                            <div className="bg-gray-50 dark:bg-[#111111] p-4 rounded-2xl mb-6 space-y-2 text-sm">
+                              <p className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                                <MapPin className="w-4 h-4 text-[#E8181B]" /> {delivery.order?.address || "Abidjan"}
+                              </p>
+                              <p className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                                <Phone className="w-4 h-4 text-green-500" /> {delivery.order?.phone || "Non renseigné"}
+                              </p>
+                            </div>
+
+                            <div className="flex gap-3">
+                              {delivery.status === "ASSIGNED" && (
+                                <button
+                                  onClick={() => updateDeliveryStatus(delivery.orderId, "PICKED_UP")}
+                                  disabled={actionLoading}
+                                  className="flex-1 py-3.5 bg-blue-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-blue-700 transition-colors"
+                                >
+                                  1. Marquer comme Récupéré en cuisine
+                                </button>
+                              )}
+                              {delivery.status === "PICKED_UP" && (
+                                <button
+                                  onClick={() => updateDeliveryStatus(delivery.orderId, "DELIVERED")}
+                                  disabled={actionLoading}
+                                  className="flex-1 py-3.5 bg-green-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-green-700 transition-colors"
+                                >
+                                  2. Valider la Livraison au Client
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Available Pool Deliveries */}
                 <div>
-                  <h2 className="text-xl font-black text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-green-500 animate-ping" /> Course en cours
-                  </h2>
-                  <div className="space-y-4">
-                    {profile.deliveries
-                      .filter((d: any) => d.status !== "DELIVERED" && d.status !== "CANCELLED")
-                      .map((delivery: any) => (
-                        <div key={delivery.id} className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-xl border-2 border-[#E8181B]">
-                          <div className="flex justify-between items-start mb-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-xl font-black text-gray-900 dark:text-white">
+                      Courses Disponibles ({availableDeliveries.length})
+                    </h2>
+                    <button
+                      onClick={loadData}
+                      className="text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white flex items-center gap-1.5 font-bold"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" /> Actualiser
+                    </button>
+                  </div>
+
+                  {availableDeliveries.length === 0 ? (
+                    <div className="bg-white dark:bg-[#1A1A1A] p-12 rounded-3xl text-center border border-gray-100 dark:border-[#2D2D2D] shadow-sm">
+                      <div className="text-5xl mb-4">🏍️</div>
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white">Aucune course disponible</h3>
+                      <p className="text-gray-500 text-sm mt-1">
+                        Les nouvelles demandes de livraison apparaîtront ici automatiquement dès qu'un restaurant valide une commande.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {availableDeliveries.map((order: any) => (
+                        <div
+                          key={order.id}
+                          className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] hover:shadow-md transition-shadow"
+                        >
+                          <div className="flex justify-between items-start mb-3">
                             <div>
-                              <span className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-[#E8181B] font-bold text-xs rounded-full">
-                                Commande #{delivery.order?.orderNumber}
-                              </span>
-                              <h3 className="text-xl font-black text-gray-900 dark:text-white mt-2">
-                                {delivery.order?.customerName}
-                              </h3>
+                              <span className="font-bold text-xs text-gray-400">Commande #{order.orderNumber}</span>
+                              <h3 className="font-black text-lg text-gray-900 dark:text-white">{order.restaurant?.name}</h3>
                             </div>
-                            <div className="text-right">
-                              <span className="text-2xl font-black text-[#E8181B]">{Number(delivery.deliveryFee).toLocaleString()} FCFA</span>
-                              <p className="text-xs text-gray-500">Gain de livraison</p>
-                            </div>
+                            <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-bold text-sm rounded-full">
+                              +1 000 FCFA
+                            </span>
                           </div>
 
-                          <div className="bg-gray-50 dark:bg-[#111111] p-4 rounded-2xl mb-6 space-y-2 text-sm">
-                            <p className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                              <MapPin className="w-4 h-4 text-[#E8181B]" /> {delivery.order?.address || "Abidjan"}
-                            </p>
-                            <p className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                              <Phone className="w-4 h-4 text-green-500" /> {delivery.order?.phone || "Non renseigné"}
-                            </p>
-                          </div>
+                          <p className="text-xs text-gray-500 mb-4 flex items-center gap-1.5">
+                            <MapPin className="w-3.5 h-3.5 text-[#E8181B]" /> {order.restaurant?.address}, {order.restaurant?.city}
+                          </p>
 
-                          <div className="flex gap-3">
-                            {delivery.status === "ASSIGNED" && (
-                              <button
-                                onClick={() => updateDeliveryStatus(delivery.orderId, "PICKED_UP")}
-                                disabled={actionLoading}
-                                className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-blue-700 transition-colors"
-                              >
-                                1. Marquer comme Récupéré en cuisine
-                              </button>
-                            )}
-                            {delivery.status === "PICKED_UP" && (
-                              <button
-                                onClick={() => updateDeliveryStatus(delivery.orderId, "DELIVERED")}
-                                disabled={actionLoading}
-                                className="flex-1 py-3 bg-green-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-green-700 transition-colors"
-                              >
-                                2. Valider la Livraison au Client
-                              </button>
-                            )}
-                          </div>
+                          <button
+                            onClick={() => acceptDelivery(order.id)}
+                            disabled={actionLoading}
+                            className="w-full py-3.5 bg-[#E8181B] text-white rounded-2xl font-bold text-sm shadow-md shadow-red-500/20 hover:bg-[#c81418] transition-all flex items-center justify-center gap-2"
+                          >
+                            Accepter cette livraison <ArrowRight className="w-4 h-4" />
+                          </button>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: WALLET */}
+            {activeTab === "wallet" && (
+              <div className="space-y-6">
+                {/* Balance Card */}
+                <div className="bg-gradient-to-br from-gray-900 to-black p-8 rounded-3xl text-white shadow-2xl relative overflow-hidden">
+                  <span className="text-xs font-bold uppercase tracking-wider text-white/60">Solde disponible Wallet</span>
+                  <h2 className="text-4xl md:text-5xl font-black mt-2 mb-6">
+                    {Number(wallet?.balance || 0).toLocaleString()} FCFA
+                  </h2>
+                  <div className="flex flex-wrap gap-4 text-sm font-semibold">
+                    <span className="bg-white/10 px-4 py-2 rounded-full border border-white/10">Devise : FCFA</span>
+                    <span className="bg-white/10 px-4 py-2 rounded-full border border-white/10">Statut : Actif</span>
                   </div>
                 </div>
-              )}
 
-              {/* Available Pool Deliveries */}
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-black text-gray-900 dark:text-white">Courses Disponibles ({availableDeliveries.length})</h2>
-                  <button onClick={loadData} className="text-xs text-gray-500 hover:text-gray-900 dark:hover:text-white flex items-center gap-1 font-bold">
-                    <RefreshCw className="w-3.5 h-3.5" /> Actualiser
-                  </button>
+                {/* Withdrawal Form */}
+                <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
+                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-4">Demander un retrait vers Mobile Money</h3>
+                  <form onSubmit={handleWithdraw} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Montant (FCFA)</label>
+                        <input
+                          type="number"
+                          required
+                          min={500}
+                          value={withdrawAmount}
+                          onChange={(e) => setWithdrawAmount(e.target.value)}
+                          placeholder="Ex: 5000"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Méthode de retrait</label>
+                        <select
+                          value={withdrawMethod}
+                          onChange={(e) => setWithdrawMethod(e.target.value)}
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm"
+                        >
+                          <option value="WAVE">Wave Senegal / Côte d&apos;Ivoire</option>
+                          <option value="MTN_MONEY">MTN Mobile Money</option>
+                          <option value="ORANGE_MONEY">Orange Money</option>
+                          <option value="MOOV_MONEY">Moov Money</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">N° Téléphone Récepteur</label>
+                        <input
+                          type="tel"
+                          required
+                          value={withdrawPhone}
+                          onChange={(e) => setWithdrawPhone(e.target.value)}
+                          placeholder="+2250700000000"
+                          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={actionLoading}
+                      className="px-6 py-3.5 bg-[#E8181B] text-white rounded-xl font-bold text-sm shadow-md shadow-red-500/20 hover:bg-[#c81418] transition-all"
+                    >
+                      Confirmer la demande de retrait
+                    </button>
+                  </form>
                 </div>
 
-                {availableDeliveries.length === 0 ? (
-                  <div className="bg-white dark:bg-[#1A1A1A] p-12 rounded-3xl text-center border border-gray-100 dark:border-[#2D2D2D]">
-                    <div className="text-5xl mb-4">🏍️</div>
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white">Aucune course disponible</h3>
-                    <p className="text-gray-500 text-sm mt-1">Les nouvelles demandes de livraison apparaîtront ici automatiquement.</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {availableDeliveries.map((order: any) => (
-                      <div key={order.id} className="bg-white dark:bg-[#1A1A1A] p-5 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
-                        <div className="flex justify-between items-start mb-3">
+                {/* Transactions History */}
+                <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
+                  <h3 className="text-lg font-black text-gray-900 dark:text-white mb-4">Historique des Transactions</h3>
+                  {wallet?.transactions?.length === 0 ? (
+                    <p className="text-gray-500 text-sm italic py-4">Aucune transaction enregistrée.</p>
+                  ) : (
+                    <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
+                      {wallet?.transactions?.map((t: any) => (
+                        <div key={t.id} className="py-3 flex justify-between items-center text-sm">
                           <div>
-                            <span className="font-bold text-xs text-gray-400">Commande #{order.orderNumber}</span>
-                            <h3 className="font-black text-lg text-gray-900 dark:text-white">{order.restaurant?.name}</h3>
+                            <p className="font-bold text-gray-900 dark:text-white">{t.description}</p>
+                            <p className="text-xs text-gray-400">{new Date(t.createdAt).toLocaleDateString("fr-FR")}</p>
                           </div>
-                          <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-bold text-sm rounded-full">
-                            +1 000 FCFA
+                          <span className={`font-black ${t.type === "WITHDRAWAL" ? "text-red-500" : "text-green-500"}`}>
+                            {t.type === "WITHDRAWAL" ? "-" : "+"}{Number(t.amount).toLocaleString()} FCFA
                           </span>
                         </div>
-
-                        <p className="text-xs text-gray-500 mb-4 flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5" /> {order.restaurant?.address}, {order.restaurant?.city}
-                        </p>
-
-                        <button
-                          onClick={() => acceptDelivery(order.id)}
-                          disabled={actionLoading}
-                          className="w-full py-3 bg-[#E8181B] text-white rounded-2xl font-bold text-sm shadow-md hover:bg-[#c81418] transition-all flex items-center justify-center gap-2"
-                        >
-                          Accepter cette livraison <ArrowRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: WALLET */}
-          {activeTab === "wallet" && (
-            <div className="space-y-6">
-              {/* Balance Card */}
-              <div className="bg-gradient-to-br from-gray-900 to-black p-8 rounded-3xl text-white shadow-2xl relative overflow-hidden">
-                <span className="text-xs font-bold uppercase tracking-wider text-white/60">Solde disponible Wallet</span>
-                <h2 className="text-4xl md:text-5xl font-black mt-2 mb-6">{Number(wallet?.balance || 0).toLocaleString()} FCFA</h2>
-                <div className="flex flex-wrap gap-4 text-sm font-semibold">
-                  <span className="bg-white/10 px-4 py-2 rounded-full border border-white/10">Devise : FCFA</span>
-                  <span className="bg-white/10 px-4 py-2 rounded-full border border-white/10">Statut : Actif</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
+            )}
 
-              {/* Withdrawal Form */}
-              <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
-                <h3 className="text-lg font-black text-gray-900 dark:text-white mb-4">Demander un retrait vers Mobile Money</h3>
-                <form onSubmit={handleWithdraw} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Montant (FCFA)</label>
-                      <input
-                        type="number"
-                        required
-                        min={500}
-                        value={withdrawAmount}
-                        onChange={(e) => setWithdrawAmount(e.target.value)}
-                        placeholder="Ex: 5000"
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">Méthode de retrait</label>
-                      <select
-                        value={withdrawMethod}
-                        onChange={(e) => setWithdrawMethod(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm"
+            {/* TAB 3: PROFILE KYC */}
+            {activeTab === "profile" && (
+              <div className="bg-white dark:bg-[#1A1A1A] p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] space-y-6">
+                <h2 className="text-2xl font-black text-gray-900 dark:text-white">Dossier de Vérification KYC</h2>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-xs font-bold text-gray-400 uppercase">Moyen de transport</label>
+                    <p className="font-bold text-gray-900 dark:text-white text-lg mt-1">{profile?.vehicleType}</p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-400 uppercase">Immatriculation</label>
+                    <p className="font-bold text-gray-900 dark:text-white text-lg mt-1">
+                      {profile?.registrationNumber || "Non renseigné"}
+                    </p>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-gray-400 uppercase">
+                      Carte Nationale d&apos;Identité / Passeport
+                    </label>
+                    {profile?.identityCardUrl ? (
+                      <a
+                        href={profile.identityCardUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#E8181B] font-bold text-sm underline flex items-center gap-1 mt-1"
                       >
-                        <option value="WAVE">Wave Senegal / Côte d&apos;Ivoire</option>
-                        <option value="MTN_MONEY">MTN Mobile Money</option>
-                        <option value="ORANGE_MONEY">Orange Money</option>
-                        <option value="MOOV_MONEY">Moov Money</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase mb-1">N° Téléphone Récepteur</label>
-                      <input
-                        type="tel"
-                        required
-                        value={withdrawPhone}
-                        onChange={(e) => setWithdrawPhone(e.target.value)}
-                        placeholder="+2250700000000"
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm"
-                      />
-                    </div>
+                        Voir le document <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    ) : (
+                      <p className="text-gray-400 italic text-sm">Non fourni</p>
+                    )}
                   </div>
-
-                  <button
-                    type="submit"
-                    disabled={actionLoading}
-                    className="px-6 py-3 bg-[#E8181B] text-white rounded-xl font-bold text-sm shadow-md hover:bg-[#c81418] transition-all"
-                  >
-                    Confirmer la demande de retrait
-                  </button>
-                </form>
-              </div>
-
-              {/* Transactions History */}
-              <div className="bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
-                <h3 className="text-lg font-black text-gray-900 dark:text-white mb-4">Historique des Transactions</h3>
-                {wallet?.transactions?.length === 0 ? (
-                  <p className="text-gray-500 text-sm italic py-4">Aucune transaction enregistrée.</p>
-                ) : (
-                  <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
-                    {wallet?.transactions?.map((t: any) => (
-                      <div key={t.id} className="py-3 flex justify-between items-center text-sm">
-                        <div>
-                          <p className="font-bold text-gray-900 dark:text-white">{t.description}</p>
-                          <p className="text-xs text-gray-400">{new Date(t.createdAt).toLocaleDateString("fr-FR")}</p>
-                        </div>
-                        <span className={`font-black ${t.type === "WITHDRAWAL" ? "text-red-500" : "text-green-500"}`}>
-                          {t.type === "WITHDRAWAL" ? "-" : "+"}{Number(t.amount).toLocaleString()} FCFA
-                        </span>
-                      </div>
-                    ))}
+                  <div>
+                    <label className="block text-xs font-bold text-gray-400 uppercase">Permis de conduire</label>
+                    {profile?.drivingLicenseUrl ? (
+                      <a
+                        href={profile.drivingLicenseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#E8181B] font-bold text-sm underline flex items-center gap-1 mt-1"
+                      >
+                        Voir le document <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    ) : (
+                      <p className="text-gray-400 italic text-sm">Non fourni</p>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: PROFILE KYC */}
-          {activeTab === "profile" && (
-            <div className="bg-white dark:bg-[#1A1A1A] p-8 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] space-y-6">
-              <h2 className="text-2xl font-black text-gray-900 dark:text-white">Dossier de Vérification KYC</h2>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase">Moyen de transport</label>
-                  <p className="font-bold text-gray-900 dark:text-white text-lg mt-1">{profile?.vehicleType}</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase">Immatriculation</label>
-                  <p className="font-bold text-gray-900 dark:text-white text-lg mt-1">{profile?.registrationNumber || "Non renseigné"}</p>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase">Carte Nationale d&apos;Identité / Passeport</label>
-                  {profile?.identityCardUrl ? (
-                    <a href={profile.identityCardUrl} target="_blank" rel="noopener noreferrer" className="text-[#E8181B] font-bold text-sm underline flex items-center gap-1 mt-1">
-                      Voir le document <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  ) : (
-                    <p className="text-gray-400 italic text-sm">Non fourni</p>
-                  )}
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400 uppercase">Permis de conduire</label>
-                  {profile?.drivingLicenseUrl ? (
-                    <a href={profile.drivingLicenseUrl} target="_blank" rel="noopener noreferrer" className="text-[#E8181B] font-bold text-sm underline flex items-center gap-1 mt-1">
-                      Voir le document <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  ) : (
-                    <p className="text-gray-400 italic text-sm">Non fourni</p>
-                  )}
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </main>
       </div>
     </ProtectedRoute>
