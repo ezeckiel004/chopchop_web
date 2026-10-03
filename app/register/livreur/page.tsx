@@ -61,6 +61,16 @@ export default function RegisterDriverPage() {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-lg">
+        {/* Partner Choice Switcher */}
+        <div className="bg-gray-200 dark:bg-[#1A1A1A] p-1.5 rounded-2xl flex gap-2 mb-6 border border-gray-200 dark:border-[#2D2D2D]">
+          <Link href="/register" className="flex-1 py-2.5 text-center rounded-xl font-bold text-xs text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all flex items-center justify-center gap-1.5">
+            🏪 Restaurant Partenaire
+          </Link>
+          <Link href="/register/livreur" className="flex-1 py-2.5 text-center rounded-xl font-bold text-xs bg-white dark:bg-[#2D2D2D] text-gray-900 dark:text-white shadow-sm flex items-center justify-center gap-1.5">
+            🚀 Livreur Partenaire
+          </Link>
+        </div>
+
         <div className="bg-white dark:bg-[#1A1A1A] py-8 px-6 shadow-2xl rounded-3xl border border-gray-100 dark:border-[#2D2D2D]">
           {success ? (
             <div className="text-center py-8 space-y-4">

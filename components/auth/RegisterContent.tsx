@@ -185,6 +185,16 @@ export default function RegisterContent() {
         </p>
       </div>
 
+      {/* Partner Choice Switcher */}
+      <div className="bg-gray-100 dark:bg-[#1A1A1A] p-1.5 rounded-2xl flex flex-col sm:flex-row gap-2 mb-8 border border-gray-200 dark:border-[#2D2D2D]">
+        <Link href="/register" className="flex-1 py-3 text-center rounded-xl font-bold text-sm bg-white dark:bg-[#2D2D2D] text-gray-900 dark:text-white shadow-sm flex items-center justify-center gap-2">
+          <Store className="w-4 h-4 text-[#E8181B]" /> Devenir Restaurant Partenaire
+        </Link>
+        <Link href="/register/livreur" className="flex-1 py-3 text-center rounded-xl font-bold text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-all flex items-center justify-center gap-2">
+          🚀 Devenir Livreur Partenaire
+        </Link>
+      </div>
+
       {/* Progress Bar */}
       <div className="flex justify-between items-center mb-8 relative">
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-gray-200 dark:bg-gray-800 rounded-full z-0"></div>
