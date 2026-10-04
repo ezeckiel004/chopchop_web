@@ -713,9 +713,10 @@ export default function DriverDashboardPage() {
                           className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm"
                         >
                           <option value="WAVE">Wave Senegal / Côte d&apos;Ivoire</option>
-                          <option value="MTN_MONEY">MTN Mobile Money</option>
+                          <option value="MTN_MONEY">MTN Mobile Money (Bénin / CI)</option>
+                          <option value="MOOV_MONEY">Moov Money (Bénin / CI)</option>
+                          <option value="CELTIIS_MONEY">Celtiis Cash (Bénin)</option>
                           <option value="ORANGE_MONEY">Orange Money</option>
-                          <option value="MOOV_MONEY">Moov Money</option>
                         </select>
                       </div>
                       <div>

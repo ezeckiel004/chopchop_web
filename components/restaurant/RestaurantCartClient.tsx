@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle } from "lucide-react";
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
@@ -33,6 +33,15 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const [orderNumber, setOrderNumber] = useState('');
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
+  // Payment Modal States
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [createdOrder, setCreatedOrder] = useState<any>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'MTN_MONEY' | 'MOOV_MONEY' | 'CELTIIS_MONEY' | 'ORANGE_MONEY' | 'WAVE' | 'CARD' | 'CASH'>('MTN_MONEY');
+  const [paymentPhone, setPaymentPhone] = useState('');
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [providerLink, setProviderLink] = useState<string | null>(null);
+  const [paymentFeedback, setPaymentFeedback] = useState<string | null>(null);
+
   const { isAuthenticated, accessToken, user } = useAuthStore();
 
   const handleCheckout = async () => {
@@ -44,26 +53,60 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
 
     setIsCheckout(true);
     try {
-      const data = await api.post<{ order: { orderNumber: string } }>(`/restaurants/${slug}/orders`, {
+      const data = await api.post<{ order: { id: string; orderNumber: string } }>(`/restaurants/${slug}/orders`, {
         customerId: user?.id,
         customerName: user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : 'Client',
         items: items.map(i => ({ ...i, note: i.note || undefined })),
         totalAmount: finalTotal,
         orderMode: deliveryMode,
-        paymentMethod: 'MOBILE_MONEY',
+        paymentMethod: selectedPaymentMethod,
       });
 
       if (data.order?.orderNumber) {
+        setCreatedOrder(data.order);
         setOrderNumber(data.order.orderNumber);
-        setCheckoutSuccess(true);
-        clearCart();
+        setPaymentPhone((user as any)?.phone || '');
+        setPaymentModalOpen(true);
       } else {
         alert("Erreur lors de la validation de la commande");
       }
-    } catch (e) {
-      alert("Erreur réseau");
+    } catch (e: any) {
+      alert(e.message || "Erreur réseau");
     } finally {
       setIsCheckout(false);
+    }
+  };
+
+  const handleConfirmPayment = async () => {
+    if (!createdOrder) return;
+    setPaymentLoading(true);
+    setPaymentFeedback(null);
+    setProviderLink(null);
+
+    try {
+      const res = await api.post<any>('/payment/init', {
+        orderId: createdOrder.id,
+        amount: finalTotal,
+        method: selectedPaymentMethod,
+        phoneNumber: paymentPhone || (user as any)?.phone || '',
+      });
+
+      if (res.providerLink) {
+        setProviderLink(res.providerLink);
+        window.open(res.providerLink, '_blank');
+      }
+
+      setPaymentFeedback(res.message || 'Paiement initié avec succès.');
+
+      setTimeout(() => {
+        setPaymentModalOpen(false);
+        setCheckoutSuccess(true);
+        clearCart();
+      }, 2000);
+    } catch (err: any) {
+      setPaymentFeedback(err.message || 'Échec de la tentative de paiement.');
+    } finally {
+      setPaymentLoading(false);
     }
   };
 
@@ -472,6 +515,103 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                   onSuccess={() => setAuthModalOpen(false)}
                   reason="Connectez-vous pour valider votre commande"
                 />
+
+                {/* SebPay Payment Modal */}
+                {paymentModalOpen && createdOrder && (
+                  <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+                    <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 dark:border-[#2D2D2D] relative animate-in fade-in zoom-in duration-200">
+                      <button
+                        onClick={() => setPaymentModalOpen(false)}
+                        className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-white"
+                      >
+                        <X size={20} />
+                      </button>
+
+                      <h3 className="font-extrabold text-xl text-gray-900 dark:text-white mb-1">
+                        Paiement de la Commande
+                      </h3>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+                        Commande <strong style={{ color: themeColor }}>#{createdOrder.orderNumber}</strong> • Total : <strong className="text-gray-900 dark:text-white">{finalTotal.toLocaleString("fr-FR")} FCFA</strong>
+                      </p>
+
+                      {paymentFeedback && (
+                        <div className={`p-3.5 mb-4 rounded-xl text-xs font-semibold ${
+                          paymentFeedback.includes('échec') || paymentFeedback.includes('Erreur')
+                            ? 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400 border border-red-200'
+                            : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 border border-green-200'
+                        }`}>
+                          {paymentFeedback}
+                        </div>
+                      )}
+
+                      {providerLink && (
+                        <a
+                          href={providerLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block w-full py-3 mb-4 text-center font-bold text-sm bg-blue-600 text-white rounded-xl shadow-md hover:bg-blue-700 transition-colors"
+                        >
+                          🌐 Ouvrir l&apos;application de paiement
+                        </a>
+                      )}
+
+                      <div className="space-y-3 mb-4">
+                        <label className="block text-xs font-bold uppercase text-gray-500">Moyen de paiement</label>
+                        <div className="grid grid-cols-2 gap-2">
+                          {[
+                            { id: 'MTN_MONEY', label: 'MTN MoMo', icon: '📱' },
+                            { id: 'MOOV_MONEY', label: 'Moov Money', icon: '📱' },
+                            { id: 'CELTIIS_MONEY', label: 'Celtiis Cash', icon: '📱' },
+                            { id: 'WAVE', label: 'Wave', icon: '🌊' },
+                            { id: 'ORANGE_MONEY', label: 'Orange Money', icon: '📱' },
+                            { id: 'CARD', label: 'Carte Bancaire', icon: '💳' },
+                            { id: 'CASH', label: 'Espèces', icon: '💵' },
+                          ].map((m) => (
+                            <button
+                              key={m.id}
+                              type="button"
+                              onClick={() => setSelectedPaymentMethod(m.id as any)}
+                              className={`p-3 rounded-xl border-2 text-left font-bold text-xs flex items-center gap-2 transition-all ${
+                                selectedPaymentMethod === m.id
+                                  ? 'border-[#E8181B] bg-red-50/50 dark:bg-red-950/20 text-[#E8181B]'
+                                  : 'border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300'
+                              }`}
+                            >
+                              <span>{m.icon}</span>
+                              <span>{m.label}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {selectedPaymentMethod !== 'CASH' && selectedPaymentMethod !== 'CARD' && (
+                        <div className="mb-5">
+                          <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Numéro de téléphone Mobile Money</label>
+                          <input
+                            type="tel"
+                            value={paymentPhone}
+                            onChange={(e) => setPaymentPhone(e.target.value)}
+                            placeholder="22997000000"
+                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm outline-none"
+                          />
+                        </div>
+                      )}
+
+                      <button
+                        onClick={handleConfirmPayment}
+                        disabled={paymentLoading}
+                        className="w-full py-3.5 text-white rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                        style={{ backgroundColor: themeColor }}
+                      >
+                        {paymentLoading ? (
+                          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                        ) : (
+                          'Confirmer et Payer'
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 <p className="text-[12px] text-gray-500 dark:text-gray-400 text-center mt-3">
                   🔒 Paiement sécurisé · Mobile Money · Carte
