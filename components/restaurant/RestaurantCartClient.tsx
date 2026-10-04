@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
@@ -15,6 +16,7 @@ const deliveryOptions = [
 ];
 
 export default function RestaurantCartClient({ slug }: { slug: string }) {
+  const router = useRouter();
   const [restaurant, setRestaurant] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -39,6 +41,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<'MTN_MONEY' | 'MOOV_MONEY' | 'CELTIIS_MONEY' | 'ORANGE_MONEY' | 'WAVE' | 'CARD' | 'CASH'>('MTN_MONEY');
   const [paymentPhone, setPaymentPhone] = useState('');
   const [paymentLoading, setPaymentLoading] = useState(false);
+  const [pollingActive, setPollingActive] = useState(false);
   const [providerLink, setProviderLink] = useState<string | null>(null);
   const [paymentFeedback, setPaymentFeedback] = useState<string | null>(null);
 
@@ -96,13 +99,49 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
         window.open(res.providerLink, '_blank');
       }
 
-      setPaymentFeedback(res.message || 'Paiement initié avec succès.');
+      setPaymentFeedback(res.message || 'Paiement initié (50 FCFA Mode Test). Vérification en cours...');
 
-      setTimeout(() => {
-        setPaymentModalOpen(false);
-        setCheckoutSuccess(true);
+      if (selectedPaymentMethod === 'CASH') {
         clearCart();
-      }, 2000);
+        setTimeout(() => {
+          setPaymentModalOpen(false);
+          router.push('/compte/commandes');
+        }, 1500);
+        return;
+      }
+
+      // Auto-poll verification every 3s for up to 45s
+      setPollingActive(true);
+      let attempts = 0;
+      const interval = setInterval(async () => {
+        attempts++;
+        try {
+          const verifyRes = await api.get<any>(`/payment/verify/${createdOrder.id}`);
+          if (verifyRes.status === 'PAID' || verifyRes.status === 'APPROVED') {
+            clearInterval(interval);
+            setPollingActive(false);
+            setPaymentFeedback('✓ Paiement validé avec succès (50 FCFA) ! Redirection...');
+            clearCart();
+            setTimeout(() => {
+              setPaymentModalOpen(false);
+              router.push('/compte/commandes');
+            }, 1800);
+          } else if (verifyRes.status === 'FAILED') {
+            clearInterval(interval);
+            setPollingActive(false);
+            setPaymentFeedback('❌ Le paiement a été refusé ou a échoué. Vous pouvez réessayer.');
+          } else if (attempts >= 15) {
+            clearInterval(interval);
+            setPollingActive(false);
+            setPaymentFeedback('⏳ Demande en attente. Suivez son évolution sur votre Dashboard.');
+          }
+        } catch (err) {
+          if (attempts >= 15) {
+            clearInterval(interval);
+            setPollingActive(false);
+          }
+        }
+      }, 3000);
     } catch (err: any) {
       setPaymentFeedback(err.message || 'Échec de la tentative de paiement.');
     } finally {
@@ -597,18 +636,35 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                         </div>
                       )}
 
-                      <button
-                        onClick={handleConfirmPayment}
-                        disabled={paymentLoading}
-                        className="w-full py-3.5 text-white rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-                        style={{ backgroundColor: themeColor }}
-                      >
-                        {paymentLoading ? (
-                          <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        ) : (
-                          'Confirmer et Payer'
-                        )}
-                      </button>
+                      <div className="space-y-2 mt-4">
+                        <button
+                          onClick={handleConfirmPayment}
+                          disabled={paymentLoading || pollingActive}
+                          className="w-full py-3.5 text-white rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+                          style={{ backgroundColor: themeColor }}
+                        >
+                          {paymentLoading || pollingActive ? (
+                            <>
+                              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                              <span>{pollingActive ? "Vérification automatique en cours..." : "Initialisation..."}</span>
+                            </>
+                          ) : (
+                            'Confirmer et Payer (50 FCFA Mode Test)'
+                          )}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPaymentModalOpen(false);
+                            clearCart();
+                            router.push('/compte/commandes');
+                          }}
+                          className="w-full py-3 bg-gray-100 dark:bg-[#2D2D2D] hover:bg-gray-200 text-gray-700 dark:text-gray-200 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+                        >
+                          <span>📊 Suivre la commande sur mon Dashboard</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
                 )}

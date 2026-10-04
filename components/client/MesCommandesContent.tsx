@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   ShoppingBag, Clock, CheckCircle2, Bike, Package,
-  UtensilsCrossed, Eye, X, RefreshCw, AlertCircle
+  UtensilsCrossed, Eye, X, RefreshCw, AlertCircle, CreditCard, ExternalLink
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
@@ -31,6 +31,8 @@ interface Order {
   status: OrderStatus;
   orderMode: OrderMode;
   totalAmount: number;
+  paymentStatus: "PENDING" | "PAID" | "FAILED";
+  paymentMethod?: string;
   createdAt: string;
   items: { id: string; productNameSnapshot: string; quantity: number; unitPriceSnapshot: number }[];
   restaurant?: { name: string; slug: string; logoUrl?: string };
@@ -56,7 +58,6 @@ function StatusTracker({ status }: { status: OrderStatus }) {
   return (
     <div className="flex items-center gap-1 w-full">
       {steps.map((step, i) => {
-        // compute done properly
         const stepNum = STATUS_CONFIG[step.key as OrderStatus]?.step ?? 0;
         const isDone = currentStep > stepNum;
         const isActive = currentStep === stepNum;
@@ -90,10 +91,18 @@ function StatusTracker({ status }: { status: OrderStatus }) {
 }
 
 export default function MesCommandesContent() {
-  const { accessToken } = useAuthStore();
+  const { accessToken, user } = useAuthStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Order | null>(null);
+
+  // Payment modal state for dashboard retries
+  const [payModalOrder, setPayModalOrder] = useState<Order | null>(null);
+  const [payMethod, setPayMethod] = useState<string>("MTN_MONEY");
+  const [payPhone, setPayPhone] = useState<string>("");
+  const [payLoading, setPayLoading] = useState(false);
+  const [payFeedback, setPayFeedback] = useState<string | null>(null);
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
   const fetchOrders = useCallback(async () => {
     if (!accessToken) return;
@@ -106,13 +115,67 @@ export default function MesCommandesContent() {
 
   useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
-  // Poll toutes les 15s pour les commandes actives
+  // Poll active orders every 10 seconds
   useEffect(() => {
     const hasActive = orders.some(o => ["PENDING", "PREPARING", "READY"].includes(o.status));
     if (!hasActive) return;
-    const id = setInterval(fetchOrders, 15000);
+    const id = setInterval(fetchOrders, 10000);
     return () => clearInterval(id);
   }, [orders, fetchOrders]);
+
+  const handleVerifyPayment = async (orderId: string) => {
+    setVerifyingId(orderId);
+    try {
+      const res = await api.get<any>(`/payment/verify/${orderId}`);
+      await fetchOrders();
+      alert(`Statut du paiement : ${res.status === 'PAID' || res.status === 'APPROVED' ? 'Paiement confirmé avec succès ! ✅' : res.message || 'Paiement toujours en attente'}`);
+    } catch (err: any) {
+      alert(err.message || 'Erreur lors de la vérification.');
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
+  const handleInitiatePay = async () => {
+    if (!payModalOrder) return;
+    setPayLoading(true);
+    setPayFeedback(null);
+
+    try {
+      const res = await api.post<any>('/payment/init', {
+        orderId: payModalOrder.id,
+        amount: 50,
+        method: payMethod,
+        phoneNumber: payPhone || (user as any)?.phone || '',
+      });
+
+      if (res.providerLink) {
+        window.open(res.providerLink, '_blank');
+      }
+
+      setPayFeedback(res.message || 'Paiement initié (50 FCFA Mode Test). Vérification en cours...');
+
+      // Auto poll for 15s
+      let attempts = 0;
+      const interval = setInterval(async () => {
+        attempts++;
+        const verify = await api.get<any>(`/payment/verify/${payModalOrder.id}`);
+        if (verify.status === 'PAID' || verify.status === 'APPROVED') {
+          clearInterval(interval);
+          setPayFeedback('✓ Paiement validé avec succès ! (50 FCFA)');
+          fetchOrders();
+          setTimeout(() => setPayModalOrder(null), 2000);
+        } else if (attempts >= 5) {
+          clearInterval(interval);
+          fetchOrders();
+        }
+      }, 3000);
+    } catch (e: any) {
+      setPayFeedback(e.message || 'Échec de l\'initialisation du paiement');
+    } finally {
+      setPayLoading(false);
+    }
+  };
 
   const activeOrders = orders.filter(o => ["PENDING", "PREPARING", "READY"].includes(o.status));
   const pastOrders = orders.filter(o => !["PENDING", "PREPARING", "READY"].includes(o.status));
@@ -122,9 +185,14 @@ export default function MesCommandesContent() {
       <div className="max-w-3xl mx-auto">
 
         <div className="flex items-center justify-between mb-6">
-          <h1 className="font-['Barlow_Condensed',sans-serif] font-black text-3xl md:text-4xl uppercase tracking-tight text-gray-900 dark:text-white">
-            Mes commandes
-          </h1>
+          <div>
+            <h1 className="font-['Barlow_Condensed',sans-serif] font-black text-3xl md:text-4xl uppercase tracking-tight text-gray-900 dark:text-white">
+              Mes commandes
+            </h1>
+            <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">
+              Suivez l&apos;évolution de vos livraisons et validez vos paiements Mobile Money.
+            </p>
+          </div>
           <button
             onClick={() => { setLoading(true); fetchOrders(); }}
             className="p-2.5 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-white dark:bg-[#1A1A1A] text-gray-500 hover:text-[#E8181B] hover:border-red-300 transition-all"
@@ -163,9 +231,11 @@ export default function MesCommandesContent() {
                   {activeOrders.map(order => {
                     const cfg = STATUS_CONFIG[order.status];
                     const modeCfg = order.orderMode ? MODE_CONFIG[order.orderMode] : null;
+                    const isPaid = order.paymentStatus === 'PAID';
+                    const isFailed = order.paymentStatus === 'FAILED';
+
                     return (
                       <div key={order.id} className={`bg-white dark:bg-[#1A1A1A] rounded-2xl border-2 ${cfg.border} shadow-sm overflow-hidden`}>
-                        {/* Status bar */}
                         <div className={`h-1.5 w-full ${
                           order.status === "PENDING" ? "bg-amber-400" :
                           order.status === "PREPARING" ? "bg-blue-500 animate-pulse" :
@@ -174,8 +244,19 @@ export default function MesCommandesContent() {
                         <div className="p-5">
                           <div className="flex items-start justify-between gap-3 mb-4">
                             <div>
-                              <div className="font-['Barlow_Condensed',sans-serif] font-black text-xl text-gray-900 dark:text-white">
-                                #{order.orderNumber}
+                              <div className="flex items-center gap-2">
+                                <span className="font-['Barlow_Condensed',sans-serif] font-black text-xl text-gray-900 dark:text-white">
+                                  #{order.orderNumber}
+                                </span>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider ${
+                                  isPaid
+                                    ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400'
+                                    : isFailed
+                                    ? 'bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400'
+                                    : 'bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'
+                                }`}>
+                                  {isPaid ? 'Payé ✅' : isFailed ? 'Échoué ❌' : 'En attente ⏳'}
+                                </span>
                               </div>
                               <div className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
                                 {order.restaurant?.name} · {new Date(order.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
@@ -196,12 +277,40 @@ export default function MesCommandesContent() {
                           {/* Progress tracker */}
                           <StatusTracker status={order.status} />
 
-                          <button
-                            onClick={() => setSelected(order)}
-                            className="mt-4 w-full py-2 rounded-xl border border-gray-200 dark:border-[#2D2D2D] text-sm font-semibold text-gray-600 dark:text-gray-400 hover:border-[#E8181B] hover:text-[#E8181B] transition-all flex items-center justify-center gap-2"
-                          >
-                            <Eye size={15} /> Voir les détails
-                          </button>
+                          {/* Action Buttons for Payment */}
+                          <div className="mt-4 flex flex-col sm:flex-row gap-2">
+                            <button
+                              onClick={() => setSelected(order)}
+                              className="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-[#2D2D2D] text-xs font-bold text-gray-600 dark:text-gray-300 hover:border-[#E8181B] hover:text-[#E8181B] transition-all flex items-center justify-center gap-1.5"
+                            >
+                              <Eye size={14} /> Détails
+                            </button>
+
+                            {!isPaid && (
+                              <>
+                                <button
+                                  onClick={() => handleVerifyPayment(order.id)}
+                                  disabled={verifyingId === order.id}
+                                  className="flex-1 py-2.5 rounded-xl bg-gray-100 dark:bg-[#252525] text-gray-800 dark:text-gray-200 hover:bg-gray-200 text-xs font-bold transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                                >
+                                  <RefreshCw size={13} className={verifyingId === order.id ? "animate-spin" : ""} />
+                                  Vérifier le paiement
+                                </button>
+
+                                <button
+                                  onClick={() => {
+                                    setPayModalOrder(order);
+                                    setPayPhone((user as any)?.phone || '');
+                                    setPayFeedback(null);
+                                  }}
+                                  className="flex-1 py-2.5 rounded-xl bg-[#E8181B] text-white hover:bg-[#c81418] text-xs font-black shadow-sm transition-all flex items-center justify-center gap-1.5"
+                                >
+                                  <CreditCard size={14} />
+                                  Payer (50 F Test)
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
@@ -219,6 +328,7 @@ export default function MesCommandesContent() {
                 <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl border border-gray-100 dark:border-[#2D2D2D] overflow-hidden">
                   {pastOrders.map((order, i) => {
                     const cfg = STATUS_CONFIG[order.status];
+                    const isPaid = order.paymentStatus === 'PAID';
                     return (
                       <div
                         key={order.id}
@@ -229,7 +339,12 @@ export default function MesCommandesContent() {
                           {cfg.emoji}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-bold text-sm text-gray-900 dark:text-white">#{order.orderNumber}</div>
+                          <div className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-2">
+                            <span>#{order.orderNumber}</span>
+                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-200 text-gray-600'}`}>
+                              {isPaid ? 'Payé' : 'Non payé'}
+                            </span>
+                          </div>
                           <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
                             {order.restaurant?.name} · {new Date(order.createdAt).toLocaleDateString("fr-FR")}
                           </div>
@@ -251,6 +366,87 @@ export default function MesCommandesContent() {
           </div>
         )}
       </div>
+
+      {/* Payment Retry Modal */}
+      {payModalOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setPayModalOrder(null)}>
+          <div className="bg-white dark:bg-[#1A1A1A] w-full max-w-md rounded-3xl p-6 shadow-2xl border border-gray-100 dark:border-[#2D2D2D] relative" onClick={e => e.stopPropagation()}>
+            <button onClick={() => setPayModalOrder(null)} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-white">
+              <X size={20} />
+            </button>
+
+            <h3 className="font-extrabold text-xl text-gray-900 dark:text-white mb-1">
+              Régler la commande #{payModalOrder.orderNumber}
+            </h3>
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+              Montant réel : {Number(payModalOrder.totalAmount).toLocaleString("fr-FR")} FCFA • <strong className="text-[#E8181B]">Montant test : 50 FCFA</strong>
+            </p>
+
+            {payFeedback && (
+              <div className={`p-3.5 mb-4 rounded-xl text-xs font-semibold ${
+                payFeedback.includes('Échec') || payFeedback.includes('Erreur')
+                  ? 'bg-red-50 text-red-600 border border-red-200'
+                  : 'bg-green-50 text-green-700 border border-green-200'
+              }`}>
+                {payFeedback}
+              </div>
+            )}
+
+            <div className="space-y-3 mb-4">
+              <label className="block text-xs font-bold uppercase text-gray-500">Moyen de paiement</label>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'MTN_MONEY', label: 'MTN MoMo', icon: '📱' },
+                  { id: 'MOOV_MONEY', label: 'Moov Money', icon: '📱' },
+                  { id: 'CELTIIS_MONEY', label: 'Celtiis Cash', icon: '📱' },
+                  { id: 'WAVE', label: 'Wave', icon: '🌊' },
+                  { id: 'ORANGE_MONEY', label: 'Orange Money', icon: '📱' },
+                  { id: 'CARD', label: 'Carte Bancaire', icon: '💳' },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setPayMethod(m.id)}
+                    className={`p-3 rounded-xl border-2 text-left font-bold text-xs flex items-center gap-2 transition-all ${
+                      payMethod === m.id
+                        ? 'border-[#E8181B] bg-red-50/50 dark:bg-red-950/20 text-[#E8181B]'
+                        : 'border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300'
+                    }`}
+                  >
+                    <span>{m.icon}</span>
+                    <span>{m.label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {payMethod !== 'CARD' && (
+              <div className="mb-5">
+                <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Numéro Mobile Money</label>
+                <input
+                  type="tel"
+                  value={payPhone}
+                  onChange={(e) => setPayPhone(e.target.value)}
+                  placeholder="22997000000"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm outline-none"
+                />
+              </div>
+            )}
+
+            <button
+              onClick={handleInitiatePay}
+              disabled={payLoading}
+              className="w-full py-3.5 bg-[#E8181B] text-white rounded-xl font-bold text-sm shadow-lg hover:bg-[#c81418] transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {payLoading ? (
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                'Procéder au Paiement (50 FCFA Test)'
+              )}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Detail modal */}
       {selected && (
