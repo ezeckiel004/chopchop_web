@@ -580,12 +580,24 @@ export default function DriverDashboardPage() {
                               </div>
                             </div>
 
-                            <div className="bg-gray-50 dark:bg-[#111111] p-4 rounded-2xl mb-6 space-y-2 text-sm">
-                              <p className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                                <MapPin className="w-4 h-4 text-[#E8181B]" /> {delivery.order?.address || "Abidjan"}
+                            <div className="bg-gray-50 dark:bg-[#111111] p-4 rounded-2xl mb-6 space-y-2.5 text-sm">
+                              <p className="flex items-start gap-2 text-gray-700 dark:text-gray-300">
+                                <MapPin className="w-4 h-4 text-[#E8181B] shrink-0 mt-0.5" />
+                                <span>
+                                  <strong>Retrait (Restaurant) :</strong> {delivery.order?.restaurant?.name} — {delivery.order?.restaurant?.address}, {delivery.order?.restaurant?.city}
+                                </span>
+                              </p>
+                              <p className="flex items-start gap-2 text-gray-700 dark:text-gray-300">
+                                <MapPin className="w-4 h-4 text-green-500 shrink-0 mt-0.5" />
+                                <span>
+                                  <strong>Livraison chez :</strong> {delivery.order?.deliveryAddress || "Adresse non spécifiée"}
+                                </span>
                               </p>
                               <p className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                                <Phone className="w-4 h-4 text-green-500" /> {delivery.order?.phone || "Non renseigné"}
+                                <Phone className="w-4 h-4 text-blue-500 shrink-0" />
+                                <span>
+                                  <strong>Contact Client :</strong> {delivery.order?.customer?.phone || delivery.order?.customerName || "Non renseigné"}
+                                </span>
                               </p>
                             </div>
 
@@ -654,9 +666,16 @@ export default function DriverDashboardPage() {
                             </span>
                           </div>
 
-                          <p className="text-xs text-gray-500 mb-4 flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-[#E8181B]" /> {order.restaurant?.address}, {order.restaurant?.city}
-                          </p>
+                          <div className="space-y-1.5 text-xs text-gray-500 mb-4">
+                            <p className="flex items-start gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-[#E8181B] shrink-0 mt-0.5" />
+                              <span><strong>Retrait :</strong> {order.restaurant?.address}, {order.restaurant?.city}</span>
+                            </p>
+                            <p className="flex items-start gap-1.5">
+                              <MapPin className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+                              <span><strong>Destination :</strong> {order.deliveryAddress || "Adresse non spécifiée"}</span>
+                            </p>
+                          </div>
 
                           <button
                             onClick={() => acceptDelivery(order.id)}

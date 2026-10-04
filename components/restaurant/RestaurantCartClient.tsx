@@ -23,6 +23,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const { items, updateQty, removeItem, clearCart, updateNote } = useCartStore();
   const total = useCartStore((s) => s.total());
   const [deliveryMode, setDeliveryMode] = useState("emporter");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
@@ -54,6 +55,11 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
       return;
     }
 
+    if (deliveryMode === "livraison" && !deliveryAddress.trim()) {
+      alert("Veuillez renseigner votre adresse de livraison.");
+      return;
+    }
+
     setIsCheckout(true);
     try {
       const data = await api.post<{ order: { id: string; orderNumber: string } }>(`/restaurants/${slug}/orders`, {
@@ -62,6 +68,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
         items: items.map(i => ({ ...i, note: i.note || undefined })),
         totalAmount: finalTotal,
         orderMode: deliveryMode,
+        deliveryAddress: deliveryMode === "livraison" ? deliveryAddress : undefined,
         paymentMethod: selectedPaymentMethod,
       });
 
@@ -352,6 +359,23 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                     </button>
                   ))}
                 </div>
+
+                {deliveryMode === "livraison" && (
+                  <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#2D2D2D] animate-in fade-in duration-200">
+                    <label className="block text-xs font-bold uppercase text-gray-700 dark:text-gray-300 mb-1.5 flex items-center justify-between">
+                      <span>Adresse exacte de livraison</span>
+                      <span className="text-red-500 font-bold">* Requis</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={deliveryAddress}
+                      onChange={(e) => setDeliveryAddress(e.target.value)}
+                      placeholder="Quartier, Rue, N° de maison ou point de repère précis (ex: Cotonou, Cadjehoun, face pharmacie)"
+                      className="w-full px-4 py-3 rounded-2xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm outline-none transition-colors focus:border-[#E8181B]"
+                    />
+                  </div>
+                )}
               </div>
 
               {/* Cart items */}
