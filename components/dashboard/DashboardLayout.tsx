@@ -26,7 +26,8 @@ import {
   Share2,
   ChevronDown,
   Check,
-  MessageCircle
+  MessageCircle,
+  Wallet
 } from "lucide-react";
 
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
@@ -49,6 +50,7 @@ const navItems = [
   { icon: <Gift size={20} />, label: "Fidélité", href: "/dashboard/fidelite", managerOnly: true },
   { icon: <Users size={20} />, label: "Équipe", href: "/dashboard/equipe", managerOnly: false },
   { icon: <BarChart3 size={20} />, label: "Statistiques", href: "/dashboard/statistiques", managerOnly: true },
+  { icon: <Wallet size={20} />, label: "Finances & Solde", href: "/dashboard/finances", managerOnly: true },
   { icon: <CreditCard size={20} />, label: "Abonnement", href: "/dashboard/abonnement", managerOnly: true },
   { icon: <HelpCircle size={20} />, label: "FAQ", href: "/dashboard/faq", managerOnly: true },
   { icon: <Shield size={20} />, label: "Modération", href: "/dashboard/moderation", managerOnly: true },

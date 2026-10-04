@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { TrendingUp, ShoppingBag, Users, Star, ArrowUpRight, ArrowDownRight, Download } from "lucide-react";
+import Link from "next/link";
+import { TrendingUp, ShoppingBag, Users, Star, ArrowUpRight, ArrowDownRight, Download, Wallet } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
+import { useRestaurantStore } from "@/store/restaurant";
 import { api } from "@/lib/api";
 
 function CountUpNum({ value }: { value: string }) {
@@ -13,7 +15,9 @@ export default function StatistiquesContent() {
   const [period, setPeriod] = useState("Semaine");
   const [isExporting, setIsExporting] = useState(false);
   const { accessToken } = useAuthStore();
+  const { restaurantId } = useRestaurantStore();
 
+  const [walletBalance, setWalletBalance] = useState<number>(0);
   const [stats, setStats] = useState({
     revenueToday: 0,
     ordersToday: 0,
@@ -39,17 +43,23 @@ export default function StatistiquesContent() {
         }
       })
       .catch(err => console.error(err));
+
+      api.get<any>('/wallet/me')
+      .then(w => {
+        if (w) setWalletBalance(Number(w.balance || 0));
+      })
+      .catch(err => console.error(err));
     }
-  }, [accessToken]);
+  }, [accessToken, restaurantId]);
 
   const maxOrders = stats.weeklyData.length > 0 ? Math.max(...stats.weeklyData.map((d: any) => d.orders)) : 1;
   const totalWeeklyOrders = stats.weeklyData.reduce((acc: number, d: any) => acc + d.orders, 0);
 
   const kpis = [
+    { label: "Solde Portefeuille Wallet", value: walletBalance.toLocaleString('fr-FR'), suffix: " F", trend: "Solde disponible", up: true, icon: <Wallet size={22} />, color: "text-[#E8181B]", bg: "bg-red-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50", link: "/dashboard/finances" },
     { label: "Chiffre d'affaires du jour", value: stats.revenueToday.toLocaleString('fr-FR'), suffix: " F", trend: "+12.5%", up: true, icon: <TrendingUp size={22} />, color: "text-[#E8181B]", bg: "bg-red-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
     { label: "Commandes du jour", value: stats.ordersToday.toString(), suffix: "", trend: "+8.3%", up: true, icon: <ShoppingBag size={22} />, color: "text-blue-500", bg: "bg-blue-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
-    { label: "Plats Actifs", value: stats.activeProducts.toString(), suffix: "", trend: "+2%", up: true, icon: <Star size={22} />, color: "text-amber-500", bg: "bg-amber-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
-    { label: "Commandes en attente", value: stats.pendingOrders.toString(), suffix: "", trend: "-1", up: false, icon: <Users size={22} />, color: "text-emerald-500", bg: "bg-emerald-50", trendColor: "text-rose-500", trendBg: "bg-rose-50" },
+    { label: "Commandes en attente", value: stats.pendingOrders.toString(), suffix: "", trend: "Actives", up: true, icon: <Users size={22} />, color: "text-emerald-500", bg: "bg-emerald-50", trendColor: "text-emerald-500", trendBg: "bg-emerald-50" },
   ];
 
   const handleExport = () => {
