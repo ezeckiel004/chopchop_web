@@ -11,6 +11,7 @@ export default function FinancesContent() {
   const { restaurantId } = useRestaurantStore();
 
   const [wallet, setWallet] = useState<any>(null);
+  const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Form states
@@ -24,8 +25,12 @@ export default function FinancesContent() {
     if (!accessToken) return;
     setLoading(true);
     try {
-      const data = await api.get<any>("/wallet/me");
-      setWallet(data);
+      const [walletData, ordersData] = await Promise.all([
+        api.get<any>("/wallet/me"),
+        api.get<any[]>("/manager/orders").catch(() => []),
+      ]);
+      setWallet(walletData);
+      setOrders(ordersData || []);
     } catch (e: any) {
       console.error(e);
     } finally {
@@ -84,6 +89,15 @@ export default function FinancesContent() {
     .filter((t: any) => t.type === "WITHDRAWAL")
     .reduce((acc: number, t: any) => acc + Number(t.amount), 0);
 
+  const cashDeliveryOrders = orders.filter(
+    (o: any) => o.orderMode === "DELIVERY" && o.paymentMethod === "CASH" && o.status === "DELIVERED"
+  );
+
+  const totalCashCollected = cashDeliveryOrders.reduce((sum: number, o: any) => {
+    const fee = Number(o.deliveryAssignment?.deliveryFee || 1000);
+    return sum + Math.max(0, Number(o.totalAmount || 0) - fee);
+  }, 0);
+
   return (
     <div className="p-4 md:p-8 overflow-auto h-screen bg-gray-50 dark:bg-[#111111] pb-24">
       {/* Header */}
@@ -123,13 +137,13 @@ export default function FinancesContent() {
       )}
 
       {/* Wallet Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {/* Card 1: Balance */}
         <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-black p-6 rounded-3xl text-white shadow-xl relative overflow-hidden flex flex-col justify-between">
           <div>
             <span className="text-xs font-extrabold uppercase tracking-wider text-white/60">Solde disponible</span>
-            <div className="font-['Barlow_Condensed'] font-black text-4xl sm:text-5xl mt-2 mb-1">
-              {balance.toLocaleString("fr-FR")} <span className="text-2xl text-[#E8181B]">FCFA</span>
+            <div className="font-['Barlow_Condensed'] font-black text-3xl sm:text-4xl mt-2 mb-1">
+              {balance.toLocaleString("fr-FR")} <span className="text-xl text-[#E8181B]">FCFA</span>
             </div>
             <p className="text-xs text-gray-400 mt-1">Disponible immédiatement pour retrait</p>
           </div>
@@ -143,7 +157,7 @@ export default function FinancesContent() {
         <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl border border-gray-100 dark:border-[#2D2D2D] shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-center mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Chiffre d&apos;affaires encaissé</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">CA Payé en ligne</span>
               <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center">
                 <ArrowDownLeft size={20} />
               </div>
@@ -153,15 +167,35 @@ export default function FinancesContent() {
             </div>
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-4 font-medium">
-            Cumul des ventes payées sur ChopChop
+            Cumul des paiements mobiles & cartes
           </p>
         </div>
 
-        {/* Card 3: Total Withdrawals */}
+        {/* Card 3: Cash Deliveries */}
+        <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl border-2 border-amber-300 dark:border-amber-700/60 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="flex justify-between items-center mb-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                Espèces des Livraisons
+              </span>
+              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center text-lg">
+                💵
+              </div>
+            </div>
+            <div className="font-['Barlow_Condensed'] font-black text-3xl sm:text-4xl text-amber-950 dark:text-amber-200 font-mono">
+              {totalCashCollected.toLocaleString("fr-FR")} <span className="text-xl text-amber-600">F</span>
+            </div>
+          </div>
+          <p className="text-xs text-amber-800 dark:text-amber-400 mt-4 font-medium">
+            {cashDeliveryOrders.length} livraison{cashDeliveryOrders.length > 1 ? "s" : ""} en espèces à percevoir auprès des livreurs
+          </p>
+        </div>
+
+        {/* Card 4: Total Withdrawals */}
         <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl border border-gray-100 dark:border-[#2D2D2D] shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex justify-between items-center mb-3">
-              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Retraits Effectués</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Total Retraits</span>
               <div className="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-950/40 text-red-500 flex items-center justify-center">
                 <ArrowUpRight size={20} />
               </div>
@@ -175,6 +209,68 @@ export default function FinancesContent() {
           </p>
         </div>
       </div>
+
+      {/* Cash Remittance Table for Restaurant */}
+      {cashDeliveryOrders.length > 0 && (
+        <div className="bg-white dark:bg-[#1A1A1A] p-6 sm:p-8 rounded-3xl border-2 border-amber-300 dark:border-amber-700/60 shadow-sm mb-8 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 className="font-['Barlow_Condensed'] font-black text-2xl uppercase tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                <span>💵</span> Suivi des Espèces des Commandes Livrées
+              </h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                Ces commandes ont été livrées en espèces. Les livreurs ont encaissé les fonds auprès des clients et doivent vous remettre le montant des plats en main propre.
+              </p>
+            </div>
+            <span className="bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 text-xs font-bold px-3 py-1.5 rounded-full shrink-0">
+              {totalCashCollected.toLocaleString("fr-FR")} FCFA à percevoir
+            </span>
+          </div>
+
+          <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
+            {cashDeliveryOrders.map((o: any) => {
+              const fee = Number(o.deliveryAssignment?.deliveryFee || 1000);
+              const restDue = Math.max(0, Number(o.totalAmount || 0) - fee);
+              const driverUser = o.deliveryAssignment?.driver?.user;
+
+              return (
+                <div key={o.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-gray-900 dark:text-white font-mono">#{o.orderNumber}</span>
+                      <span className="text-xs text-gray-500">• {o.customerName}</span>
+                    </div>
+                    <p className="text-xs text-gray-400 mt-0.5">
+                      Livrée le {new Date(o.createdAt).toLocaleDateString("fr-FR")} à {new Date(o.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                    {driverUser && (
+                      <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-1">
+                        🛵 Livreur : {driverUser.firstName} {driverUser.lastName} {driverUser.phone && `• 📞 ${driverUser.phone}`}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-3 self-end sm:self-center">
+                    <div className="text-right">
+                      <span className="text-xs text-gray-400 block">Montant plats à percevoir :</span>
+                      <span className="text-lg font-black font-mono text-[#E8181B] dark:text-red-400">
+                        {restDue.toLocaleString("fr-FR")} FCFA
+                      </span>
+                    </div>
+                    {driverUser?.phone && (
+                      <a
+                        href={`tel:${driverUser.phone}`}
+                        className="px-3 py-2 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 hover:bg-amber-100 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
+                      >
+                        📞 Contacter le livreur
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Main Content Row: Withdrawal Form & Transactions History */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">

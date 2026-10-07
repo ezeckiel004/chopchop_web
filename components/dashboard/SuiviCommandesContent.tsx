@@ -42,6 +42,16 @@ interface Order {
   paymentMethod: string;
   paymentStatus?: string;
   tableNumber?: number | null;
+  deliveryAssignment?: {
+    id: string;
+    deliveryFee: number;
+    status: string;
+    driver?: {
+      id: string;
+      vehicleType?: string;
+      user: { firstName: string; lastName: string; phone?: string };
+    } | null;
+  } | null;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -639,6 +649,29 @@ export default function SuiviCommandesContent() {
                       <span className="font-semibold truncate">{customerName}</span>
                     </div>
 
+                    {/* Cash on delivery notice if applicable */}
+                    {order.orderMode === "DELIVERY" && order.paymentMethod === "CASH" && (() => {
+                      const fee = Number(order.deliveryAssignment?.deliveryFee || 1000);
+                      const restDue = Math.max(0, Number(order.totalAmount) - fee);
+                      const driverUser = order.deliveryAssignment?.driver?.user;
+
+                      return (
+                        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-2.5 text-xs text-amber-900 dark:text-amber-200">
+                          <div className="flex items-center justify-between font-bold">
+                            <span className="flex items-center gap-1">💵 Espèces à percevoir :</span>
+                            <span className="font-mono text-sm text-[#E8181B] dark:text-red-400 font-black">
+                              {restDue.toLocaleString("fr-FR")} FCFA
+                            </span>
+                          </div>
+                          {driverUser && (
+                            <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1 truncate">
+                              🛵 {driverUser.firstName} {driverUser.lastName} {driverUser.phone && `(${driverUser.phone})`}
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
+
                     {/* Items preview */}
                     <div className="bg-gray-50 dark:bg-[#111111] rounded-xl p-3 border border-gray-100 dark:border-[#2D2D2D]">
                       <ul className="space-y-1">
@@ -779,6 +812,44 @@ export default function SuiviCommandesContent() {
                   </div>
                 </div>
               </div>
+
+              {/* Cash on delivery banner if applicable */}
+              {selectedOrder.orderMode === "DELIVERY" && selectedOrder.paymentMethod === "CASH" && (() => {
+                const fee = Number(selectedOrder.deliveryAssignment?.deliveryFee || 1000);
+                const restDue = Math.max(0, Number(selectedOrder.totalAmount) - fee);
+                const driverUser = selectedOrder.deliveryAssignment?.driver?.user;
+
+                return (
+                  <div className="bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-700/60 rounded-2xl p-4 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
+                        <span>💵</span> Encaissement en espèces & Restitution
+                      </span>
+                      <span className="text-sm font-black font-mono text-[#E8181B] dark:text-red-400">
+                        {restDue.toLocaleString("fr-FR")} FCFA à percevoir
+                      </span>
+                    </div>
+                    <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
+                      Le client règle {Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA en espèces au livreur. Le livreur conserve ses gains de livraison ({fee.toLocaleString("fr-FR")} FCFA) et doit impérativement vous remettre la somme de <strong className="text-amber-950 dark:text-white">{restDue.toLocaleString("fr-FR")} FCFA</strong> pour les plats préparés.
+                    </p>
+                    {driverUser && (
+                      <div className="pt-2 border-t border-amber-200 dark:border-amber-800/40 flex items-center justify-between text-xs">
+                        <span className="font-semibold text-gray-800 dark:text-gray-200">
+                          🛵 Livreur : {driverUser.firstName} {driverUser.lastName}
+                        </span>
+                        {driverUser.phone && (
+                          <a
+                            href={`tel:${driverUser.phone}`}
+                            className="font-bold text-[#E8181B] hover:underline flex items-center gap-1"
+                          >
+                            📞 Appeler ({driverUser.phone})
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* Items */}
               <div>

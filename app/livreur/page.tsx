@@ -87,6 +87,15 @@ export default function DriverDashboardPage() {
   // Cash on delivery confirmation state
   const [cashReceivedOrders, setCashReceivedOrders] = useState<{ [orderId: string]: boolean }>({});
 
+  const cashDeliveries = (profile?.deliveries || []).filter(
+    (d: any) => d.order?.paymentMethod === "CASH" && d.status === "DELIVERED"
+  );
+  const totalCashToRemit = cashDeliveries.reduce(
+    (sum: number, d: any) =>
+      sum + Math.max(0, Number(d.order?.totalAmount || 0) - Number(d.deliveryFee || 1000)),
+    0
+  );
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -733,40 +742,76 @@ export default function DriverDashboardPage() {
                                 </button>
                               )}
 
-                              {delivery.status === "PICKED_UP" && delivery.order?.paymentMethod === "CASH" && (
-                                <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border-2 border-amber-300 dark:border-amber-700/60 rounded-2xl space-y-2.5 w-full">
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-xl">💵</span>
-                                    <span className="text-xs font-black uppercase text-amber-900 dark:text-amber-300">
-                                      Encaissement espèces obligatoire
-                                    </span>
-                                  </div>
-                                  <p className="text-xs text-amber-800 dark:text-amber-400">
-                                    Vous devez impérativement réclamer la somme de{" "}
-                                    <strong className="text-sm font-black text-amber-950 dark:text-white">
-                                      {Number(delivery.order?.totalAmount).toLocaleString("fr-FR")} FCFA
-                                    </strong>{" "}
-                                    en espèces au client à la livraison.
-                                  </p>
+                              {delivery.status === "PICKED_UP" && delivery.order?.paymentMethod === "CASH" && (() => {
+                                const totalAmt = Number(delivery.order?.totalAmount || 0);
+                                const driverFee = Number(delivery.deliveryFee || 1000);
+                                const restaurantDue = Math.max(0, totalAmt - driverFee);
+                                const restName = delivery.order?.restaurant?.name || "le restaurant";
+                                const restPhone = delivery.order?.restaurant?.owner?.phone;
 
-                                  <label className="flex items-center gap-2.5 pt-1.5 cursor-pointer select-none">
-                                    <input
-                                      type="checkbox"
-                                      checked={!!cashReceivedOrders[delivery.orderId]}
-                                      onChange={(e) =>
-                                        setCashReceivedOrders({
-                                          ...cashReceivedOrders,
-                                          [delivery.orderId]: e.target.checked,
-                                        })
-                                      }
-                                      className="w-5 h-5 rounded text-green-600 focus:ring-green-500 cursor-pointer"
-                                    />
-                                    <span className="text-xs font-bold text-gray-900 dark:text-white">
-                                      ✓ Je confirme avoir encaissé {Number(delivery.order?.totalAmount).toLocaleString("fr-FR")} FCFA en espèces
-                                    </span>
-                                  </label>
-                                </div>
-                              )}
+                                return (
+                                  <div className="p-4 bg-amber-50 dark:bg-amber-950/25 border-2 border-amber-300 dark:border-amber-700/60 rounded-2xl space-y-3 w-full">
+                                    <div className="flex items-center gap-2">
+                                      <span className="text-xl">💵</span>
+                                      <span className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300">
+                                        Paiement Espèces — Détail & Restitution au Restaurant
+                                      </span>
+                                    </div>
+
+                                    {/* Breakdown */}
+                                    <div className="bg-white/90 dark:bg-black/40 rounded-xl p-3 border border-amber-200 dark:border-amber-900/40 space-y-1.5 text-xs">
+                                      <div className="flex justify-between items-center text-gray-700 dark:text-gray-300">
+                                        <span>Total à encaisser auprès du client :</span>
+                                        <strong className="text-gray-900 dark:text-white font-mono font-bold">
+                                          {totalAmt.toLocaleString("fr-FR")} FCFA
+                                        </strong>
+                                      </div>
+                                      <div className="flex justify-between items-center text-emerald-700 dark:text-emerald-400">
+                                        <span>Vos gains de livraison (à vous) :</span>
+                                        <strong className="font-mono font-bold">
+                                          +{driverFee.toLocaleString("fr-FR")} FCFA
+                                        </strong>
+                                      </div>
+                                      <div className="border-t border-amber-200 dark:border-amber-800/40 pt-1.5 flex justify-between items-center text-amber-900 dark:text-amber-200 font-bold">
+                                        <span>À rendre impérativement au restaurant :</span>
+                                        <strong className="text-sm font-mono text-[#E8181B] dark:text-red-400 font-black">
+                                          {restaurantDue.toLocaleString("fr-FR")} FCFA
+                                        </strong>
+                                      </div>
+                                    </div>
+
+                                    <div className="text-[11px] text-amber-900 dark:text-amber-200 bg-amber-100/80 dark:bg-amber-900/30 p-2.5 rounded-xl flex items-start gap-2">
+                                      <span className="font-bold text-base leading-none">⚠️</span>
+                                      <div>
+                                        <p className="font-bold mb-0.5">Restitution au restaurant :</p>
+                                        <p>
+                                          Vous devez restituer ces <strong>{restaurantDue.toLocaleString("fr-FR")} FCFA</strong> à <strong>{restName}</strong>
+                                          {restPhone && (
+                                            <span> (Tél gérant : <a href={`tel:${restPhone}`} className="underline font-bold text-amber-950 dark:text-white">{restPhone}</a>)</span>
+                                          )}.
+                                        </p>
+                                      </div>
+                                    </div>
+
+                                    <label className="flex items-start gap-2.5 pt-1 cursor-pointer select-none">
+                                      <input
+                                        type="checkbox"
+                                        checked={!!cashReceivedOrders[delivery.orderId]}
+                                        onChange={(e) =>
+                                          setCashReceivedOrders({
+                                            ...cashReceivedOrders,
+                                            [delivery.orderId]: e.target.checked,
+                                          })
+                                        }
+                                        className="w-5 h-5 mt-0.5 rounded text-green-600 focus:ring-green-500 cursor-pointer"
+                                      />
+                                      <span className="text-xs font-bold text-gray-900 dark:text-white leading-snug">
+                                        ✓ J&apos;ai encaissé {totalAmt.toLocaleString("fr-FR")} F et je m&apos;engage à rendre {restaurantDue.toLocaleString("fr-FR")} F à {restName}
+                                      </span>
+                                    </label>
+                                  </div>
+                                );
+                              })()}
 
                               {delivery.status === "PICKED_UP" && (
                                 <button
@@ -914,17 +959,101 @@ export default function DriverDashboardPage() {
             {/* TAB 2: WALLET */}
             {activeTab === "wallet" && (
               <div className="space-y-6">
-                {/* Balance Card */}
-                <div className="bg-gradient-to-br from-gray-900 to-black p-8 rounded-3xl text-white shadow-2xl relative overflow-hidden">
-                  <span className="text-xs font-bold uppercase tracking-wider text-white/60">Solde disponible Wallet</span>
-                  <h2 className="text-4xl md:text-5xl font-black mt-2 mb-6">
-                    {Number(wallet?.balance || 0).toLocaleString()} FCFA
-                  </h2>
-                  <div className="flex flex-wrap gap-4 text-sm font-semibold">
-                    <span className="bg-white/10 px-4 py-2 rounded-full border border-white/10">Devise : FCFA</span>
-                    <span className="bg-white/10 px-4 py-2 rounded-full border border-white/10">Statut : Actif</span>
+                  {/* Balance Cards Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Card 1: Balance Wallet */}
+                    <div className="bg-gradient-to-br from-gray-900 to-black p-8 rounded-3xl text-white shadow-2xl relative overflow-hidden flex flex-col justify-between">
+                      <div>
+                        <span className="text-xs font-bold uppercase tracking-wider text-white/60">Solde disponible Wallet</span>
+                        <h2 className="text-4xl md:text-5xl font-black mt-2 mb-4">
+                          {Number(wallet?.balance || 0).toLocaleString()} <span className="text-2xl text-[#E8181B]">FCFA</span>
+                        </h2>
+                        <p className="text-xs text-white/70">Vos gains nets de livraison accumulés, retirables par Mobile Money.</p>
+                      </div>
+                      <div className="flex flex-wrap gap-2 text-xs font-semibold mt-6">
+                        <span className="bg-white/10 px-3 py-1.5 rounded-full border border-white/10">Devise : FCFA</span>
+                        <span className="bg-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-full border border-emerald-500/30">Compte Actif</span>
+                      </div>
+                    </div>
+
+                    {/* Card 2: Cash to remit to restaurants */}
+                    <div className="bg-white dark:bg-[#1A1A1A] p-8 rounded-3xl shadow-sm border-2 border-amber-300 dark:border-amber-700/60 relative overflow-hidden flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                            Espèces encaissées (à restituer aux restaurants)
+                          </span>
+                          <span className="text-xl">🏪</span>
+                        </div>
+                        <h2 className="text-4xl md:text-5xl font-black mt-2 mb-2 text-amber-950 dark:text-amber-200 font-mono">
+                          {totalCashToRemit.toLocaleString()} <span className="text-2xl text-amber-600">FCFA</span>
+                        </h2>
+                        <p className="text-xs text-amber-800 dark:text-amber-300">
+                          Montant total en espèces collecté auprès des clients qui doit être remis aux restaurants pour le paiement des plats.
+                        </p>
+                      </div>
+                      <div className="mt-4 pt-3 border-t border-amber-200 dark:border-amber-800/40 text-xs font-medium text-gray-500 dark:text-gray-400">
+                        {cashDeliveries.length} livraison{cashDeliveries.length > 1 ? "s" : ""} en espèces effectuée{cashDeliveries.length > 1 ? "s" : ""}
+                      </div>
+                    </div>
                   </div>
-                </div>
+
+                  {/* Cash Remittance Breakdown List if any */}
+                  {cashDeliveries.length > 0 && (
+                    <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-amber-200 dark:border-amber-800/50 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+                          <span>💵</span> Détail des espèces à restituer par restaurant
+                        </h3>
+                        <span className="text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 px-3 py-1 rounded-full">
+                          Restitution obligatoire
+                        </span>
+                      </div>
+
+                      <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
+                        {cashDeliveries.map((del: any) => {
+                          const total = Number(del.order?.totalAmount || 0);
+                          const fee = Number(del.deliveryFee || 1000);
+                          const restDue = Math.max(0, total - fee);
+                          const rest = del.order?.restaurant;
+                          const restPhone = rest?.owner?.phone;
+
+                          return (
+                            <div key={del.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                              <div>
+                                <p className="font-bold text-gray-900 dark:text-white">
+                                  {rest?.name || "Restaurant"} — <span className="text-xs font-mono font-medium text-gray-500">#{del.order?.orderNumber}</span>
+                                </p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                  {rest?.address}, {rest?.city} {restPhone && `• Tél: ${restPhone}`}
+                                </p>
+                                <p className="text-[11px] text-gray-400 mt-0.5">
+                                  Livrée le {new Date(del.deliveredTime || del.createdAt).toLocaleDateString("fr-FR")} à {new Date(del.deliveredTime || del.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-3 self-end sm:self-center">
+                                <div className="text-right">
+                                  <span className="text-xs text-gray-400 block">À rendre :</span>
+                                  <span className="text-base font-black font-mono text-[#E8181B] dark:text-red-400">
+                                    {restDue.toLocaleString("fr-FR")} FCFA
+                                  </span>
+                                </div>
+                                {restPhone && (
+                                  <a
+                                    href={`tel:${restPhone}`}
+                                    className="px-3 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
+                                    title="Appeler le gérant"
+                                  >
+                                    📞 Appeler
+                                  </a>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                 {/* Withdrawal Form */}
                 <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-gray-100 dark:border-[#2D2D2D]">
