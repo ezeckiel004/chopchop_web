@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   ArrowLeft, ShoppingCart, MapPin, Star, Phone, Globe, Clock,
   Plus, Minus, ChevronDown, ChevronUp, MessageSquare, Camera, CalendarDays, MessageCircle
@@ -11,6 +12,15 @@ import { api } from "@/lib/api";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
 import ProductDrawer from "@/components/restaurant/ProductDrawer";
+
+const RestaurantLocationMap = dynamic(() => import("@/components/maps/RestaurantLocationMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full min-h-[450px] bg-gray-900 rounded-3xl flex items-center justify-center animate-pulse">
+      <div className="w-8 h-8 border-3 border-[#E8181B] border-t-transparent rounded-full animate-spin" />
+    </div>
+  ),
+});
 
 function hasTextContent(html?: string): boolean {
   if (!html) return false;
@@ -525,14 +535,14 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
               </div>
             </div>
 
-            <div className="h-[500px] rounded-3xl overflow-hidden shadow-2xl relative bg-gray-800 border-4 border-white/5">
-              <iframe
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                loading="lazy"
-                allowFullScreen
-                src={`https://www.google.com/maps?q=${encodeURIComponent(restaurant.address + " " + restaurant.city)}&output=embed`}
+            <div className="min-h-[480px] rounded-3xl overflow-hidden shadow-2xl relative">
+              <RestaurantLocationMap
+                name={restaurant.name}
+                address={restaurant.address}
+                city={restaurant.city}
+                latitude={restaurant.latitude}
+                longitude={restaurant.longitude}
+                themeColor={themeColor}
               />
             </div>
           </div>
