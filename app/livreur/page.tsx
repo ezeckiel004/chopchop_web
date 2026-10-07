@@ -615,9 +615,20 @@ export default function DriverDashboardPage() {
                           >
                             <div className="flex justify-between items-start mb-4">
                               <div>
-                                <span className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-[#E8181B] font-bold text-xs rounded-full">
-                                  Commande #{delivery.order?.orderNumber}
-                                </span>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="px-3 py-1 bg-red-100 dark:bg-red-900/30 text-[#E8181B] font-bold text-xs rounded-full">
+                                    Commande #{delivery.order?.orderNumber}
+                                  </span>
+                                  {delivery.order?.paymentMethod === 'CASH' ? (
+                                    <span className="px-2.5 py-1 bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 font-extrabold text-[11px] rounded-full border border-amber-300">
+                                      💵 Encaisser : {Number(delivery.order?.totalAmount).toLocaleString('fr-FR')} FCFA
+                                    </span>
+                                  ) : (
+                                    <span className="px-2.5 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-bold text-[11px] rounded-full">
+                                      ✓ Déjà réglé en ligne
+                                    </span>
+                                  )}
+                                </div>
                                 <h3 className="text-xl font-black text-gray-900 dark:text-white mt-2">
                                   {delivery.order?.customerName}
                                 </h3>
@@ -727,7 +738,18 @@ export default function DriverDashboardPage() {
                         >
                           <div className="flex justify-between items-start mb-3">
                             <div>
-                              <span className="font-bold text-xs text-gray-400">Commande #{order.orderNumber}</span>
+                              <div className="flex items-center gap-2 mb-0.5">
+                                <span className="font-bold text-xs text-gray-400">Commande #{order.orderNumber}</span>
+                                {order.paymentMethod === 'CASH' ? (
+                                  <span className="px-2 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 font-bold text-[10px] rounded-md flex items-center gap-1">
+                                    💵 Espèces : {order.totalAmount?.toLocaleString()} F
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 font-bold text-[10px] rounded-md">
+                                    ✓ Payé en ligne
+                                  </span>
+                                )}
+                              </div>
                               <h3 className="font-black text-lg text-gray-900 dark:text-white">{order.restaurant?.name}</h3>
                             </div>
                             <span className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-bold text-sm rounded-full">

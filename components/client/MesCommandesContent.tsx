@@ -303,7 +303,11 @@ export default function MesCommandesContent() {
                               <Eye size={14} /> Détails
                             </button>
 
-                            {!isPaid && (
+                            {order.paymentMethod === "CASH" ? (
+                              <div className="flex-1 py-2.5 px-3 rounded-xl bg-amber-50 dark:bg-amber-950/20 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 text-xs font-bold flex items-center justify-center gap-1.5">
+                                <span>💵 À régler en espèces à la livraison ({Number(order.totalAmount).toLocaleString("fr-FR")} F)</span>
+                              </div>
+                            ) : !isPaid ? (
                               <>
                                 <button
                                   onClick={() => handleVerifyPayment(order.id)}
@@ -326,7 +330,7 @@ export default function MesCommandesContent() {
                                   Payer (50 F Test)
                                 </button>
                               </>
-                            )}
+                            ) : null}
                           </div>
                         </div>
                       </div>

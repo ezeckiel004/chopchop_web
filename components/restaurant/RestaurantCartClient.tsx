@@ -73,10 +73,16 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
       });
 
       if (data.order?.orderNumber) {
-        setCreatedOrder(data.order);
-        setOrderNumber(data.order.orderNumber);
-        setPaymentPhone((user as any)?.phone || '');
-        setPaymentModalOpen(true);
+        if (selectedPaymentMethod === 'CASH') {
+          clearCart();
+          setOrderNumber(data.order.orderNumber);
+          setCheckoutSuccess(true);
+        } else {
+          setCreatedOrder(data.order);
+          setOrderNumber(data.order.orderNumber);
+          setPaymentPhone((user as any)?.phone || '');
+          setPaymentModalOpen(true);
+        }
       } else {
         alert("Erreur lors de la validation de la commande");
       }
@@ -267,9 +273,17 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
             <p className="text-gray-500 dark:text-gray-400 mb-2 leading-relaxed text-lg">
               Votre commande <strong style={{ color: themeColor }}>{orderNumber}</strong> a été enregistrée avec succès.
             </p>
-            <p className="text-sm text-gray-400 dark:text-gray-500 mb-6">
-              Paiement simulé validé. Le restaurant a été notifié.
+            <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
+              {selectedPaymentMethod === 'CASH'
+                ? "Paiement en espèces à la livraison. Vous réglerez directement le livreur ou le restaurant à la réception de votre commande."
+                : "Paiement validé avec succès. Le restaurant et le livreur ont été notifiés."}
             </p>
+            <Link
+              href="/compte/commandes"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 mb-3 bg-gray-900 dark:bg-white text-white dark:text-black rounded-full font-bold transition-transform hover:scale-105 w-full shadow-md text-sm"
+            >
+              📊 Suivre ma commande en direct
+            </Link>
             <button
               onClick={() => {
                 const rawPhone =
@@ -538,6 +552,42 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                   </div>
                 </div>
 
+                {/* Choix du mode de paiement */}
+                <div className="mb-5">
+                  <label className="block text-xs font-bold uppercase text-gray-500 dark:text-gray-400 mb-2">
+                    Mode de règlement
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPaymentMethod("MTN_MONEY")}
+                      className={`p-3 rounded-2xl border-2 text-left transition-all flex flex-col gap-0.5 cursor-pointer ${
+                        selectedPaymentMethod !== "CASH"
+                          ? "border-[#E8181B] bg-red-50/50 dark:bg-red-950/20 text-[#E8181B]"
+                          : "border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300"
+                      }`}
+                    >
+                      <span className="text-xl">📱</span>
+                      <span className="font-bold text-xs">Mobile Money / Carte</span>
+                      <span className="text-[10px] text-gray-400">Payer en ligne</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPaymentMethod("CASH")}
+                      className={`p-3 rounded-2xl border-2 text-left transition-all flex flex-col gap-0.5 cursor-pointer ${
+                        selectedPaymentMethod === "CASH"
+                          ? "border-[#E8181B] bg-red-50/50 dark:bg-red-950/20 text-[#E8181B]"
+                          : "border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300"
+                      }`}
+                    >
+                      <span className="text-xl">💵</span>
+                      <span className="font-bold text-xs">Espèces (Cash)</span>
+                      <span className="text-[10px] text-gray-400">À la réception</span>
+                    </button>
+                  </div>
+                </div>
+
                 <button
                   onClick={handleCheckout}
                   disabled={isCheckout}
@@ -549,7 +599,11 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                   ) : (
                     <>
                       <ShoppingBag size={18} />
-                      {isAuthenticated ? "Valider et payer" : "Se connecter pour commander"}
+                      {!isAuthenticated
+                        ? "Se connecter pour commander"
+                        : selectedPaymentMethod === "CASH"
+                        ? "Valider la commande (Paiement à la livraison 💵)"
+                        : "Valider et Payer en ligne (50 F Test 📱)"}
                       <ArrowRight size={16} />
                     </>
                   )}
