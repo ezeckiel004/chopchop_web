@@ -3,11 +3,12 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X } from "lucide-react";
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X, MapPin } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
 import AuthModal from "@/components/public/AuthModal";
+import AddressPickerModal from "@/components/maps/AddressPickerModal";
 
 const deliveryOptions = [
   { id: "sur-place", label: "Sur place", icon: "🪑", price: 0, time: "Immédiat" },
@@ -24,6 +25,9 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const total = useCartStore((s) => s.total());
   const [deliveryMode, setDeliveryMode] = useState("emporter");
   const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryLat, setDeliveryLat] = useState<number | undefined>(undefined);
+  const [deliveryLng, setDeliveryLng] = useState<number | undefined>(undefined);
+  const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [promoCode, setPromoCode] = useState("");
   const [discount, setDiscount] = useState(0);
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
@@ -69,6 +73,8 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
         totalAmount: finalTotal,
         orderMode: deliveryMode,
         deliveryAddress: deliveryMode === "livraison" ? deliveryAddress : undefined,
+        deliveryLat: deliveryMode === "livraison" ? deliveryLat : undefined,
+        deliveryLng: deliveryMode === "livraison" ? deliveryLng : undefined,
         paymentMethod: selectedPaymentMethod,
       });
 
@@ -375,19 +381,56 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                 </div>
 
                 {deliveryMode === "livraison" && (
-                  <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#2D2D2D] animate-in fade-in duration-200">
-                    <label className="block text-xs font-bold uppercase text-gray-700 dark:text-gray-300 mb-1.5 flex items-center justify-between">
-                      <span>Adresse exacte de livraison</span>
-                      <span className="text-red-500 font-bold">* Requis</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={deliveryAddress}
-                      onChange={(e) => setDeliveryAddress(e.target.value)}
-                      placeholder="Quartier, Rue, N° de maison ou point de repère précis (ex: Cotonou, Cadjehoun, face pharmacie)"
-                      className="w-full px-4 py-3 rounded-2xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm outline-none transition-colors focus:border-[#E8181B]"
-                    />
+                  <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#2D2D2D] animate-in fade-in duration-200 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="block text-xs font-bold uppercase text-gray-700 dark:text-gray-300">
+                        Adresse de livraison <span className="text-red-500">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setMapPickerOpen(true)}
+                        className="text-xs font-bold text-[#E8181B] hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <MapPin size={14} />
+                        <span>Pointer sur la carte</span>
+                      </button>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        required
+                        value={deliveryAddress}
+                        onChange={(e) => setDeliveryAddress(e.target.value)}
+                        placeholder="Quartier, Rue, N° de maison ou point de repère précis"
+                        className="flex-1 px-4 py-3 rounded-2xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm outline-none transition-colors focus:border-[#E8181B]"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => setMapPickerOpen(true)}
+                        className="px-4 py-3 rounded-2xl bg-red-50 dark:bg-red-950/30 text-[#E8181B] border border-red-200 dark:border-red-900/40 text-xs font-bold flex items-center justify-center gap-2 hover:bg-red-100 transition-all shrink-0 cursor-pointer"
+                      >
+                        <MapPin size={16} />
+                        <span>🗺️ Choisir sur la carte</span>
+                      </button>
+                    </div>
+
+                    {deliveryLat && deliveryLng ? (
+                      <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800/40 p-2.5 rounded-xl text-xs text-green-700 dark:text-green-400">
+                        <span className="flex items-center gap-1.5 font-medium truncate">
+                          <span>📍</span>
+                          <span>Position GPS sélectionnée ({deliveryLat.toFixed(4)}, {deliveryLng.toFixed(4)})</span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setMapPickerOpen(true)}
+                          className="font-bold underline ml-2 shrink-0 hover:text-green-800"
+                        >
+                          Modifier
+                        </button>
+                      </div>
+                    ) : null}
                   </div>
                 )}
               </div>
@@ -755,6 +798,19 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
           </div>
         </section>
       )}
+
+      <AddressPickerModal
+        isOpen={mapPickerOpen}
+        onClose={() => setMapPickerOpen(false)}
+        initialAddress={deliveryAddress}
+        initialLat={deliveryLat || restaurant?.latitude || 6.3654}
+        initialLng={deliveryLng || restaurant?.longitude || 2.4183}
+        onSelectAddress={(loc) => {
+          setDeliveryAddress(loc.address);
+          setDeliveryLat(loc.lat);
+          setDeliveryLng(loc.lng);
+        }}
+      />
     </main>
   );
 }

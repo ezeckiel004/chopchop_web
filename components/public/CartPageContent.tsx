@@ -4,13 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MapPin } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 import AuthModal from "@/components/public/AuthModal";
 import { useTranslations } from "@/lib/i18n";
 import PhoneInput from "@/components/ui/PhoneInput";
+import AddressPickerModal from "@/components/maps/AddressPickerModal";
 
 export default function CartPageContent() {
   const t = useTranslations("cart");
@@ -31,6 +32,9 @@ export default function CartPageContent() {
   const router = useRouter();
   const [deliveryMode, setDeliveryMode] = useState("emporter");
   const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryLat, setDeliveryLat] = useState<number | undefined>(undefined);
+  const [deliveryLng, setDeliveryLng] = useState<number | undefined>(undefined);
+  const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("MTN_MONEY");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [promoCode, setPromoCode] = useState("");
@@ -78,6 +82,8 @@ export default function CartPageContent() {
         totalAmount: finalTotal,
         orderMode: deliveryMode,
         deliveryAddress: deliveryMode === "livraison" ? deliveryAddress : undefined,
+        deliveryLat: deliveryMode === "livraison" ? deliveryLat : undefined,
+        deliveryLng: deliveryMode === "livraison" ? deliveryLng : undefined,
         paymentMethod,
         note: undefined,
       });
@@ -319,17 +325,55 @@ export default function CartPageContent() {
             </div>
 
             {deliveryMode === "livraison" && (
-              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#2D2D2D]">
-                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 font-inter">
-                  📍 Adresse exacte de livraison (obligatoire) :
-                </label>
-                <input
-                  type="text"
-                  value={deliveryAddress}
-                  onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder="Ex: Haie Vive, Rue 340, Maison blanche portail noir, Cotonou"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#333] bg-gray-50 dark:bg-[#111] text-sm text-gray-900 dark:text-white focus:outline-none focus:border-[#E8181B] font-inter"
-                />
+              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#2D2D2D] space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 font-inter">
+                    📍 Adresse exacte de livraison (obligatoire) :
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setMapPickerOpen(true)}
+                    className="text-xs font-bold text-[#E8181B] hover:underline flex items-center gap-1 cursor-pointer font-inter"
+                  >
+                    <MapPin size={14} />
+                    <span>Pointer sur la carte</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="Ex: Haie Vive, Rue 340, Maison blanche portail noir, Cotonou"
+                    className="flex-1 px-4 py-3 rounded-xl border border-gray-200 dark:border-[#333] bg-gray-50 dark:bg-[#111] text-sm text-gray-900 dark:text-white focus:outline-none focus:border-[#E8181B] font-inter"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setMapPickerOpen(true)}
+                    className="px-4 py-3 rounded-xl bg-red-50 dark:bg-red-950/30 text-[#E8181B] border border-red-200 dark:border-red-900/40 text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-red-100 transition-all shrink-0 cursor-pointer font-inter"
+                  >
+                    <MapPin size={16} />
+                    <span>🗺️ Choisir sur la carte</span>
+                  </button>
+                </div>
+
+                {deliveryLat && deliveryLng ? (
+                  <div className="flex items-center justify-between bg-green-50 dark:bg-green-950/20 border border-green-200 dark:border-green-800/40 p-2.5 rounded-xl text-xs text-green-700 dark:text-green-400 font-inter">
+                    <span className="flex items-center gap-1.5 font-medium truncate">
+                      <span>📍</span>
+                      <span>Position GPS sélectionnée ({deliveryLat.toFixed(4)}, {deliveryLng.toFixed(4)})</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setMapPickerOpen(true)}
+                      className="font-bold underline ml-2 shrink-0 hover:text-green-800 cursor-pointer"
+                    >
+                      Modifier
+                    </button>
+                  </div>
+                ) : null}
               </div>
             )}
           </div>
@@ -482,6 +526,19 @@ export default function CartPageContent() {
           </div>
         </div>
       </div>
+
+      <AddressPickerModal
+        isOpen={mapPickerOpen}
+        onClose={() => setMapPickerOpen(false)}
+        initialAddress={deliveryAddress}
+        initialLat={deliveryLat || 6.3654}
+        initialLng={deliveryLng || 2.4183}
+        onSelectAddress={(loc) => {
+          setDeliveryAddress(loc.address);
+          setDeliveryLat(loc.lat);
+          setDeliveryLng(loc.lng);
+        }}
+      />
     </section>
   );
 }
