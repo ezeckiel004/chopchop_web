@@ -139,6 +139,22 @@ export default function DriverDashboardPage() {
     }
   };
 
+  const handleTestApproveKYC = async () => {
+    setActionLoading(true);
+    try {
+      await api.patch("/drivers/kyc/test-approve", {});
+      setMessage({
+        type: "success",
+        text: "✓ Profil KYC validé et compte passé En Ligne avec succès (Mode Test) !",
+      });
+      loadData();
+    } catch (err: any) {
+      setMessage({ type: "error", text: err.message || "Erreur lors de la validation test." });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const acceptDelivery = async (orderId: string) => {
     setActionLoading(true);
     try {
@@ -593,6 +609,14 @@ export default function DriverDashboardPage() {
                     </p>
                   </div>
                 </div>
+
+                <button
+                  onClick={handleTestApproveKYC}
+                  disabled={actionLoading}
+                  className="shrink-0 px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer"
+                >
+                  ⚡ Activer mon compte (Mode Test)
+                </button>
               </div>
             )}
 
@@ -721,13 +745,38 @@ export default function DriverDashboardPage() {
                     </button>
                   </div>
 
-                  {availableDeliveries.length === 0 ? (
-                    <div className="bg-white dark:bg-[#1A1A1A] p-12 rounded-3xl text-center border border-gray-100 dark:border-[#2D2D2D] shadow-sm">
-                      <div className="text-5xl mb-4">🏍️</div>
-                      <h3 className="text-lg font-bold text-gray-900 dark:text-white">Aucune course disponible</h3>
-                      <p className="text-gray-500 text-sm mt-1">
-                        Les nouvelles demandes de livraison apparaîtront ici automatiquement dès qu'un restaurant valide une commande.
+                  {profile?.kycStatus !== "APPROVED" ? (
+                    <div className="bg-amber-50 dark:bg-amber-950/20 border-2 border-amber-300 dark:border-amber-700/50 p-8 sm:p-10 rounded-3xl text-center shadow-sm">
+                      <div className="text-5xl mb-4">🔒</div>
+                      <h3 className="text-xl font-black text-amber-900 dark:text-amber-300">
+                        Pool de livraisons verrouillé
+                      </h3>
+                      <p className="text-amber-800 dark:text-amber-400 text-sm max-w-lg mx-auto mt-2 mb-6 leading-relaxed">
+                        Votre profil livreur est actuellement en attente d&apos;approbation (<strong>{profile?.kycStatus || "PENDING"}</strong>). 
+                        Tant que votre KYC n&apos;est pas validé par l&apos;administration, vous ne pouvez pas voir ni accepter les livraisons.
                       </p>
+                      <button
+                        onClick={handleTestApproveKYC}
+                        disabled={actionLoading}
+                        className="px-6 py-3.5 bg-amber-600 hover:bg-amber-700 text-white rounded-2xl font-bold text-sm shadow-md transition-all inline-flex items-center gap-2 cursor-pointer hover:scale-105 active:scale-95"
+                      >
+                        ⚡ Valider mon KYC et passer en ligne (Mode Test)
+                      </button>
+                    </div>
+                  ) : availableDeliveries.length === 0 ? (
+                    <div className="bg-white dark:bg-[#1A1A1A] p-10 rounded-3xl text-center border border-gray-100 dark:border-[#2D2D2D] shadow-sm">
+                      <div className="text-5xl mb-4">🏍️</div>
+                      <h3 className="text-lg font-bold text-gray-900 dark:text-white">Aucune course disponible en ce moment</h3>
+                      <p className="text-gray-500 text-sm mt-1 max-w-md mx-auto">
+                        Toutes les livraisons ont été prises en charge ou aucune nouvelle commande livraison n&apos;est en attente.
+                      </p>
+                      <div className="mt-6 p-4 bg-gray-50 dark:bg-[#111111] rounded-2xl max-w-md mx-auto text-left text-xs text-gray-600 dark:text-gray-400 space-y-2 border border-gray-100 dark:border-[#2D2D2D]">
+                        <p className="font-bold text-gray-900 dark:text-white">💡 Pour tester l&apos;arrivée d&apos;une course en direct :</p>
+                        <p>1. Ouvrez le menu d&apos;un restaurant dans un autre onglet</p>
+                        <p>2. Dans le panier, sélectionnez bien <strong>🛵 Livraison</strong> (et indiquez une adresse)</p>
+                        <p>3. Choisissez <strong>💵 Espèces à la réception</strong> (ou payez 50 F en mode test)</p>
+                        <p>4. La course s&apos;affichera immédiatement ici avec le bouton <strong>Accepter cette livraison</strong> !</p>
+                      </div>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

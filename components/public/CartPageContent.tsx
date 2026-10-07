@@ -30,6 +30,7 @@ export default function CartPageContent() {
   const total = useCartStore((s) => s.total());
   const router = useRouter();
   const [deliveryMode, setDeliveryMode] = useState("emporter");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("MTN_MONEY");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [promoCode, setPromoCode] = useState("");
@@ -53,6 +54,11 @@ export default function CartPageContent() {
       return;
     }
 
+    if (deliveryMode === "livraison" && !deliveryAddress.trim()) {
+      alert("Veuillez renseigner votre adresse de livraison.");
+      return;
+    }
+
     if (paymentMethod !== "CASH" && !phoneNumber) {
       alert(t("errorNoPhoneNumber"));
       return;
@@ -71,6 +77,7 @@ export default function CartPageContent() {
         })),
         totalAmount: finalTotal,
         orderMode: deliveryMode,
+        deliveryAddress: deliveryMode === "livraison" ? deliveryAddress : undefined,
         paymentMethod,
         note: undefined,
       });
@@ -310,6 +317,21 @@ export default function CartPageContent() {
                 </button>
               ))}
             </div>
+
+            {deliveryMode === "livraison" && (
+              <div className="mt-4 pt-4 border-t border-gray-100 dark:border-[#2D2D2D]">
+                <label className="block text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 font-inter">
+                  📍 Adresse exacte de livraison (obligatoire) :
+                </label>
+                <input
+                  type="text"
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="Ex: Haie Vive, Rue 340, Maison blanche portail noir, Cotonou"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#333] bg-gray-50 dark:bg-[#111] text-sm text-gray-900 dark:text-white focus:outline-none focus:border-[#E8181B] font-inter"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-3">
