@@ -3,10 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   ShoppingBag, Clock, CheckCircle2, Bike, Package,
-  UtensilsCrossed, Eye, X, RefreshCw, AlertCircle, CreditCard, ExternalLink
+  UtensilsCrossed, Eye, X, RefreshCw, AlertCircle, CreditCard, ExternalLink, MapPin
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
+import DeliveryTrackingModal from "./DeliveryTrackingModal";
 
 type OrderStatus = "PENDING" | "PREPARING" | "READY" | "DELIVERED" | "CANCELLED";
 type OrderMode = "DINE_IN" | "TAKEAWAY" | "DELIVERY";
@@ -103,6 +104,7 @@ export default function MesCommandesContent() {
   const [payLoading, setPayLoading] = useState(false);
   const [payFeedback, setPayFeedback] = useState<string | null>(null);
   const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [trackingOrderId, setTrackingOrderId] = useState<string | null>(null);
 
   const fetchOrders = useCallback(async () => {
     if (!accessToken) return;
@@ -277,8 +279,23 @@ export default function MesCommandesContent() {
                           {/* Progress tracker */}
                           <StatusTracker status={order.status} />
 
+                          {/* Bouton Suivi en direct sur Carte pour les livraisons */}
+                          {order.orderMode === "DELIVERY" && (
+                            <button
+                              onClick={() => setTrackingOrderId(order.id)}
+                              className="w-full mt-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-950/20 text-[#E8181B] dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 border border-red-200 dark:border-red-800 text-xs font-black transition-all flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+                            >
+                              <span className="relative flex h-2 w-2">
+                                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E8181B] opacity-75"></span>
+                                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E8181B]"></span>
+                              </span>
+                              <MapPin size={14} />
+                              <span>Suivre la livraison en direct sur la carte 🛵</span>
+                            </button>
+                          )}
+
                           {/* Action Buttons for Payment */}
-                          <div className="mt-4 flex flex-col sm:flex-row gap-2">
+                          <div className="mt-2.5 flex flex-col sm:flex-row gap-2">
                             <button
                               onClick={() => setSelected(order)}
                               className="flex-1 py-2.5 rounded-xl border border-gray-200 dark:border-[#2D2D2D] text-xs font-bold text-gray-600 dark:text-gray-300 hover:border-[#E8181B] hover:text-[#E8181B] transition-all flex items-center justify-center gap-1.5"
@@ -502,6 +519,14 @@ export default function MesCommandesContent() {
             </div>
           </div>
         </div>
+      )}
+
+      {trackingOrderId && (
+        <DeliveryTrackingModal
+          orderId={trackingOrderId}
+          isOpen={!!trackingOrderId}
+          onClose={() => setTrackingOrderId(null)}
+        />
       )}
     </div>
   );

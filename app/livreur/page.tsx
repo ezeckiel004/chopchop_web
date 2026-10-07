@@ -33,6 +33,7 @@ import { api } from "@/lib/api";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import PhoneInput from "@/components/ui/PhoneInput";
+import DeliveryTrackingModal from "@/components/client/DeliveryTrackingModal";
 
 const navItems = [
   { id: "deliveries", icon: <Bike size={20} />, label: "Courses & Livraisons" },
@@ -55,6 +56,10 @@ export default function DriverDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+  // Map & Live GPS Tracking States
+  const [mapOrderId, setMapOrderId] = useState<string | null>(null);
+  const [gpsSimulationCount, setGpsSimulationCount] = useState<number>(0);
 
   // Profile Edit Form State
   const [profileForm, setProfileForm] = useState({
@@ -161,6 +166,51 @@ export default function DriverDashboardPage() {
       loadData();
     } catch (err: any) {
       setMessage({ type: "error", text: err.message || "Erreur lors de la mise à jour du statut." });
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  // Watch real GPS position when delivery is active
+  useEffect(() => {
+    if (typeof window === "undefined" || !navigator.geolocation) return;
+    const activeDelivery = profile?.deliveries?.find((d: any) => d.status === "PICKED_UP" || d.status === "ASSIGNED");
+    if (!activeDelivery) return;
+
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        api.patch("/drivers/location", {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          orderId: activeDelivery.orderId,
+        }).catch(() => {});
+      },
+      (err) => console.log("GPS watcher error / permission denied:", err),
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+    );
+
+    return () => navigator.geolocation.clearWatch(watchId);
+  }, [profile?.deliveries]);
+
+  const handleSimulateGps = async (orderId: string) => {
+    setActionLoading(true);
+    try {
+      const nextCount = gpsSimulationCount + 1;
+      setGpsSimulationCount(nextCount);
+      // Simulate movement around Cotonou towards destination
+      const baseLat = 6.3654;
+      const baseLng = 2.4183;
+      const offset = (nextCount * 0.002) % 0.015;
+      const lat = baseLat + offset;
+      const lng = baseLng + offset * 0.8;
+
+      await api.patch("/drivers/location", { lat, lng, orderId });
+      setMessage({
+        type: "success",
+        text: `Position GPS transmise en direct au client ! (Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)})`,
+      });
+    } catch (e: any) {
+      setMessage({ type: "error", text: e.message || "Erreur lors de l envoi GPS" });
     } finally {
       setActionLoading(false);
     }
@@ -599,6 +649,25 @@ export default function DriverDashboardPage() {
                                   <strong>Contact Client :</strong> {delivery.order?.customer?.phone || delivery.order?.customerName || "Non renseigné"}
                                 </span>
                               </p>
+                            </div>
+
+                            {/* Actions Carte & GPS */}
+                            <div className="grid grid-cols-2 gap-2 mb-3">
+                              <button
+                                type="button"
+                                onClick={() => setMapOrderId(delivery.orderId)}
+                                className="py-2.5 px-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] hover:bg-gray-100 dark:hover:bg-[#252525] text-xs font-bold text-gray-800 dark:text-gray-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                🗺️ Carte & Itinéraire
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleSimulateGps(delivery.orderId)}
+                                disabled={actionLoading}
+                                className="py-2.5 px-3 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20 hover:bg-red-100 text-xs font-bold text-[#E8181B] dark:text-red-400 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                              >
+                                📡 Émettre GPS (+200m)
+                              </button>
                             </div>
 
                             <div className="flex gap-3">
@@ -1058,6 +1127,14 @@ export default function DriverDashboardPage() {
           </div>
         </main>
       </div>
+
+      {mapOrderId && (
+        <DeliveryTrackingModal
+          orderId={mapOrderId}
+          isOpen={!!mapOrderId}
+          onClose={() => setMapOrderId(null)}
+        />
+      )}
     </ProtectedRoute>
   );
 }
