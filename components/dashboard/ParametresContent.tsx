@@ -1,14 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, Store, Clock, CreditCard } from "lucide-react";
+import { Save, Store, Clock, CreditCard, MapPin, CheckCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import PhoneInput from "@/components/ui/PhoneInput";
+import AddressPickerModal from "@/components/maps/AddressPickerModal";
 
 export default function ParametresContent() {
   const [restaurantName, setRestaurantName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
+  const [latitude, setLatitude] = useState<number | undefined>(undefined);
+  const [longitude, setLongitude] = useState<number | undefined>(undefined);
+  const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [saved, setSaved] = useState(false);
 
   const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
@@ -36,6 +40,8 @@ export default function ParametresContent() {
         if (data.restaurant) {
           setRestaurantName(data.restaurant.name || "");
           setAddress(data.restaurant.address || "");
+          setLatitude(data.restaurant.latitude != null ? Number(data.restaurant.latitude) : undefined);
+          setLongitude(data.restaurant.longitude != null ? Number(data.restaurant.longitude) : undefined);
         }
         if (data.businessHours) {
           setHours(data.businessHours);
@@ -52,6 +58,8 @@ export default function ParametresContent() {
       await api.put('/manager/settings', {
         name: restaurantName,
         address,
+        latitude,
+        longitude,
         businessHours: hours,
         paymentMethods
       });
@@ -114,16 +122,36 @@ export default function ParametresContent() {
               />
 
               <div>
-                <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2 font-['Inter']">
-                  Adresse
-                </label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-semibold text-gray-600 dark:text-gray-400 font-['Inter']">
+                    Adresse
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setMapPickerOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8181B] hover:underline cursor-pointer"
+                  >
+                    <MapPin size={13} />
+                    Pointer sur la carte
+                  </button>
+                </div>
                 <input
                   id="params-address"
                   type="text"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl border-2 border-gray-100 dark:border-[#2D2D2D] font-['Inter'] text-sm outline-none transition-colors focus:border-[#E8181B] bg-gray-50 dark:bg-[#111111] focus:bg-white text-gray-900 dark:text-white"
+                  placeholder="Ex: Rue des Jardins, Abidjan"
                 />
+                {latitude != null && longitude != null && (
+                  <p className="mt-1.5 text-xs text-green-600 dark:text-green-400 flex items-center gap-1 font-['Inter']">
+                    <CheckCircle size={13} />
+                    <span>Position GPS :</span>
+                    <span className="font-mono font-medium">
+                      {Number(latitude).toFixed(5)}, {Number(longitude).toFixed(5)}
+                    </span>
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -221,6 +249,19 @@ export default function ParametresContent() {
           </div>
         </div>
       </div>
+
+      <AddressPickerModal
+        isOpen={mapPickerOpen}
+        onClose={() => setMapPickerOpen(false)}
+        initialLat={latitude}
+        initialLng={longitude}
+        initialAddress={address}
+        onSelectAddress={(loc) => {
+          setAddress(loc.address || address);
+          setLatitude(loc.lat);
+          setLongitude(loc.lng);
+        }}
+      />
     </div>
   );
 }

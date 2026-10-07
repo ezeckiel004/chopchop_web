@@ -1,22 +1,26 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2, CalendarDays } from "lucide-react";
+import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2, CalendarDays, MapPin, CheckCircle } from "lucide-react";
 import { api } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
 import CountrySelect from "@/components/ui/CountrySelect";
+import AddressPickerModal from "@/components/maps/AddressPickerModal";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 
 export default function SettingsContent() {
+  const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [settings, setSettings] = useState<any>({
     name: "",
     description: "",
     address: "",
     city: "",
     country: "",
+    latitude: undefined as number | undefined,
+    longitude: undefined as number | undefined,
     logoUrl: "",
     coverUrl: "",
     themeColor: "#E8181B",
@@ -65,6 +69,8 @@ export default function SettingsContent() {
         address: data.restaurant?.address || "",
         city: data.restaurant?.city || "",
         country: data.restaurant?.country || "",
+        latitude: data.restaurant?.latitude != null ? Number(data.restaurant.latitude) : undefined,
+        longitude: data.restaurant?.longitude != null ? Number(data.restaurant.longitude) : undefined,
         logoUrl: data.restaurant?.logoUrl || "",
         coverUrl: data.restaurant?.coverUrl || "",
         speciality: data.restaurant?.speciality || "",
@@ -189,13 +195,33 @@ export default function SettingsContent() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium mb-2">Adresse</label>
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-sm font-medium">Adresse</label>
+                  <button
+                    type="button"
+                    onClick={() => setMapPickerOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#E8181B] hover:underline cursor-pointer"
+                  >
+                    <MapPin size={13} />
+                    Pointer sur la carte
+                  </button>
+                </div>
                 <input 
                   type="text" 
                   value={settings.address} 
                   onChange={e => setSettings({...settings, address: e.target.value})}
                   className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3"
+                  placeholder="Ex: Rue des Jardins, Abidjan"
                 />
+                {settings.latitude != null && settings.longitude != null && (
+                  <p className="mt-1.5 text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+                    <CheckCircle size={13} />
+                    <span>Position GPS :</span>
+                    <span className="font-mono font-medium">
+                      {Number(settings.latitude).toFixed(5)}, {Number(settings.longitude).toFixed(5)}
+                    </span>
+                  </p>
+                )}
               </div>
               <div>
                 <label className="block text-sm font-medium mb-2">Ville</label>
@@ -515,6 +541,22 @@ export default function SettingsContent() {
           </div>
         </div>
       </div>
+
+      <AddressPickerModal
+        isOpen={mapPickerOpen}
+        onClose={() => setMapPickerOpen(false)}
+        initialLat={settings.latitude ? Number(settings.latitude) : undefined}
+        initialLng={settings.longitude ? Number(settings.longitude) : undefined}
+        initialAddress={settings.address}
+        onSelectAddress={(loc) => {
+          setSettings((prev: any) => ({
+            ...prev,
+            address: loc.address || prev.address,
+            latitude: loc.lat,
+            longitude: loc.lng,
+          }));
+        }}
+      />
     </div>
   );
 }
