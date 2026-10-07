@@ -84,6 +84,9 @@ export default function DriverDashboardPage() {
   const [withdrawMethod, setWithdrawMethod] = useState("WAVE");
   const [withdrawPhone, setWithdrawPhone] = useState("");
 
+  // Cash on delivery confirmation state
+  const [cashReceivedOrders, setCashReceivedOrders] = useState<{ [orderId: string]: boolean }>({});
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -168,15 +171,29 @@ export default function DriverDashboardPage() {
     }
   };
 
-  const updateDeliveryStatus = async (orderId: string, status: "PICKED_UP" | "DELIVERED") => {
+  const updateDeliveryStatus = async (
+    orderId: string,
+    status: "PICKED_UP" | "DELIVERED",
+    isCash?: boolean
+  ) => {
+    if (status === "DELIVERED" && isCash && !cashReceivedOrders[orderId]) {
+      alert("⚠️ Encaissement obligatoire : Veuillez cocher la case confirmant la réception du paiement en espèces avant de valider la livraison.");
+      return;
+    }
+
     setActionLoading(true);
     try {
-      await api.patch(`/drivers/deliveries/${orderId}/status`, { status });
+      await api.patch(`/drivers/deliveries/${orderId}/status`, {
+        status,
+        cashCollected: isCash ? !!cashReceivedOrders[orderId] : undefined,
+      });
       setMessage({
         type: "success",
         text:
           status === "PICKED_UP"
             ? "Commande récupérée en cuisine !"
+            : isCash
+            ? "Livraison terminée et espèces encaissées avec succès ! Vos gains ont été crédités sur votre Wallet."
             : "Commande marquée comme livrée ! Vos gains ont été crédités sur votre Wallet.",
       });
       loadData();
@@ -705,23 +722,85 @@ export default function DriverDashboardPage() {
                               </button>
                             </div>
 
-                            <div className="flex gap-3">
+                            <div className="flex flex-col gap-3">
                               {delivery.status === "ASSIGNED" && (
                                 <button
                                   onClick={() => updateDeliveryStatus(delivery.orderId, "PICKED_UP")}
                                   disabled={actionLoading}
-                                  className="flex-1 py-3.5 bg-blue-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-blue-700 transition-colors"
+                                  className="w-full py-3.5 bg-blue-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-blue-700 transition-colors cursor-pointer"
                                 >
                                   1. Marquer comme Récupéré en cuisine
                                 </button>
                               )}
+
+                              {delivery.status === "PICKED_UP" && delivery.order?.paymentMethod === "CASH" && (
+                                <div className="p-4 bg-amber-50 dark:bg-amber-950/20 border-2 border-amber-300 dark:border-amber-700/60 rounded-2xl space-y-2.5 w-full">
+                                  <div className="flex items-center gap-2">
+                                    <span className="text-xl">💵</span>
+                                    <span className="text-xs font-black uppercase text-amber-900 dark:text-amber-300">
+                                      Encaissement espèces obligatoire
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-amber-800 dark:text-amber-400">
+                                    Vous devez impérativement réclamer la somme de{" "}
+                                    <strong className="text-sm font-black text-amber-950 dark:text-white">
+                                      {Number(delivery.order?.totalAmount).toLocaleString("fr-FR")} FCFA
+                                    </strong>{" "}
+                                    en espèces au client à la livraison.
+                                  </p>
+
+                                  <label className="flex items-center gap-2.5 pt-1.5 cursor-pointer select-none">
+                                    <input
+                                      type="checkbox"
+                                      checked={!!cashReceivedOrders[delivery.orderId]}
+                                      onChange={(e) =>
+                                        setCashReceivedOrders({
+                                          ...cashReceivedOrders,
+                                          [delivery.orderId]: e.target.checked,
+                                        })
+                                      }
+                                      className="w-5 h-5 rounded text-green-600 focus:ring-green-500 cursor-pointer"
+                                    />
+                                    <span className="text-xs font-bold text-gray-900 dark:text-white">
+                                      ✓ Je confirme avoir encaissé {Number(delivery.order?.totalAmount).toLocaleString("fr-FR")} FCFA en espèces
+                                    </span>
+                                  </label>
+                                </div>
+                              )}
+
                               {delivery.status === "PICKED_UP" && (
                                 <button
-                                  onClick={() => updateDeliveryStatus(delivery.orderId, "DELIVERED")}
-                                  disabled={actionLoading}
-                                  className="flex-1 py-3.5 bg-green-600 text-white rounded-xl font-bold text-sm shadow-md hover:bg-green-700 transition-colors"
+                                  onClick={() =>
+                                    updateDeliveryStatus(
+                                      delivery.orderId,
+                                      "DELIVERED",
+                                      delivery.order?.paymentMethod === "CASH"
+                                    )
+                                  }
+                                  disabled={
+                                    actionLoading ||
+                                    (delivery.order?.paymentMethod === "CASH" &&
+                                      !cashReceivedOrders[delivery.orderId])
+                                  }
+                                  className={`w-full py-3.5 text-white rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                                    delivery.order?.paymentMethod === "CASH" &&
+                                    !cashReceivedOrders[delivery.orderId]
+                                      ? "bg-gray-400 cursor-not-allowed opacity-75"
+                                      : "bg-green-600 hover:bg-green-700"
+                                  }`}
                                 >
-                                  2. Valider la Livraison au Client
+                                  {delivery.order?.paymentMethod === "CASH" ? (
+                                    <>
+                                      <span>💵</span>
+                                      <span>
+                                        {cashReceivedOrders[delivery.orderId]
+                                          ? "Valider la livraison (Espèces encaissées)"
+                                          : "Cochez l'encaissement ci-dessus pour valider"}
+                                      </span>
+                                    </>
+                                  ) : (
+                                    "2. Valider la Livraison au Client"
+                                  )}
                                 </button>
                               )}
                             </div>

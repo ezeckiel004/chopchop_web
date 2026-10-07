@@ -16,6 +16,7 @@ import {
   Image as ImageIcon,
   FileCheck,
   X,
+  MapPin,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
@@ -23,6 +24,7 @@ import Image from "next/image";
 import { useTranslations } from "@/lib/i18n";
 import PhoneInput from "@/components/ui/PhoneInput";
 import CountrySelect from "@/components/ui/CountrySelect";
+import AddressPickerModal from "@/components/maps/AddressPickerModal";
 
 export default function RegisterContent() {
   const t = useTranslations("register");
@@ -42,6 +44,7 @@ export default function RegisterContent() {
   const [idFile, setIdFile] = useState<File | null>(null);
 
   // Form State
+  const [mapPickerOpen, setMapPickerOpen] = useState(false);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -55,6 +58,8 @@ export default function RegisterContent() {
     city: "",
     country: "CI",
     registrationNumber: "",
+    latitude: undefined as number | undefined,
+    longitude: undefined as number | undefined,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -148,6 +153,8 @@ export default function RegisterContent() {
       address: formData.address,
       cuisineType: formData.cuisineType,
       registrationNumber: formData.registrationNumber,
+      latitude: formData.latitude,
+      longitude: formData.longitude,
       logoUrl: logoUrl || undefined,
       coverUrl: coverUrl || undefined,
       documentUrl: documentUrl || undefined,
@@ -480,9 +487,19 @@ export default function RegisterContent() {
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                  {t("addressLabel")}
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-sm font-semibold text-gray-700 dark:text-gray-300">
+                    {t("addressLabel")}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setMapPickerOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-chopchop-red hover:underline cursor-pointer"
+                  >
+                    <MapPin size={14} />
+                    Pointer sur la carte
+                  </button>
+                </div>
                 <input
                   type="text"
                   name="address"
@@ -492,6 +509,15 @@ export default function RegisterContent() {
                   className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-chopchop-red/20 focus:border-chopchop-red transition-all"
                   placeholder="Rue des Jardins, Abidjan"
                 />
+                {formData.latitude != null && formData.longitude != null && (
+                  <p className="mt-1.5 text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
+                    <CheckCircle size={13} />
+                    <span>Position GPS capturée :</span>
+                    <span className="font-mono font-medium">
+                      {formData.latitude.toFixed(5)}, {formData.longitude.toFixed(5)}
+                    </span>
+                  </p>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -674,6 +700,22 @@ export default function RegisterContent() {
           {t("loginLink")}
         </Link>
       </p>
+
+      <AddressPickerModal
+        isOpen={mapPickerOpen}
+        onClose={() => setMapPickerOpen(false)}
+        initialLat={formData.latitude}
+        initialLng={formData.longitude}
+        initialAddress={formData.address}
+        onSelectAddress={(loc) => {
+          setFormData((prev) => ({
+            ...prev,
+            address: loc.address || prev.address,
+            latitude: loc.lat,
+            longitude: loc.lng,
+          }));
+        }}
+      />
     </div>
   );
 }

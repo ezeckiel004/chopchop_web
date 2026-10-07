@@ -657,7 +657,12 @@ export default function SuiviCommandesContent() {
                     {/* Action buttons */}
                     <div className="flex items-center gap-2 mt-auto pt-1">
                       {/* Next status button */}
-                      {nextStatus && (
+                      {order.orderMode === "DELIVERY" && order.status === "READY" ? (
+                        <div className="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 text-center">
+                          <span>🛵</span>
+                          <span className="truncate">Attente du livreur</span>
+                        </div>
+                      ) : nextStatus && (
                         <button
                           onClick={() => updateStatus(order.id, nextStatus)}
                           disabled={isUpdating}
@@ -796,7 +801,12 @@ export default function SuiviCommandesContent() {
 
               {/* Status progress + buttons */}
               <div className="flex gap-2">
-                {STATUS_CONFIG[selectedOrder.status].next && (
+                {selectedOrder.orderMode === "DELIVERY" && selectedOrder.status === "READY" ? (
+                  <div className="flex-1 py-3 px-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800 text-xs font-bold flex items-center justify-center gap-2">
+                    <span>🛵</span>
+                    <span>Livraison gérée par le livreur</span>
+                  </div>
+                ) : STATUS_CONFIG[selectedOrder.status].next && (
                   <button
                     onClick={() => {
                       const next = STATUS_CONFIG[selectedOrder.status].next!;
