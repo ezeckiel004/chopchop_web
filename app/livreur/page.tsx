@@ -103,7 +103,10 @@ export default function DriverDashboardPage() {
   const cashDeliveries = (profile?.deliveries || []).filter(
     (d: any) => d.order?.paymentMethod === "CASH" && d.status === "DELIVERED"
   );
-  const totalCashToRemit = cashDeliveries.reduce(
+  const pendingCashDeliveries = cashDeliveries.filter((d: any) => !d.cashRemitted);
+  const settledCashDeliveries = cashDeliveries.filter((d: any) => !!d.cashRemitted);
+
+  const totalCashToRemit = pendingCashDeliveries.reduce(
     (sum: number, d: any) => sum + getFoodPrice(d.order),
     0
   );
@@ -1019,56 +1022,100 @@ export default function DriverDashboardPage() {
 
                   {/* Cash Remittance Breakdown List if any */}
                   {cashDeliveries.length > 0 && (
-                    <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-amber-200 dark:border-amber-800/50 space-y-4">
-                      <div className="flex items-center justify-between">
-                        <h3 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
-                          <span>💵</span> Détail des espèces à restituer par restaurant
-                        </h3>
-                        <span className="text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 px-3 py-1 rounded-full">
-                          Restitution obligatoire
-                        </span>
+                    <div className="bg-white dark:bg-[#1A1A1A] p-6 rounded-3xl shadow-sm border border-amber-200 dark:border-amber-800/50 space-y-6">
+                      {/* Pending Remittances */}
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <h3 className="text-base font-black text-gray-900 dark:text-white flex items-center gap-2">
+                            <span>💵</span> Espèces à restituer aux restaurants
+                          </h3>
+                          <span className={`text-xs font-bold px-3 py-1 rounded-full ${
+                            pendingCashDeliveries.length > 0
+                              ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                              : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          }`}>
+                            {pendingCashDeliveries.length > 0 ? "Restitution en attente" : "Toutes les restitutions sont à jour ✓"}
+                          </span>
+                        </div>
+
+                        {pendingCashDeliveries.length === 0 ? (
+                          <p className="text-xs text-emerald-600 dark:text-emerald-400 py-2">
+                            ✓ Vous n&apos;avez aucune dette d&apos;espèces en attente auprès des restaurants.
+                          </p>
+                        ) : (
+                          <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
+                            {pendingCashDeliveries.map((del: any) => {
+                              const restDue = getFoodPrice(del.order);
+                              const rest = del.order?.restaurant;
+                              const restPhone = rest?.owner?.phone;
+
+                              return (
+                                <div key={del.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
+                                  <div>
+                                    <p className="font-bold text-gray-900 dark:text-white">
+                                      {rest?.name || "Restaurant"} — <span className="text-xs font-mono font-medium text-gray-500">#{del.order?.orderNumber}</span>
+                                    </p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                                      {rest?.address}, {rest?.city} {restPhone && `• Tél: ${restPhone}`}
+                                    </p>
+                                    <p className="text-[11px] text-gray-400 mt-0.5">
+                                      Livrée le {new Date(del.deliveredTime || del.createdAt).toLocaleDateString("fr-FR")} à {new Date(del.deliveredTime || del.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                                    </p>
+                                  </div>
+                                  <div className="flex items-center gap-3 self-end sm:self-center">
+                                    <div className="text-right">
+                                      <span className="text-xs text-gray-400 block">À rendre :</span>
+                                      <span className="text-base font-black font-mono text-[#E8181B] dark:text-red-400">
+                                        {restDue.toLocaleString("fr-FR")} FCFA
+                                      </span>
+                                    </div>
+                                    {restPhone && (
+                                      <a
+                                        href={`tel:${restPhone}`}
+                                        className="px-3 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
+                                        title="Appeler le gérant"
+                                      >
+                                        📞 Appeler
+                                      </a>
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
 
-                      <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
-                        {cashDeliveries.map((del: any) => {
-                          const restDue = getFoodPrice(del.order);
-                          const rest = del.order?.restaurant;
-                          const restPhone = rest?.owner?.phone;
+                      {/* Settled Remittances */}
+                      {settledCashDeliveries.length > 0 && (
+                        <div className="pt-4 border-t border-gray-100 dark:border-[#2D2D2D]">
+                          <h4 className="text-xs font-black uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-1.5">
+                            <span>✓</span> Historique des restitutions confirmées par les restaurants
+                          </h4>
+                          <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
+                            {settledCashDeliveries.map((del: any) => {
+                              const restDue = getFoodPrice(del.order);
+                              const rest = del.order?.restaurant;
 
-                          return (
-                            <div key={del.id} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-                              <div>
-                                <p className="font-bold text-gray-900 dark:text-white">
-                                  {rest?.name || "Restaurant"} — <span className="text-xs font-mono font-medium text-gray-500">#{del.order?.orderNumber}</span>
-                                </p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">
-                                  {rest?.address}, {rest?.city} {restPhone && `• Tél: ${restPhone}`}
-                                </p>
-                                <p className="text-[11px] text-gray-400 mt-0.5">
-                                  Livrée le {new Date(del.deliveredTime || del.createdAt).toLocaleDateString("fr-FR")} à {new Date(del.deliveredTime || del.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
-                                </p>
-                              </div>
-                              <div className="flex items-center gap-3 self-end sm:self-center">
-                                <div className="text-right">
-                                  <span className="text-xs text-gray-400 block">À rendre :</span>
-                                  <span className="text-base font-black font-mono text-[#E8181B] dark:text-red-400">
-                                    {restDue.toLocaleString("fr-FR")} FCFA
+                              return (
+                                <div key={del.id} className="py-2.5 flex items-center justify-between text-xs">
+                                  <div>
+                                    <span className="font-bold text-gray-900 dark:text-white">
+                                      {rest?.name || "Restaurant"} — #{del.order?.orderNumber}
+                                    </span>
+                                    <span className="text-gray-400 ml-2">
+                                      • Confirmé le {new Date(del.cashRemittedAt || del.updatedAt).toLocaleDateString("fr-FR")}
+                                    </span>
+                                  </div>
+                                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                                    ✓ {restDue.toLocaleString("fr-FR")} FCFA soldés
                                   </span>
                                 </div>
-                                {restPhone && (
-                                  <a
-                                    href={`tel:${restPhone}`}
-                                    className="px-3 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-white/10 dark:hover:bg-white/20 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
-                                    title="Appeler le gérant"
-                                  >
-                                    📞 Appeler
-                                  </a>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 

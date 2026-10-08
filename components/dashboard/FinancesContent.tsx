@@ -20,6 +20,8 @@ export default function FinancesContent() {
   const [phone, setPhone] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [remittingOrderId, setRemittingOrderId] = useState<string | null>(null);
+  const [cashTab, setCashTab] = useState<"pending" | "settled">("pending");
 
   const fetchWallet = async () => {
     if (!accessToken) return;
@@ -78,6 +80,22 @@ export default function FinancesContent() {
     }
   };
 
+  const handleConfirmCashRemittance = async (orderId: string) => {
+    if (!confirm("Confirmez-vous avoir reçu la totalité des espèces correspondant au prix des mets pour cette commande ?")) {
+      return;
+    }
+    setRemittingOrderId(orderId);
+    try {
+      await api.patch(`/manager/orders/${orderId}/cash-remittance`);
+      await fetchWallet();
+      alert("✓ Restitution des espèces confirmée avec succès ! La commande est désormais soldée.");
+    } catch (err: any) {
+      alert(err.message || "Erreur lors de la confirmation de la restitution.");
+    } finally {
+      setRemittingOrderId(null);
+    }
+  };
+
   const balance = Number(wallet?.balance || 0);
   const transactions = wallet?.transactions || [];
 
@@ -106,7 +124,19 @@ export default function FinancesContent() {
     (o: any) => o.orderMode === "DELIVERY" && o.paymentMethod === "CASH" && o.status === "DELIVERED"
   );
 
-  const totalCashCollected = cashDeliveryOrders.reduce((sum: number, o: any) => {
+  const pendingCashOrders = cashDeliveryOrders.filter(
+    (o: any) => !o.deliveryAssignment?.cashRemitted
+  );
+
+  const settledCashOrders = cashDeliveryOrders.filter(
+    (o: any) => !!o.deliveryAssignment?.cashRemitted
+  );
+
+  const totalCashToCollect = pendingCashOrders.reduce((sum: number, o: any) => {
+    return sum + getFoodPrice(o);
+  }, 0);
+
+  const totalCashSettled = settledCashOrders.reduce((sum: number, o: any) => {
     return sum + getFoodPrice(o);
   }, 0);
 
@@ -188,18 +218,18 @@ export default function FinancesContent() {
           <div>
             <div className="flex justify-between items-center mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                Espèces des Livraisons
+                Espèces à percevoir
               </span>
               <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 flex items-center justify-center text-lg">
                 💵
               </div>
             </div>
             <div className="font-['Barlow_Condensed'] font-black text-3xl sm:text-4xl text-amber-950 dark:text-amber-200 font-mono">
-              {totalCashCollected.toLocaleString("fr-FR")} <span className="text-xl text-amber-600">F</span>
+              {totalCashToCollect.toLocaleString("fr-FR")} <span className="text-xl text-amber-600">F</span>
             </div>
           </div>
           <p className="text-xs text-amber-800 dark:text-amber-400 mt-4 font-medium">
-            {cashDeliveryOrders.length} livraison{cashDeliveryOrders.length > 1 ? "s" : ""} en espèces à percevoir auprès des livreurs
+            {pendingCashOrders.length} commande{pendingCashOrders.length > 1 ? "s" : ""} en attente de remise par les livreurs
           </p>
         </div>
 
@@ -222,63 +252,132 @@ export default function FinancesContent() {
         </div>
       </div>
 
-      {/* Cash Remittance Table for Restaurant */}
+      {/* Cash Remittance Section for Restaurant */}
       {cashDeliveryOrders.length > 0 && (
         <div className="bg-white dark:bg-[#1A1A1A] p-6 sm:p-8 rounded-3xl border-2 border-amber-300 dark:border-amber-700/60 shadow-sm mb-8 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="font-['Barlow_Condensed'] font-black text-2xl uppercase tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
                 <span>💵</span> Suivi des Espèces des Commandes Livrées
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Ces commandes ont été livrées en espèces. Les livreurs ont encaissé les fonds auprès des clients et doivent vous remettre en main propre le montant exact des plats (les frais de livraison leur étant réservés).
+                Ces commandes ont été livrées en espèces. Les livreurs ont encaissé les fonds et doivent vous remettre en main propre le prix des mets.
               </p>
             </div>
-            <span className="bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 text-xs font-bold px-3 py-1.5 rounded-full shrink-0">
-              {totalCashCollected.toLocaleString("fr-FR")} FCFA à percevoir
-            </span>
+
+            <div className="flex items-center gap-2">
+              <span className={`text-xs font-bold px-3 py-1.5 rounded-full shrink-0 ${totalCashToCollect > 0 ? "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"}`}>
+                {totalCashToCollect > 0 ? `${totalCashToCollect.toLocaleString("fr-FR")} FCFA à percevoir` : "Toutes les espèces sont perçues ✓"}
+              </span>
+            </div>
+          </div>
+
+          {/* Tabs: En attente vs Soldées */}
+          <div className="flex border-b border-gray-100 dark:border-[#2D2D2D] gap-4 pt-2">
+            <button
+              onClick={() => setCashTab("pending")}
+              className={`pb-2.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-b-2 flex items-center gap-1.5 ${
+                cashTab === "pending"
+                  ? "border-[#E8181B] text-[#E8181B]"
+                  : "border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+              }`}
+            >
+              <span>En attente de perception</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
+                {pendingCashOrders.length}
+              </span>
+            </button>
+
+            <button
+              onClick={() => setCashTab("settled")}
+              className={`pb-2.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer border-b-2 flex items-center gap-1.5 ${
+                cashTab === "settled"
+                  ? "border-emerald-600 text-emerald-600 dark:text-emerald-400"
+                  : "border-transparent text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+              }`}
+            >
+              <span>Espèces reçues & soldées</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200">
+                {settledCashOrders.length}
+              </span>
+            </button>
           </div>
 
           <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
-            {cashDeliveryOrders.map((o: any) => {
-              const restDue = getFoodPrice(o);
-              const driverUser = o.deliveryAssignment?.driver?.user;
+            {(cashTab === "pending" ? pendingCashOrders : settledCashOrders).length === 0 ? (
+              <div className="py-8 text-center text-sm text-gray-400">
+                {cashTab === "pending"
+                  ? "Aucune restitution d'espèces en attente."
+                  : "Aucune restitution d'espèces encore enregistrée dans l'historique."}
+              </div>
+            ) : (
+              (cashTab === "pending" ? pendingCashOrders : settledCashOrders).map((o: any) => {
+                const restDue = getFoodPrice(o);
+                const driverUser = o.deliveryAssignment?.driver?.user;
+                const isRemitted = !!o.deliveryAssignment?.cashRemitted;
+                const remittedAt = o.deliveryAssignment?.cashRemittedAt;
 
-              return (
-                <div key={o.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-gray-900 dark:text-white font-mono">#{o.orderNumber}</span>
-                      <span className="text-xs text-gray-500">• {o.customerName}</span>
-                    </div>
-                    <p className="text-xs text-gray-400 mt-0.5">
-                      Livrée le {new Date(o.createdAt).toLocaleDateString("fr-FR")} à {new Date(o.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
-                    </p>
-                    {driverUser && (
-                      <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-1">
-                        🛵 Livreur : {driverUser.firstName} {driverUser.lastName} {driverUser.phone && `• 📞 ${driverUser.phone}`}
+                return (
+                  <div key={o.id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-3 text-sm">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-gray-900 dark:text-white font-mono">#{o.orderNumber}</span>
+                        <span className="text-xs text-gray-500">• {o.customerName}</span>
+                        {isRemitted && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-full">
+                            ✓ Soldé
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-gray-400 mt-0.5">
+                        Livrée le {new Date(o.createdAt).toLocaleDateString("fr-FR")} à {new Date(o.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                        {isRemitted && remittedAt && (
+                          <span className="ml-2 text-emerald-600 dark:text-emerald-400 font-semibold">
+                            • Restitution confirmée le {new Date(remittedAt).toLocaleDateString("fr-FR")} à {new Date(remittedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
+                          </span>
+                        )}
                       </p>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-3 self-end sm:self-center">
-                    <div className="text-right">
-                      <span className="text-xs text-gray-400 block">Montant plats à percevoir :</span>
-                      <span className="text-lg font-black font-mono text-[#E8181B] dark:text-red-400">
-                        {restDue.toLocaleString("fr-FR")} FCFA
-                      </span>
+                      {driverUser && (
+                        <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-1">
+                          🛵 Livreur : {driverUser.firstName} {driverUser.lastName} {driverUser.phone && `• 📞 ${driverUser.phone}`}
+                        </p>
+                      )}
                     </div>
-                    {driverUser?.phone && (
-                      <a
-                        href={`tel:${driverUser.phone}`}
-                        className="px-3 py-2 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 hover:bg-amber-100 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
-                      >
-                        📞 Contacter le livreur
-                      </a>
-                    )}
+
+                    <div className="flex flex-wrap items-center gap-3 self-end md:self-center">
+                      <div className="text-right">
+                        <span className="text-xs text-gray-400 block">
+                          {isRemitted ? "Montant des mets perçu :" : "Montant des mets à percevoir :"}
+                        </span>
+                        <span className={`text-lg font-black font-mono ${isRemitted ? "text-emerald-600 dark:text-emerald-400" : "text-[#E8181B] dark:text-red-400"}`}>
+                          {restDue.toLocaleString("fr-FR")} FCFA
+                        </span>
+                      </div>
+
+                      {driverUser?.phone && (
+                        <a
+                          href={`tel:${driverUser.phone}`}
+                          className="px-3 py-2 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 hover:bg-amber-100 rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5"
+                          title="Appeler le livreur"
+                        >
+                          📞 Appeler
+                        </a>
+                      )}
+
+                      {!isRemitted && (
+                        <button
+                          onClick={() => handleConfirmCashRemittance(o.id)}
+                          disabled={remittingOrderId === o.id}
+                          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-colors flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        >
+                          {remittingOrderId === o.id ? "Validation..." : "✓ Confirmer espèces reçues"}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </div>
       )}

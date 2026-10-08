@@ -46,6 +46,8 @@ interface Order {
     id: string;
     deliveryFee: number;
     status: string;
+    cashRemitted?: boolean;
+    cashRemittedAt?: string;
     driver?: {
       id: string;
       vehicleType?: string;
@@ -278,6 +280,45 @@ export default function SuiviCommandesContent() {
         setPendingSyncCount(pending.length);
       } catch {}
       setIsOnline(false);
+    } finally {
+      setUpdatingId(null);
+    }
+  }, [accessToken]);
+
+  // ── Confirm cash remittance ──────────────────────────────────────────────────
+  const confirmCashRemittance = useCallback(async (orderId: string) => {
+    if (!accessToken) return;
+    if (!confirm("Confirmez-vous avoir reçu les espèces correspondant au prix des mets pour cette commande ?")) {
+      return;
+    }
+    setUpdatingId(orderId);
+    try {
+      await api.patch(`/manager/orders/${orderId}/cash-remittance`);
+      const nowIso = new Date().toISOString();
+      setOrders((prev) =>
+        prev.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                deliveryAssignment: o.deliveryAssignment
+                  ? { ...o.deliveryAssignment, cashRemitted: true, cashRemittedAt: nowIso }
+                  : o.deliveryAssignment,
+              }
+            : o
+        )
+      );
+      setSelectedOrder((prev: any) =>
+        prev && prev.id === orderId
+          ? {
+              ...prev,
+              deliveryAssignment: prev.deliveryAssignment
+                ? { ...prev.deliveryAssignment, cashRemitted: true, cashRemittedAt: nowIso }
+                : prev.deliveryAssignment,
+            }
+          : prev
+      );
+    } catch (err: any) {
+      alert(err.message || "Erreur lors de la confirmation de la restitution.");
     } finally {
       setUpdatingId(null);
     }
@@ -656,9 +697,23 @@ export default function SuiviCommandesContent() {
                         : Number(order.totalAmount || 0);
                       const restDue = Math.max(0, foodPrice);
                       const driverUser = order.deliveryAssignment?.driver?.user;
+                      const isRemitted = !!order.deliveryAssignment?.cashRemitted;
+
+                      if (isRemitted) {
+                        return (
+                          <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 rounded-xl p-2.5 text-xs text-emerald-900 dark:text-emerald-200">
+                            <div className="flex items-center justify-between font-bold">
+                              <span className="flex items-center gap-1">✓ Espèces soldées :</span>
+                              <span className="font-mono text-sm text-emerald-700 dark:text-emerald-300 font-black">
+                                {restDue.toLocaleString("fr-FR")} FCFA
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      }
 
                       return (
-                        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-2.5 text-xs text-amber-900 dark:text-amber-200">
+                        <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-2.5 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
                           <div className="flex items-center justify-between font-bold">
                             <span className="flex items-center gap-1">💵 Prix des mets à percevoir :</span>
                             <span className="font-mono text-sm text-[#E8181B] dark:text-red-400 font-black">
@@ -666,9 +721,21 @@ export default function SuiviCommandesContent() {
                             </span>
                           </div>
                           {driverUser && (
-                            <p className="text-[11px] text-amber-700 dark:text-amber-300 mt-1 truncate">
+                            <p className="text-[11px] text-amber-700 dark:text-amber-300 truncate">
                               🛵 {driverUser.firstName} {driverUser.lastName} {driverUser.phone && `(${driverUser.phone})`}
                             </p>
+                          )}
+                          {order.status === "DELIVERED" && (
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                confirmCashRemittance(order.id);
+                              }}
+                              disabled={updatingId === order.id}
+                              className="w-full mt-1 py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg text-[11px] font-bold transition-colors cursor-pointer text-center"
+                            >
+                              {updatingId === order.id ? "Validation..." : "✓ Confirmer espèces reçues"}
+                            </button>
                           )}
                         </div>
                       );
@@ -823,6 +890,32 @@ export default function SuiviCommandesContent() {
                 const fee = Number(selectedOrder.deliveryAssignment?.deliveryFee || 1000);
                 const restDue = Math.max(0, foodPrice);
                 const driverUser = selectedOrder.deliveryAssignment?.driver?.user;
+                const isRemitted = !!selectedOrder.deliveryAssignment?.cashRemitted;
+                const remittedAt = selectedOrder.deliveryAssignment?.cashRemittedAt;
+
+                if (isRemitted) {
+                  return (
+                    <div className="bg-emerald-50 dark:bg-emerald-950/30 border-2 border-emerald-300 dark:border-emerald-700/60 rounded-2xl p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-black uppercase tracking-wider text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+                          <span>✓</span> Restitution Espèces Soldée
+                        </span>
+                        <span className="text-sm font-black font-mono text-emerald-700 dark:text-emerald-300">
+                          {restDue.toLocaleString("fr-FR")} FCFA soldés
+                        </span>
+                      </div>
+                      <p className="text-xs text-emerald-800 dark:text-emerald-300">
+                        La restitution du montant exact des mets (<strong>{restDue.toLocaleString("fr-FR")} FCFA</strong>) a été validée avec succès
+                        {remittedAt && ` le ${new Date(remittedAt).toLocaleDateString("fr-FR")} à ${new Date(remittedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`}.
+                      </p>
+                      {driverUser && (
+                        <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                          🛵 Livreur : {driverUser.firstName} {driverUser.lastName} {driverUser.phone && `(${driverUser.phone})`}
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
 
                 return (
                   <div className="bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-700/60 rounded-2xl p-4 space-y-2.5">
@@ -850,6 +943,17 @@ export default function SuiviCommandesContent() {
                             📞 Appeler ({driverUser.phone})
                           </a>
                         )}
+                      </div>
+                    )}
+                    {selectedOrder.status === "DELIVERED" && (
+                      <div className="pt-2">
+                        <button
+                          onClick={() => confirmCashRemittance(selectedOrder.id)}
+                          disabled={updatingId === selectedOrder.id}
+                          className="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer text-center flex items-center justify-center gap-2"
+                        >
+                          {updatingId === selectedOrder.id ? "Validation en cours..." : "✓ Confirmer la réception des espèces du livreur"}
+                        </button>
                       </div>
                     )}
                   </div>
