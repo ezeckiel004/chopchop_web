@@ -651,14 +651,16 @@ export default function SuiviCommandesContent() {
 
                     {/* Cash on delivery notice if applicable */}
                     {order.orderMode === "DELIVERY" && order.paymentMethod === "CASH" && (() => {
-                      const fee = Number(order.deliveryAssignment?.deliveryFee || 1000);
-                      const restDue = Math.max(0, Number(order.totalAmount) - fee);
+                      const foodPrice = order.items && order.items.length > 0
+                        ? order.items.reduce((s: number, it: any) => s + (Number(it.unitPriceSnapshot || 0) * Number(it.quantity || 1)), 0) - Number(order.discountAmount || 0)
+                        : Number(order.totalAmount || 0);
+                      const restDue = Math.max(0, foodPrice);
                       const driverUser = order.deliveryAssignment?.driver?.user;
 
                       return (
                         <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-2.5 text-xs text-amber-900 dark:text-amber-200">
                           <div className="flex items-center justify-between font-bold">
-                            <span className="flex items-center gap-1">💵 Espèces à percevoir :</span>
+                            <span className="flex items-center gap-1">💵 Prix des mets à percevoir :</span>
                             <span className="font-mono text-sm text-[#E8181B] dark:text-red-400 font-black">
                               {restDue.toLocaleString("fr-FR")} FCFA
                             </span>
@@ -815,22 +817,25 @@ export default function SuiviCommandesContent() {
 
               {/* Cash on delivery banner if applicable */}
               {selectedOrder.orderMode === "DELIVERY" && selectedOrder.paymentMethod === "CASH" && (() => {
+                const foodPrice = selectedOrder.items && selectedOrder.items.length > 0
+                  ? selectedOrder.items.reduce((s: number, it: any) => s + (Number(it.unitPriceSnapshot || 0) * Number(it.quantity || 1)), 0) - Number(selectedOrder.discountAmount || 0)
+                  : Number(selectedOrder.totalAmount || 0);
                 const fee = Number(selectedOrder.deliveryAssignment?.deliveryFee || 1000);
-                const restDue = Math.max(0, Number(selectedOrder.totalAmount) - fee);
+                const restDue = Math.max(0, foodPrice);
                 const driverUser = selectedOrder.deliveryAssignment?.driver?.user;
 
                 return (
                   <div className="bg-amber-50 dark:bg-amber-950/30 border-2 border-amber-300 dark:border-amber-700/60 rounded-2xl p-4 space-y-2.5">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                        <span>💵</span> Encaissement en espèces & Restitution
+                        <span>💵</span> Restitution Espèces — Prix des Mets
                       </span>
                       <span className="text-sm font-black font-mono text-[#E8181B] dark:text-red-400">
                         {restDue.toLocaleString("fr-FR")} FCFA à percevoir
                       </span>
                     </div>
                     <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                      Le client règle {Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA en espèces au livreur. Le livreur conserve ses gains de livraison ({fee.toLocaleString("fr-FR")} FCFA) et doit impérativement vous remettre la somme de <strong className="text-amber-950 dark:text-white">{restDue.toLocaleString("fr-FR")} FCFA</strong> pour les plats préparés.
+                      Le livreur encaisse le total auprès du client et conserve ses gains de livraison ({fee.toLocaleString("fr-FR")} FCFA). Il doit impérativement vous remettre la somme exacte de <strong className="text-amber-950 dark:text-white">{restDue.toLocaleString("fr-FR")} FCFA</strong> correspondant à 100% du prix des mets préparés.
                     </p>
                     {driverUser && (
                       <div className="pt-2 border-t border-amber-200 dark:border-amber-800/40 flex items-center justify-between text-xs">

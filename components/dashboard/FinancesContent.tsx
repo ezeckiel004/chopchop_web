@@ -89,13 +89,25 @@ export default function FinancesContent() {
     .filter((t: any) => t.type === "WITHDRAWAL")
     .reduce((acc: number, t: any) => acc + Number(t.amount), 0);
 
+  const getFoodPrice = (o: any): number => {
+    if (o?.items && o.items.length > 0) {
+      const itemsSum = o.items.reduce(
+        (sum: number, it: any) =>
+          sum + Number(it.unitPriceSnapshot || it.price || 0) * Number(it.quantity || it.qty || 1),
+        0
+      );
+      const discount = Number(o.discountAmount || 0);
+      return Math.max(0, itemsSum - discount);
+    }
+    return Number(o?.totalAmount || 0);
+  };
+
   const cashDeliveryOrders = orders.filter(
     (o: any) => o.orderMode === "DELIVERY" && o.paymentMethod === "CASH" && o.status === "DELIVERED"
   );
 
   const totalCashCollected = cashDeliveryOrders.reduce((sum: number, o: any) => {
-    const fee = Number(o.deliveryAssignment?.deliveryFee || 1000);
-    return sum + Math.max(0, Number(o.totalAmount || 0) - fee);
+    return sum + getFoodPrice(o);
   }, 0);
 
   return (
@@ -219,7 +231,7 @@ export default function FinancesContent() {
                 <span>💵</span> Suivi des Espèces des Commandes Livrées
               </h3>
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Ces commandes ont été livrées en espèces. Les livreurs ont encaissé les fonds auprès des clients et doivent vous remettre le montant des plats en main propre.
+                Ces commandes ont été livrées en espèces. Les livreurs ont encaissé les fonds auprès des clients et doivent vous remettre en main propre le montant exact des plats (les frais de livraison leur étant réservés).
               </p>
             </div>
             <span className="bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300 text-xs font-bold px-3 py-1.5 rounded-full shrink-0">
@@ -229,8 +241,7 @@ export default function FinancesContent() {
 
           <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
             {cashDeliveryOrders.map((o: any) => {
-              const fee = Number(o.deliveryAssignment?.deliveryFee || 1000);
-              const restDue = Math.max(0, Number(o.totalAmount || 0) - fee);
+              const restDue = getFoodPrice(o);
               const driverUser = o.deliveryAssignment?.driver?.user;
 
               return (

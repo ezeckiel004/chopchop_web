@@ -87,12 +87,24 @@ export default function DriverDashboardPage() {
   // Cash on delivery confirmation state
   const [cashReceivedOrders, setCashReceivedOrders] = useState<{ [orderId: string]: boolean }>({});
 
+  const getFoodPrice = (order: any): number => {
+    if (order?.items && order.items.length > 0) {
+      const itemsSum = order.items.reduce(
+        (sum: number, it: any) =>
+          sum + Number(it.unitPriceSnapshot || it.price || 0) * Number(it.quantity || it.qty || 1),
+        0
+      );
+      const discount = Number(order.discountAmount || 0);
+      return Math.max(0, itemsSum - discount);
+    }
+    return Number(order?.totalAmount || 0);
+  };
+
   const cashDeliveries = (profile?.deliveries || []).filter(
     (d: any) => d.order?.paymentMethod === "CASH" && d.status === "DELIVERED"
   );
   const totalCashToRemit = cashDeliveries.reduce(
-    (sum: number, d: any) =>
-      sum + Math.max(0, Number(d.order?.totalAmount || 0) - Number(d.deliveryFee || 1000)),
+    (sum: number, d: any) => sum + getFoodPrice(d.order),
     0
   );
 
@@ -743,9 +755,10 @@ export default function DriverDashboardPage() {
                               )}
 
                               {delivery.status === "PICKED_UP" && delivery.order?.paymentMethod === "CASH" && (() => {
-                                const totalAmt = Number(delivery.order?.totalAmount || 0);
+                                const foodPrice = getFoodPrice(delivery.order);
                                 const driverFee = Number(delivery.deliveryFee || 1000);
-                                const restaurantDue = Math.max(0, totalAmt - driverFee);
+                                const restaurantDue = foodPrice;
+                                const totalAmt = foodPrice + driverFee;
                                 const restName = delivery.order?.restaurant?.name || "le restaurant";
                                 const restPhone = delivery.order?.restaurant?.owner?.phone;
 
@@ -761,19 +774,25 @@ export default function DriverDashboardPage() {
                                     {/* Breakdown */}
                                     <div className="bg-white/90 dark:bg-black/40 rounded-xl p-3 border border-amber-200 dark:border-amber-900/40 space-y-1.5 text-xs">
                                       <div className="flex justify-between items-center text-gray-700 dark:text-gray-300">
-                                        <span>Total à encaisser auprès du client :</span>
+                                        <span>Prix des mets commandés :</span>
                                         <strong className="text-gray-900 dark:text-white font-mono font-bold">
-                                          {totalAmt.toLocaleString("fr-FR")} FCFA
+                                          {foodPrice.toLocaleString("fr-FR")} FCFA
                                         </strong>
                                       </div>
                                       <div className="flex justify-between items-center text-emerald-700 dark:text-emerald-400">
-                                        <span>Vos gains de livraison (à vous) :</span>
+                                        <span>Frais de livraison (vos gains) :</span>
                                         <strong className="font-mono font-bold">
                                           +{driverFee.toLocaleString("fr-FR")} FCFA
                                         </strong>
                                       </div>
+                                      <div className="border-t border-amber-200 dark:border-amber-800/40 pt-1.5 flex justify-between items-center text-gray-900 dark:text-white font-bold">
+                                        <span>Total à encaisser auprès du client :</span>
+                                        <strong className="font-mono font-black">
+                                          {totalAmt.toLocaleString("fr-FR")} FCFA
+                                        </strong>
+                                      </div>
                                       <div className="border-t border-amber-200 dark:border-amber-800/40 pt-1.5 flex justify-between items-center text-amber-900 dark:text-amber-200 font-bold">
-                                        <span>À rendre impérativement au restaurant :</span>
+                                        <span>À restituer au restaurant (prix des mets) :</span>
                                         <strong className="text-sm font-mono text-[#E8181B] dark:text-red-400 font-black">
                                           {restaurantDue.toLocaleString("fr-FR")} FCFA
                                         </strong>
@@ -785,10 +804,10 @@ export default function DriverDashboardPage() {
                                       <div>
                                         <p className="font-bold mb-0.5">Restitution au restaurant :</p>
                                         <p>
-                                          Vous devez restituer ces <strong>{restaurantDue.toLocaleString("fr-FR")} FCFA</strong> à <strong>{restName}</strong>
+                                          Vous devez restituer l&apos;intégralité du prix des mets (<strong>{restaurantDue.toLocaleString("fr-FR")} FCFA</strong>) à <strong>{restName}</strong>
                                           {restPhone && (
                                             <span> (Tél gérant : <a href={`tel:${restPhone}`} className="underline font-bold text-amber-950 dark:text-white">{restPhone}</a>)</span>
-                                          )}.
+                                          )}. Les frais de livraison ({driverFee.toLocaleString("fr-FR")} FCFA) constituent votre rémunération de course.
                                         </p>
                                       </div>
                                     </div>
@@ -806,7 +825,7 @@ export default function DriverDashboardPage() {
                                         className="w-5 h-5 mt-0.5 rounded text-green-600 focus:ring-green-500 cursor-pointer"
                                       />
                                       <span className="text-xs font-bold text-gray-900 dark:text-white leading-snug">
-                                        ✓ J&apos;ai encaissé {totalAmt.toLocaleString("fr-FR")} F et je m&apos;engage à rendre {restaurantDue.toLocaleString("fr-FR")} F à {restName}
+                                        ✓ J&apos;ai encaissé le total ({totalAmt.toLocaleString("fr-FR")} F) et je m&apos;engage à remettre {restaurantDue.toLocaleString("fr-FR")} F (prix des mets) à {restName}
                                       </span>
                                     </label>
                                   </div>
@@ -1012,9 +1031,7 @@ export default function DriverDashboardPage() {
 
                       <div className="divide-y divide-gray-100 dark:divide-[#2D2D2D]">
                         {cashDeliveries.map((del: any) => {
-                          const total = Number(del.order?.totalAmount || 0);
-                          const fee = Number(del.deliveryFee || 1000);
-                          const restDue = Math.max(0, total - fee);
+                          const restDue = getFoodPrice(del.order);
                           const rest = del.order?.restaurant;
                           const restPhone = rest?.owner?.phone;
 
