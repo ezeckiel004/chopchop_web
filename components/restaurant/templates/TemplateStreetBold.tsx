@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
-import { TemplateProps } from "./TemplateModernBistro";
+import { TemplateProps } from "./types";
 
 const RestaurantLocationMap = dynamic(() => import("@/components/maps/RestaurantLocationMap"), {
   ssr: false,
