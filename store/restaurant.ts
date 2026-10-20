@@ -24,10 +24,17 @@ export const useRestaurantStore = create<RestaurantState>()(
       restaurantId: null,
       restaurants: [],
       setRestaurants: (restaurants) => set((state) => {
-        const selected = state.restaurantId && restaurants.find(r => r.id === state.restaurantId)
+        const uniqueMap = new Map();
+        for (const r of restaurants) {
+          if (r && r.id && !uniqueMap.has(r.id)) {
+            uniqueMap.set(r.id, r);
+          }
+        }
+        const unique = Array.from(uniqueMap.values());
+        const selected = state.restaurantId && unique.find(r => r.id === state.restaurantId)
           ? state.restaurantId
-          : restaurants[0]?.id || null;
-        return { restaurants, restaurantId: selected };
+          : unique[0]?.id || null;
+        return { restaurants: unique, restaurantId: selected };
       }),
       selectRestaurant: (id) => set({ restaurantId: id }),
     }),

@@ -86,16 +86,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     if ((isManager || user?.role === 'STAFF') && accessToken) {
       api.get<any[]>('/manager/restaurants')
       .then(data => {
-        if (Array.isArray(data) && data.length > 0) {
-          setRestaurants(data.map(r => ({
-            id: r.id,
-            name: r.name,
-            slug: r.slug,
-            logoUrl: r.logoUrl,
-            status: r.status,
-            ownership: r.ownership,
-            _count: r._count,
-          })));
+        if (Array.isArray(data)) {
+          const uniqueMap = new Map();
+          for (const r of data) {
+            if (r && r.id && !uniqueMap.has(r.id)) {
+              uniqueMap.set(r.id, {
+                id: r.id,
+                name: r.name,
+                slug: r.slug,
+                logoUrl: r.logoUrl,
+                status: r.status,
+                ownership: r.ownership,
+                _count: r._count,
+              });
+            }
+          }
+          setRestaurants(Array.from(uniqueMap.values()));
         }
       })
       .catch(err => console.error(err));

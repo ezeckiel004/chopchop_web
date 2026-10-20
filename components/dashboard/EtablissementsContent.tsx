@@ -1,15 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, Search, ArrowRight, TrendingUp, TrendingDown, Star, MapPin, Store, ExternalLink, Users, ShoppingBag } from "lucide-react";
+import { Trash2, Building2, Search, ArrowRight, TrendingUp, TrendingDown, Star, MapPin, Store, ExternalLink, Users, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import { api } from "@/lib/api";
 import { useRestaurantStore } from "@/store/restaurant";
 
 export default function EtablissementsContent() {
-  const { restaurants, restaurantId, selectRestaurant } = useRestaurantStore();
+  const { restaurants, restaurantId, selectRestaurant, setRestaurants } = useRestaurantStore();
   const [searchTerm, setSearchTerm] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const filtered = restaurants.filter(r => r.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  const uniqueRestaurants = Array.from(new Map(restaurants.map(r => [r.id, r])).values());
+  const filtered = uniqueRestaurants.filter(r => r.name.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  const handleDeleteRestaurant = async (id: string, name: string) => {
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer l'établissement "${name}" ?`)) return;
+    setDeletingId(id);
+    try {
+      await api.delete(`/manager/restaurants/${id}`);
+      const updated = await api.get<any[]>('/manager/restaurants');
+      setRestaurants(updated || []);
+      alert('Établissement supprimé avec succès.');
+    } catch (err: any) {
+      alert(err.message || "Erreur lors de la suppression de l'établissement.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -69,7 +87,7 @@ export default function EtablissementsContent() {
 
         {/* Cards Grid */}
         <div className="lg:col-span-2 space-y-4">
-          {restaurants.map((r) => (
+          {uniqueRestaurants.map((r) => (
             <div
               key={r.id}
               className={`bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border p-5 transition-all ${
@@ -115,6 +133,16 @@ export default function EtablissementsContent() {
                       <ExternalLink size={16} />
                     </Link>
                   )}
+                  {uniqueRestaurants.length > 1 && r.ownership === 'OWNER' && (
+                    <button
+                      onClick={() => handleDeleteRestaurant(r.id, r.name)}
+                      disabled={deletingId === r.id}
+                      className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                      title="Supprimer cet établissement"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -143,7 +171,7 @@ export default function EtablissementsContent() {
             </div>
           ))}
 
-          {restaurants.length === 0 && (
+          {uniqueRestaurants.length === 0 && (
             <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] p-12 text-center">
               <Building2 size={48} className="mx-auto text-gray-300 dark:text-gray-600 mb-4" />
               <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Aucun établissement</h3>
