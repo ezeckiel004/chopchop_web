@@ -481,12 +481,27 @@ export default function TemplateGourmetLuxe({
 
       {/* Footer */}
       <footer className="py-12 bg-black text-center border-t border-[#C5A059]/10 font-sans-clean text-xs text-gray-500">
-        <p>
-          &copy; {new Date().getFullYear()} {restaurant.name}. Expérience orchestrée par{" "}
+        <p className="mb-4">
+          &copy; {new Date().getFullYear()} <strong className="text-gray-300">{restaurant.name}</strong>. Expérience orchestrée par{" "}
           <Link href="/" className="text-[#C5A059] hover:underline">
             ChopChop
           </Link>
         </p>
+        <div className="max-w-md mx-auto px-5 pt-4 border-t border-white/5 flex items-center justify-center gap-6">
+          <Link
+            href={`/${slug}/legal/mentions`}
+            className="hover:text-[#C5A059] transition-colors cursor-pointer"
+          >
+            Mentions Légales
+          </Link>
+          <span className="text-gray-700">&bull;</span>
+          <Link
+            href={`/${slug}/legal/privacy`}
+            className="hover:text-[#C5A059] transition-colors cursor-pointer"
+          >
+            Politique de Confidentialité
+          </Link>
+        </div>
       </footer>
 
       {/* Fixed WhatsApp Concierge */}

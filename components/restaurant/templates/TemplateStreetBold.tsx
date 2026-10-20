@@ -380,10 +380,28 @@ export default function TemplateStreetBold({
       </section>
 
       {/* Footer */}
-      <footer className="py-8 bg-black text-white text-center text-xs font-bold">
-        <p>
-          &copy; {new Date().getFullYear()} {restaurant.name} &bull; Propulsé par ChopChop
+      <footer className="py-10 bg-black text-white text-center text-xs font-bold border-t-2 border-[#27272A]">
+        <p className="mb-3">
+          &copy; {new Date().getFullYear()} {restaurant.name} &bull; Propulsé par{" "}
+          <Link href="/" className="text-[#FF4500] hover:underline">
+            ChopChop
+          </Link>
         </p>
+        <div className="max-w-md mx-auto px-5 pt-3 border-t border-white/10 flex items-center justify-center gap-6 text-[11px] font-medium text-gray-400">
+          <Link
+            href={`/${slug}/legal/mentions`}
+            className="hover:text-white transition-colors cursor-pointer"
+          >
+            Mentions Légales
+          </Link>
+          <span>&bull;</span>
+          <Link
+            href={`/${slug}/legal/privacy`}
+            className="hover:text-white transition-colors cursor-pointer"
+          >
+            Politique de Confidentialité
+          </Link>
+        </div>
       </footer>
 
       {/* Floating Fast WhatsApp */}

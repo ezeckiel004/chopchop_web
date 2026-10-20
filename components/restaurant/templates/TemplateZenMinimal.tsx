@@ -365,8 +365,28 @@ export default function TemplateZenMinimal({
       </section>
 
       {/* Zen Footer */}
-      <footer className="py-10 border-t border-stone-200/60 dark:border-stone-800 text-center font-zen text-xs text-stone-400">
-        <p>&copy; {new Date().getFullYear()} {restaurant.name} &bull; Propulsé par ChopChop</p>
+      <footer className="py-12 border-t border-stone-200/60 dark:border-stone-800 text-center font-zen text-xs text-stone-500">
+        <p className="mb-3">
+          &copy; {new Date().getFullYear()} {restaurant.name} &bull; Propulsé par{" "}
+          <Link href="/" className="text-stone-800 dark:text-stone-200 hover:underline">
+            ChopChop
+          </Link>
+        </p>
+        <div className="max-w-md mx-auto px-5 pt-3 border-t border-stone-200/40 dark:border-stone-800/40 flex items-center justify-center gap-6 text-[11px] text-stone-500">
+          <Link
+            href={`/${slug}/legal/mentions`}
+            className="hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
+          >
+            Mentions Légales
+          </Link>
+          <span>&bull;</span>
+          <Link
+            href={`/${slug}/legal/privacy`}
+            className="hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
+          >
+            Politique de Confidentialité
+          </Link>
+        </div>
       </footer>
 
       {/* Floating WhatsApp */}
