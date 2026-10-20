@@ -471,7 +471,7 @@ export interface MenuProduct {
   image: string;
   images: string[];
   active: boolean;
-  stock: number;
+  stock?: number;
   reviews: ProductReview[];
   orderItems: OrderItem[];
 }

@@ -136,9 +136,9 @@ function ProductDetailPanel({
                 <div className="text-xs text-gray-400">FCFA</div>
               </div>
               <div className="bg-gray-50 dark:bg-[#111111] rounded-2xl p-4 border border-gray-100 dark:border-[#2D2D2D] text-center">
-                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Stock</div>
-                <div className={`font-extrabold text-xl font-['Barlow_Condensed',sans-serif] ${dish.stock > 10 ? 'text-emerald-600' : dish.stock > 0 ? 'text-amber-600' : 'text-red-600'}`}>{dish.stock}</div>
-                <div className="text-xs text-gray-400">unités</div>
+                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Statut</div>
+                <div className={`font-extrabold text-xl font-['Barlow_Condensed',sans-serif] ${dish.active ? 'text-emerald-600' : 'text-gray-400'}`}>{dish.active ? 'Actif' : 'Masqué'}</div>
+                <div className="text-xs text-gray-400">{dish.active ? 'Au menu' : 'Désactivé'}</div>
               </div>
               <div className="bg-gray-50 dark:bg-[#111111] rounded-2xl p-4 border border-gray-100 dark:border-[#2D2D2D] text-center">
                 <div className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Vendus</div>
@@ -297,7 +297,6 @@ export default function MenuDashContent() {
         image: p.imageUrl || "/food_plate1_1783116969107.jpg",
         images: p.images || [],
         active: p.isActive,
-        stock: p.stockQuantity || 10,
         reviews: p.reviews || [],
         orderItems: p.orderItems || [],
       })));
@@ -369,7 +368,6 @@ export default function MenuDashContent() {
         description: currentDish?.description || "",
         categoryId: currentDish?.categoryId || (categories.length > 0 ? categories[0].id : null),
         basePrice: currentDish?.price,
-        stockQuantity: currentDish?.stock,
         isActive: true,
         imageUrl: uploadedUrls.length > 0 ? uploadedUrls[0] : (currentDish?.image || "/food_plate1_1783116969107.jpg"),
         images: uploadedUrls
@@ -389,7 +387,7 @@ export default function MenuDashContent() {
 
   const openAddModal = () => {
     setModalMode("add");
-    setCurrentDish({ id: "", name: "", description: "", categoryId: "", price: 0, image: "", active: true, stock: 0 });
+    setCurrentDish({ id: "", name: "", description: "", categoryId: "", price: 0, image: "", active: true });
     setIsModalOpen(true);
   };
 
@@ -550,13 +548,11 @@ export default function MenuDashContent() {
 
                   <div className="absolute top-3 right-3 z-20">
                     <span className={`text-xs font-bold px-3 py-1.5 rounded-full shadow-sm backdrop-blur-md border ${
-                      dish.stock > 10
+                      dish.active
                         ? "bg-emerald-500/90 text-white border-emerald-400"
-                        : dish.stock > 0
-                        ? "bg-amber-500/90 text-white border-amber-400"
-                        : "bg-red-500/90 text-white border-red-400"
+                        : "bg-gray-800/90 text-gray-200 border-gray-600"
                     }`}>
-                      Stock: {dish.stock}
+                      {dish.active ? "Disponible" : "Désactivé"}
                     </span>
                   </div>
 
@@ -725,7 +721,7 @@ export default function MenuDashContent() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Prix (FCFA)</label>
                     <input
@@ -739,31 +735,18 @@ export default function MenuDashContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Stock</label>
-                    <input
-                      type="number"
-                      required
-                      min="0"
-                      value={currentDish?.stock || ""}
-                      onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, stock: parseInt(e.target.value) || 0 } : null)}
-                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none"
-                      placeholder="0"
-                    />
+                    <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Catégorie</label>
+                    <select
+                      value={currentDish?.categoryId || ""}
+                      onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, categoryId: e.target.value } : null)}
+                      className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none appearance-none"
+                    >
+                      <option value="">Sélectionner une catégorie</option>
+                      {categories.map((c: any) => (
+                        <option key={c.id} value={c.id}>{c.name}</option>
+                      ))}
+                    </select>
                   </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1.5">Catégorie</label>
-                  <select
-                    value={currentDish?.categoryId || ""}
-                    onChange={(e) => setCurrentDish((prev: any) => prev ? { ...prev, categoryId: e.target.value } : null)}
-                    className="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white focus:bg-white dark:focus:bg-[#1A1A1A] focus:border-red-500 focus:ring-4 focus:ring-red-500/10 transition-all outline-none appearance-none"
-                  >
-                    <option value="">Sélectionner une catégorie</option>
-                    {categories.map((c: any) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
                 </div>
 
                 <div className="bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300 p-4 rounded-xl border border-blue-100 dark:border-blue-900/50 flex gap-3 items-start">

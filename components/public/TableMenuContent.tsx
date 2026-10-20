@@ -64,7 +64,7 @@ export default function TableMenuContent({ slug, tableNumber }: { slug: string; 
 
   const allProducts =
     restaurant?.categories?.flatMap((c) =>
-      c.products.filter((p) => p.isActive && (p.stockQuantity ?? 10) > 0)
+      c.products.filter((p) => p.isActive)
     ) || [];
   const displayedProducts =
     activeCategory === "all"
