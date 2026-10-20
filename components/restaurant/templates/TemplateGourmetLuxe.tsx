@@ -1,0 +1,509 @@
+"use client";
+
+import Link from "next/link";
+import dynamic from "next/dynamic";
+import {
+  ShoppingCart, MapPin, Star, Phone, Clock,
+  Plus, Minus, ChevronDown, ChevronUp, Camera, CalendarDays, MessageCircle, UtensilsCrossed, Sparkles, Award
+} from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import SafeHtml from "@/components/ui/SafeHtml";
+import { TemplateProps } from "./TemplateModernBistro";
+
+const RestaurantLocationMap = dynamic(() => import("@/components/maps/RestaurantLocationMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="w-full h-full min-h-[450px] bg-black rounded-2xl flex items-center justify-center border border-[#D4AF37]/20">
+      <div className="w-8 h-8 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin" />
+    </div>
+  ),
+});
+
+function hasTextContent(html?: string): boolean {
+  if (!html) return false;
+  return html.replace(/<[^>]*>/g, "").trim().length > 0;
+}
+
+export default function TemplateGourmetLuxe({
+  restaurant,
+  slug,
+  activeCategory,
+  setActiveCategory,
+  displayedProducts,
+  allProducts,
+  selectedProduct,
+  setSelectedProduct,
+  openFaq,
+  setOpenFaq,
+  scrolled,
+  themeColor,
+  socialLinks,
+  cartStore,
+  cartCount,
+}: TemplateProps) {
+  const gold = "#C5A059";
+  const goldLight = "#E5C07B";
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) window.scrollTo({ top: el.offsetTop - 80, behavior: "smooth" });
+  };
+
+  const rawPhone = socialLinks?.whatsapp || restaurant.phone || restaurant.owner?.phone || "";
+  let cleanPhone = rawPhone.replace(/[^0-9]/g, "");
+  if (cleanPhone.length === 10 && cleanPhone.startsWith("0")) cleanPhone = "225" + cleanPhone;
+
+  return (
+    <div className="min-h-screen bg-[#0A0B0E] text-[#E8E6E3] font-serif selection:bg-[#C5A059]/30">
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        .font-luxury { font-family: 'Playfair Display', Georgia, serif; }
+        .font-sans-clean { font-family: 'Plus Jakarta Sans', sans-serif; }
+      `}</style>
+
+      {/* Luxury Navigation */}
+      <nav
+        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+          scrolled
+            ? "bg-[#0A0B0E]/95 backdrop-blur-md border-b border-[#C5A059]/20 py-3 shadow-2xl"
+            : "bg-transparent py-6"
+        }`}
+      >
+        <div className="w-full max-w-[1300px] mx-auto px-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {restaurant.logoUrl ? (
+              <img
+                src={restaurant.logoUrl}
+                alt={restaurant.name}
+                className="h-11 w-11 rounded-full object-cover border border-[#C5A059] shadow-md shadow-[#C5A059]/10"
+              />
+            ) : (
+              <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#C5A059] to-[#8C6D2B] flex items-center justify-center text-black font-black text-lg border border-[#E5C07B]">
+                {restaurant.name[0]}
+              </div>
+            )}
+            <div>
+              <span className="font-luxury tracking-widest uppercase text-lg font-bold text-white block">
+                {restaurant.name}
+              </span>
+              <span className="text-[10px] tracking-[0.25em] uppercase text-[#C5A059] font-sans-clean">
+                Maison Gastronomique
+              </span>
+            </div>
+          </div>
+
+          <div className="hidden md:flex items-center gap-9 font-sans-clean text-xs uppercase tracking-[0.18em]">
+            <button
+              onClick={() => scrollTo("accueil")}
+              className="text-gray-300 hover:text-[#C5A059] transition-colors cursor-pointer"
+            >
+              L'Expérience
+            </button>
+            <button
+              onClick={() => scrollTo("menu")}
+              className="text-gray-300 hover:text-[#C5A059] transition-colors cursor-pointer"
+            >
+              La Carte
+            </button>
+            <Link
+              href={`/${slug}/reserver`}
+              className="text-gray-300 hover:text-[#C5A059] transition-colors cursor-pointer"
+            >
+              Réservation
+            </Link>
+            <button
+              onClick={() => scrollTo("contact")}
+              className="text-gray-300 hover:text-[#C5A059] transition-colors cursor-pointer"
+            >
+              Accès & Contact
+            </button>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="p-1 rounded-full bg-white/5 border border-[#C5A059]/20">
+              <ThemeToggle />
+            </div>
+            <Link
+              href={`/${slug}/panier`}
+              className="relative flex items-center p-3 rounded-full bg-[#16181E] hover:bg-[#1E2129] border border-[#C5A059]/40 text-[#E5C07B] transition-transform hover:scale-105 cursor-pointer shadow-lg"
+              aria-label="Voir le panier de commande"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-gradient-to-r from-[#C5A059] to-[#E5C07B] text-black text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border border-black shadow">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section - Haute Gastronomie */}
+      <section
+        id="accueil"
+        className="relative h-[90vh] min-h-[640px] flex items-center justify-center overflow-hidden"
+      >
+        {restaurant.coverUrl ? (
+          <>
+            <img
+              src={restaurant.coverUrl}
+              alt={restaurant.name}
+              className="absolute inset-0 w-full h-full object-cover scale-105 filter brightness-75 contrast-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A0B0E] via-[#0A0B0E]/70 to-[#0A0B0E]/80" />
+          </>
+        ) : (
+          <div className="absolute inset-0 bg-radial from-[#1E2129] via-[#0D0E12] to-[#0A0B0E]" />
+        )}
+
+        <div className="relative z-10 w-full max-w-4xl mx-auto px-6 text-center flex flex-col items-center">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#C5A059]/40 bg-[#C5A059]/10 text-[#E5C07B] text-xs uppercase tracking-[0.25em] mb-6 font-sans-clean">
+            <Sparkles className="w-3.5 h-3.5" /> Table & Haute Cuisine
+          </div>
+
+          <h1 className="font-luxury text-4xl sm:text-6xl md:text-7xl font-normal text-white tracking-wide mb-6 leading-tight">
+            {restaurant.name}
+          </h1>
+
+          <div className="flex items-center justify-center gap-6 text-xs uppercase tracking-[0.2em] text-[#C5A059] mb-8 font-sans-clean">
+            <span className="flex items-center gap-2">
+              <MapPin className="w-3.5 h-3.5" /> {restaurant.city || "Abidjan"}
+            </span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C5A059]" />
+            <span className="flex items-center gap-2">
+              <Award className="w-3.5 h-3.5" /> Note {restaurant.averageRating > 0 ? Number(restaurant.averageRating).toFixed(1) : "5.0"}
+            </span>
+          </div>
+
+          <div className="max-w-2xl mx-auto mb-10 text-gray-300 font-sans-clean font-light text-base md:text-lg leading-relaxed">
+            {hasTextContent(restaurant.description) ? (
+              <SafeHtml html={restaurant.description} />
+            ) : (
+              <p>
+                Une immersion sensorielle au sommet de l'art culinaire. Chaque mets est imaginé comme une œuvre délicate, sublimant des ingrédients nobles et des saveurs inoubliables.
+              </p>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5 font-sans-clean">
+            <Link
+              href={`/${slug}/reserver`}
+              className="bg-gradient-to-r from-[#C5A059] via-[#E5C07B] to-[#C5A059] text-black px-8 py-4 rounded-full font-bold text-xs uppercase tracking-[0.2em] shadow-xl shadow-[#C5A059]/20 hover:brightness-110 transition-all hover:-translate-y-0.5 cursor-pointer flex items-center gap-2.5"
+            >
+              <CalendarDays className="w-4 h-4" /> Réserver Une Table Privée
+            </Link>
+            <button
+              onClick={() => scrollTo("menu")}
+              className="border border-[#C5A059]/50 hover:border-[#C5A059] text-[#E5C07B] hover:bg-[#C5A059]/10 px-8 py-4 rounded-full font-bold text-xs uppercase tracking-[0.2em] transition-all cursor-pointer"
+            >
+              Découvrir La Carte
+            </button>
+          </div>
+        </div>
+
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2">
+          <button
+            onClick={() => scrollTo("menu")}
+            className="text-[#C5A059] hover:text-[#E5C07B] transition-colors cursor-pointer"
+            aria-label="Descendre vers le menu"
+          >
+            <ChevronDown className="w-6 h-6 animate-pulse" />
+          </button>
+        </div>
+      </section>
+
+      {/* Menu / La Carte Section */}
+      <section id="menu" className="py-24 bg-[#0A0B0E] relative">
+        <div className="w-full max-w-[1250px] mx-auto px-6">
+          <div className="text-center mb-16">
+            <span className="text-xs uppercase tracking-[0.3em] text-[#C5A059] block mb-2 font-sans-clean">
+              Collection Gastronomique
+            </span>
+            <h2 className="font-luxury text-3xl sm:text-5xl text-white font-normal tracking-wide">
+              La Carte de Saison
+            </h2>
+            <div className="w-16 h-0.5 bg-gradient-to-r from-transparent via-[#C5A059] to-transparent mx-auto mt-6" />
+          </div>
+
+          {/* Category Tabs */}
+          <div className="flex justify-center items-center gap-3 flex-wrap mb-14 font-sans-clean">
+            <button
+              onClick={() => setActiveCategory("all")}
+              className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-[0.18em] transition-all cursor-pointer ${
+                activeCategory === "all"
+                  ? "bg-[#C5A059] text-black font-bold shadow-md shadow-[#C5A059]/20"
+                  : "text-gray-400 hover:text-white border border-[#C5A059]/20 hover:border-[#C5A059]/50"
+              }`}
+            >
+              Tous ({allProducts.length})
+            </button>
+            {restaurant.categories?.map((cat: any) => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-[0.18em] transition-all cursor-pointer ${
+                  activeCategory === cat.id
+                    ? "bg-[#C5A059] text-black font-bold shadow-md shadow-[#C5A059]/20"
+                    : "text-gray-400 hover:text-white border border-[#C5A059]/20 hover:border-[#C5A059]/50"
+                }`}
+              >
+                {cat.name} ({cat.products.length})
+              </button>
+            ))}
+          </div>
+
+          {/* Products Grid - Editorial Prestige */}
+          {displayedProducts.length === 0 ? (
+            <div className="py-20 text-center border border-[#C5A059]/20 rounded-2xl bg-[#121318]/50 max-w-xl mx-auto">
+              <UtensilsCrossed className="w-10 h-10 text-[#C5A059] mx-auto mb-3 opacity-60" />
+              <p className="font-luxury text-xl text-white">Cette sélection est en cours de renouvellement.</p>
+              <p className="text-gray-400 text-xs mt-1 font-sans-clean">Veuillez explorer nos autres créations culinaires.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {displayedProducts.map((product: any) => {
+                const cartItem = cartStore.items.find((i: any) => i.id === product.id);
+
+                return (
+                  <div
+                    key={product.id}
+                    className="bg-[#121318] border border-[#C5A059]/20 hover:border-[#C5A059]/60 rounded-2xl p-6 transition-all duration-300 flex flex-col sm:flex-row gap-6 group hover:shadow-2xl hover:shadow-[#C5A059]/5"
+                  >
+                    {/* Image */}
+                    <div
+                      onClick={() => setSelectedProduct(product)}
+                      className="w-full sm:w-40 h-40 rounded-xl overflow-hidden shrink-0 bg-black relative border border-white/5 cursor-pointer"
+                    >
+                      {product.imageUrl ? (
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 filter brightness-90 group-hover:brightness-100"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-xs text-gray-500 font-sans-clean">
+                          Création
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Details */}
+                    <div className="flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-baseline justify-between gap-3 mb-2">
+                          <h3
+                            onClick={() => setSelectedProduct(product)}
+                            className="font-luxury text-xl text-white group-hover:text-[#E5C07B] transition-colors cursor-pointer"
+                          >
+                            {product.name}
+                          </h3>
+                          <span className="font-sans-clean font-bold text-sm text-[#E5C07B] tracking-wide shrink-0">
+                            {product.basePrice} FCFA
+                          </span>
+                        </div>
+                        <p className="font-sans-clean text-xs text-gray-400 line-clamp-2 leading-relaxed mb-4">
+                          {product.description || "Élaboré avec des produits rigoureusement sélectionnés par notre chef."}
+                        </p>
+                      </div>
+
+                      {/* Action */}
+                      <div className="font-sans-clean pt-3 border-t border-white/5 flex items-center justify-between">
+                        <button
+                          onClick={() => setSelectedProduct(product)}
+                          className="text-[11px] uppercase tracking-[0.18em] text-[#C5A059] hover:underline cursor-pointer"
+                        >
+                          Détails & Ingrédients
+                        </button>
+
+                        <div>
+                          {!cartItem ? (
+                            <button
+                              onClick={() =>
+                                cartStore.addItem({
+                                  id: product.id,
+                                  name: product.name,
+                                  price: Number(product.basePrice),
+                                  image: product.imageUrl,
+                                  restaurantId: restaurant.id,
+                                  restaurantName: restaurant.name,
+                                  qty: 1,
+                                })
+                              }
+                              className="px-4 py-2 bg-[#1C1F28] hover:bg-[#C5A059] text-[#E5C07B] hover:text-black border border-[#C5A059]/40 hover:border-transparent rounded-full text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" /> Commander
+                            </button>
+                          ) : (
+                            <div className="flex items-center gap-2 bg-[#C5A059] text-black px-2 py-1 rounded-full text-xs font-bold">
+                              <button
+                                onClick={() => cartStore.updateQty(product.id, cartItem.qty - 1)}
+                                className="w-6 h-6 flex items-center justify-center hover:bg-black/10 rounded-full"
+                              >
+                                <Minus className="w-3.5 h-3.5" />
+                              </button>
+                              <span>{cartItem.qty}</span>
+                              <button
+                                onClick={() => cartStore.updateQty(product.id, cartItem.qty + 1)}
+                                className="w-6 h-6 flex items-center justify-center hover:bg-black/10 rounded-full"
+                              >
+                                <Plus className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Prestige Reservation Banner */}
+      <section className="py-24 bg-gradient-to-b from-[#0A0B0E] via-[#12141C] to-[#0A0B0E] border-y border-[#C5A059]/20 text-center relative overflow-hidden">
+        <div className="w-full max-w-3xl mx-auto px-6 relative z-10">
+          <CalendarDays className="w-12 h-12 text-[#C5A059] mx-auto mb-6 opacity-80" />
+          <h2 className="font-luxury text-3xl sm:text-5xl text-white font-normal mb-4">
+            L'Art de Vous Recevoir
+          </h2>
+          <p className="font-sans-clean text-gray-300 text-sm md:text-base leading-relaxed mb-8 max-w-xl mx-auto">
+            Pour un déjeuner d'affaires, un dîner romantique ou une célébration privée, nous vous assurons une table d'exception.
+          </p>
+          <Link
+            href={`/${slug}/reserver`}
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-[#C5A059] to-[#E5C07B] text-black px-10 py-4 rounded-full font-sans-clean font-bold text-xs uppercase tracking-[0.25em] shadow-2xl shadow-[#C5A059]/30 hover:scale-105 transition-all cursor-pointer"
+          >
+            <CalendarDays className="w-4 h-4" /> Réserver Ma Table
+          </Link>
+        </div>
+      </section>
+
+      {/* Prestige Testimonials */}
+      {restaurant.testimonials && restaurant.testimonials.length > 0 && (
+        <section className="py-24 bg-[#0A0B0E]">
+          <div className="w-full max-w-[1250px] mx-auto px-6">
+            <div className="text-center mb-16">
+              <span className="text-xs uppercase tracking-[0.3em] text-[#C5A059] block mb-2 font-sans-clean">
+                Témoignages & Distinctions
+              </span>
+              <h2 className="font-luxury text-3xl sm:text-4xl text-white font-normal">
+                Ce Que Disent Nos Invités
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {restaurant.testimonials.map((t: any) => (
+                <div
+                  key={t.id}
+                  className="bg-[#121318] p-8 rounded-2xl border border-[#C5A059]/20 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex gap-1 mb-4 text-[#C5A059]">
+                      {[...Array(5)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-[#C5A059]" />
+                      ))}
+                    </div>
+                    <p className="font-luxury italic text-gray-300 text-sm leading-relaxed mb-6">
+                      "{t.comment}"
+                    </p>
+                  </div>
+                  <div className="font-sans-clean text-xs uppercase tracking-[0.18em] text-[#E5C07B] pt-4 border-t border-white/5">
+                    — {t.customerName}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Access & Contact Section */}
+      <section id="contact" className="py-24 bg-[#0D0E14] border-t border-[#C5A059]/20">
+        <div className="w-full max-w-[1250px] mx-auto px-6 font-sans-clean">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div>
+              <span className="text-xs uppercase tracking-[0.3em] text-[#C5A059] block mb-2">
+                Emplacement & Horaires
+              </span>
+              <h2 className="font-luxury text-3xl sm:text-5xl text-white font-normal mb-8">
+                Nous Rendre Visite
+              </h2>
+
+              <div className="space-y-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full border border-[#C5A059]/40 bg-[#C5A059]/10 flex items-center justify-center shrink-0">
+                    <MapPin className="w-4 h-4 text-[#C5A059]" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm uppercase tracking-wider text-[#E5C07B] mb-1">Adresse</h4>
+                    <p className="text-gray-300 text-sm">{restaurant.address}</p>
+                    <p className="text-gray-500 text-xs">{restaurant.city}, {restaurant.country}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full border border-[#C5A059]/40 bg-[#C5A059]/10 flex items-center justify-center shrink-0">
+                    <Clock className="w-4 h-4 text-[#C5A059]" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm uppercase tracking-wider text-[#E5C07B] mb-1">Service</h4>
+                    <p className="text-gray-300 text-sm">Midi & Soir — 11h30 à 23h30</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full border border-[#C5A059]/40 bg-[#C5A059]/10 flex items-center justify-center shrink-0">
+                    <Phone className="w-4 h-4 text-[#C5A059]" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm uppercase tracking-wider text-[#E5C07B] mb-1">Conciergerie</h4>
+                    <p className="text-gray-300 text-sm">{rawPhone || "+225 00 00 00 00 00"}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="min-h-[440px] rounded-2xl overflow-hidden border border-[#C5A059]/30 shadow-2xl relative">
+              <RestaurantLocationMap
+                name={restaurant.name}
+                address={restaurant.address}
+                city={restaurant.city}
+                latitude={restaurant.latitude}
+                longitude={restaurant.longitude}
+                themeColor={gold}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-12 bg-black text-center border-t border-[#C5A059]/10 font-sans-clean text-xs text-gray-500">
+        <p>
+          &copy; {new Date().getFullYear()} {restaurant.name}. Expérience orchestrée par{" "}
+          <Link href="/" className="text-[#C5A059] hover:underline">
+            ChopChop
+          </Link>
+        </p>
+      </footer>
+
+      {/* Fixed WhatsApp Concierge */}
+      {cleanPhone && (
+        <a
+          href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
+            `Bonjour *${restaurant.name}*, je souhaite me renseigner pour une réservation ou une commande.`
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-[#C5A059] hover:bg-[#E5C07B] text-black px-4 py-3 rounded-full shadow-2xl hover:scale-105 transition-all cursor-pointer font-sans-clean text-xs font-bold uppercase tracking-wider"
+          title="Conciergerie WhatsApp"
+        >
+          <MessageCircle size={18} className="fill-black text-[#C5A059]" />
+          <span>Conciergerie</span>
+        </a>
+      )}
+    </div>
+  );
+}

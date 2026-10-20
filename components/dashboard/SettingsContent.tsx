@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2, CalendarDays, MapPin, CheckCircle } from "lucide-react";
+import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2, CalendarDays, MapPin, CheckCircle, LayoutTemplate, ExternalLink, Sparkles, Check } from "lucide-react";
 import { api } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
@@ -25,6 +25,8 @@ export default function SettingsContent() {
     coverUrl: "",
     themeColor: "#E8181B",
     fontFamily: "Inter",
+    template: "modern-bistro",
+    restaurantSlug: "",
     socialLinks: { facebook: "", instagram: "", twitter: "", tiktok: "" },
     legalMentions: "",
     privacyPolicy: "",
@@ -78,6 +80,8 @@ export default function SettingsContent() {
         documentUrl: data.restaurant?.documentUrl || "",
         themeColor: data.themeColor || "#E8181B",
         fontFamily: data.fontFamily || "Inter",
+        template: data.template || data.socialLinks?.template || "modern-bistro",
+        restaurantSlug: data.restaurant?.slug || "",
         socialLinks: data.socialLinks || { facebook: "", instagram: "", twitter: "", tiktok: "" },
         legalMentions: data.legalMentions || "",
         privacyPolicy: data.privacyPolicy || "",
@@ -96,6 +100,7 @@ export default function SettingsContent() {
     setSaving(true);
     api.put('/manager/settings', {
       ...settings,
+      template: settings.template || "modern-bistro",
       businessHours: hours,
       paymentMethods: paymentMethods
     })
@@ -319,6 +324,163 @@ export default function SettingsContent() {
                 </div>
               ))}
             </div>
+          </div>
+        </div>
+
+        
+        {/* Templates Selection Section */}
+        <div className="bg-white dark:bg-[#1A1A1A] p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-[#2D2D2D] shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-6 border-b border-gray-100 dark:border-[#2D2D2D]">
+            <div>
+              <h2 className="text-xl font-bold flex items-center gap-2 text-gray-900 dark:text-white">
+                <LayoutTemplate className="w-5 h-5 text-[#E8181B]" /> Template de votre Page Publique
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
+                Choisissez le design et l'atmosphère qui valorisent au mieux votre établissement et vos plats.
+              </p>
+            </div>
+            {settings.restaurantSlug && (
+              <a
+                href={`/${settings.restaurantSlug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-gray-100 dark:bg-[#252525] hover:bg-red-50 hover:text-[#E8181B] text-gray-700 dark:text-gray-300 transition-all cursor-pointer border border-transparent hover:border-[#E8181B]/30"
+              >
+                <span>Voir ma page en direct</span>
+                <ExternalLink size={14} />
+              </a>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {[
+              {
+                id: "modern-bistro",
+                name: "Bistrot Moderne",
+                tagline: "Chaleureux, immersif & convivial",
+                badge: "Populaire",
+                badgeStyle: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20",
+                description: "Grand bandeau d'accueil plein écran, filtres fluides de catégories, cartes produits immersives avec ajout direct au panier.",
+                recommended: "Brasseries, restaurants familiaux, pizzerias, cuisine locale et bistronomie.",
+                colors: ["#E8181B", "#FFFFFF", "#111111"],
+                font: "Inter / Moderne",
+                accent: "#E8181B",
+              },
+              {
+                id: "gourmet-luxe",
+                name: "Gastronomique & Lounge",
+                tagline: "Noir profond & Or somptueux",
+                badge: "Prestige",
+                badgeStyle: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20",
+                description: "Ambiance feutrée haut de gamme, typographie avec empattements, présentation éditoriale prestigieuse et mise en avant des réservations privées.",
+                recommended: "Fine dining, lounges chic, rooftops, bars à cocktails, steakhouses.",
+                colors: ["#0A0B0E", "#C5A059", "#E5C07B"],
+                font: "Playfair Display / Serif",
+                accent: "#C5A059",
+              },
+              {
+                id: "street-bold",
+                name: "Street & Fast Good",
+                tagline: "Énergique, punchy & ultra-rapide",
+                badge: "Rapide",
+                badgeStyle: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
+                description: "Typographie XXL percutante, stickers dynamiques, focus vitesse de commande, badges de préparation rapide et action immédiate.",
+                recommended: "Fast-food, burgers, shawarmas, grillades urbaines, snacks, tacos.",
+                colors: ["#FF4500", "#FFE600", "#000000"],
+                font: "Syne / Extra Bold",
+                accent: "#FF4500",
+              },
+              {
+                id: "zen-minimal",
+                name: "Minimaliste & Artisanal",
+                tagline: "Épuré, serein & naturel",
+                badge: "Épuré",
+                badgeStyle: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20",
+                description: "Teintes minérales douces, mise en valeur des ingrédients frais du jour, aération élégante et lecture apaisante.",
+                recommended: "Salad bars, cafés de spécialité, sushis & japonais, cantines saines et bio.",
+                colors: ["#FDFBF7", "#5E7153", "#2D2A26"],
+                font: "Outfit / Humanist",
+                accent: "#5E7153",
+              },
+            ].map((tmpl) => {
+              const isSelected = (settings.template || "modern-bistro") === tmpl.id;
+              return (
+                <div
+                  key={tmpl.id}
+                  onClick={() => setSettings({ ...settings, template: tmpl.id })}
+                  className={`relative rounded-2xl p-5 border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                    isSelected
+                      ? "border-[#E8181B] bg-red-50/40 dark:bg-red-950/20 shadow-md ring-2 ring-[#E8181B]/20"
+                      : "border-gray-200 dark:border-[#2D2D2D] hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-[#1A1A1A]"
+                  }`}
+                >
+                  <div>
+                    {/* Header: Title + Badge + Radio */}
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-extrabold text-base text-gray-900 dark:text-white">
+                          {tmpl.name}
+                        </span>
+                        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${tmpl.badgeStyle}`}>
+                          {tmpl.badge}
+                        </span>
+                      </div>
+                      <div
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          isSelected
+                            ? "border-[#E8181B] bg-[#E8181B] text-white"
+                            : "border-gray-300 dark:border-gray-600"
+                        }`}
+                      >
+                        {isSelected && <Check size={12} strokeWidth={3} />}
+                      </div>
+                    </div>
+
+                    <p className="text-xs font-semibold text-gray-600 dark:text-gray-300 mb-2">
+                      {tmpl.tagline}
+                    </p>
+
+                    <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mb-4">
+                      {tmpl.description}
+                    </p>
+
+                    {/* Miniature Preview Wireframe Box */}
+                    <div
+                      className="rounded-xl p-3 mb-3 border text-[10px] overflow-hidden"
+                      style={{
+                        backgroundColor: tmpl.colors[0],
+                        borderColor: tmpl.accent + "40",
+                        color: tmpl.id === "zen-minimal" ? "#2D2A26" : "#FFFFFF",
+                      }}
+                    >
+                      <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 opacity-80">
+                        <span className="font-bold tracking-wider uppercase text-[9px] truncate max-w-[150px]">
+                          {settings.name || "Votre Restaurant"}
+                        </span>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded bg-white/20">Menu</span>
+                      </div>
+                      <div className="py-2 text-center opacity-90">
+                        <div className="font-bold text-xs truncate">{tmpl.name}</div>
+                        <div className="text-[9px] opacity-75">{tmpl.tagline}</div>
+                      </div>
+                      <div className="flex gap-1.5 pt-2 border-t border-white/10">
+                        <div className="flex-1 h-3 rounded bg-white/15" />
+                        <div className="w-8 h-3 rounded" style={{ backgroundColor: tmpl.accent }} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-gray-100 dark:border-[#2D2D2D] flex items-center justify-between text-[11px] text-gray-500 dark:text-gray-400">
+                    <span className="truncate mr-2 font-medium">
+                      🎯 <strong className="text-gray-700 dark:text-gray-300">Recommandé :</strong> {tmpl.recommended}
+                    </span>
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-gray-100 dark:bg-black shrink-0">
+                      {tmpl.font}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
