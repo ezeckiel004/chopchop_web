@@ -356,15 +356,15 @@ export default function SettingsContent() {
             {[
               {
                 id: "modern-bistro",
-                name: "L'Atelier Bistronomique",
-                tagline: "Inspiré Areva — Ambiance feutrée, terracotta & grille moderne",
+                name: "Immersif Noir & Moderne",
+                tagline: "Hero plein écran immersif, typographie forte & grille épurée",
                 badge: "Coup de Cœur",
-                badgeStyle: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20",
-                description: "Design asymétrique haute fidélité avec composition photo chef, bandeau de réservation interactif 'Book A Table', menu 2 colonnes avec notes et statistiques.",
-                recommended: "Bistrots contemporains, restaurants gastronomiques modernes, brasseries branchées.",
-                colors: ["#141518", "#EE5D36", "#F3F3F5"],
-                font: "Plus Jakarta Sans / Moderne",
-                accent: "#EE5D36",
+                badgeStyle: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
+                description: "Design immersif et contemporain avec couverture plein écran, navigation flottante en verre dépoli, filtrage par catégories sticky, et intégration complète des paramètres réels.",
+                recommended: "Restaurants modernes, bistrots, lounges et tables tendances.",
+                colors: ["#0C0F12", "#0E7C86", "#F5F7F8"],
+                font: "Bricolage Grotesque / DM Sans",
+                accent: "#0E7C86",
               },
               {
                 id: "gourmet-luxe",

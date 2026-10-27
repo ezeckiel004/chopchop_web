@@ -221,3 +221,11 @@ export function TwitterIcon({ className = "w-4 h-4" }: { className?: string }) {
     </svg>
   );
 }
+
+export function TikTokIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64c.29 0 .58.04.85.12V9.4a6.33 6.33 0 00-.85-.06A6.34 6.34 0 003.15 15.7a6.34 6.34 0 0010.82 4.48c.17-.18.32-.38.45-.6.18-.32.28-.68.28-1.07V9.75a8.28 8.28 0 004.89 1.6V7.9c0-.42-.04-.83-.12-1.21z" />
+    </svg>
+  );
+}

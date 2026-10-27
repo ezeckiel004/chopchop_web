@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import ProductDrawer from "@/components/restaurant/ProductDrawer";
 
 import TemplateModernBistro from "./templates/TemplateModernBistro";
+import TemplateImmersiveNoir from "./templates/TemplateImmersiveNoir";
 import TemplateGourmetLuxe from "./templates/TemplateGourmetLuxe";
 import TemplateStreetBold from "./templates/TemplateStreetBold";
 import TemplateZenMinimal from "./templates/TemplateZenMinimal";
@@ -125,9 +126,10 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
             return <TemplateStreetBold {...templateProps} />;
           case "zen-minimal":
             return <TemplateZenMinimal {...templateProps} />;
+          case "immersive-noir":
           case "modern-bistro":
           default:
-            return <TemplateModernBistro {...templateProps} />;
+            return <TemplateImmersiveNoir {...templateProps} />;
         }
       })()}
     </main>
