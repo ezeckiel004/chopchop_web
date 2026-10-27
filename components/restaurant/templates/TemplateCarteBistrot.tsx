@@ -197,9 +197,12 @@ export default function TemplateCarteBistrot({
         </Link>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[minmax(380px,34%)_1fr]">
-        {/* Panneau identité : fixe sur desktop, bandeau sur mobile */}
-        <aside id="accueil" className="relative lg:sticky lg:top-0 lg:h-screen min-h-[82svh] overflow-hidden text-white bg-neutral-900">
+      <div className="relative">
+        {/* Panneau identité : 100% FIXE sur desktop, bandeau naturel sur mobile */}
+        <aside
+          id="accueil"
+          className="relative lg:fixed lg:top-0 lg:bottom-0 lg:left-0 lg:w-[380px] xl:w-[420px] 2xl:w-[460px] lg:h-screen min-h-[82svh] overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-white bg-neutral-900 z-30"
+        >
           {restaurant.coverUrl ? (
             <img src={restaurant.coverUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
           ) : (
@@ -212,27 +215,29 @@ export default function TemplateCarteBistrot({
               </span>
             </div>
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/30" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/50 to-black/30 pointer-events-none" />
 
-          <div className="relative h-full flex flex-col justify-between p-6 sm:p-8 lg:p-10 pt-20 lg:pt-10">
-            {restaurant.logoUrl ? (
-              <img
-                src={restaurant.logoUrl}
-                alt={`Logo ${restaurant.name}`}
-                className="h-20 w-20 lg:h-24 lg:w-24 rounded-full object-cover bg-white p-1 ring-4 ring-white/25 shadow-2xl"
-              />
-            ) : (
-              <div
-                className="h-20 w-20 lg:h-24 lg:w-24 rounded-full flex items-center justify-center font-display text-4xl ring-4 ring-white/25 shadow-2xl"
-                style={{ backgroundColor: accent }}
-              >
-                {initial}
-              </div>
-            )}
+          <div className="relative min-h-full flex flex-col justify-between p-6 sm:p-8 lg:p-10 pt-20 lg:pt-10">
+            <div>
+              {restaurant.logoUrl ? (
+                <img
+                  src={restaurant.logoUrl}
+                  alt={`Logo ${restaurant.name}`}
+                  className="h-20 w-20 lg:h-24 lg:w-24 rounded-full object-cover bg-white p-1 ring-4 ring-white/25 shadow-2xl"
+                />
+              ) : (
+                <div
+                  className="h-20 w-20 lg:h-24 lg:w-24 rounded-full flex items-center justify-center font-display text-4xl ring-4 ring-white/25 shadow-2xl"
+                  style={{ backgroundColor: accent }}
+                >
+                  {initial}
+                </div>
+              )}
+            </div>
 
-            <div className="rise mt-16">
+            <div className="rise mt-10 lg:mt-16 pb-4">
               <div
-                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium backdrop-blur-md border mb-5 ${
+                className={`inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium backdrop-blur-md border mb-4 ${
                   openStatus.isOpen ? "bg-emerald-400/15 border-emerald-300/30 text-emerald-200" : "bg-white/10 border-white/20 text-white/80"
                 }`}
               >
@@ -242,10 +247,12 @@ export default function TemplateCarteBistrot({
                   : "Fermé"}
               </div>
 
-              <h1 className="font-display text-5xl lg:text-6xl xl:text-7xl leading-[1.02] break-words">{restaurant.name}</h1>
-              {restaurant.speciality && <p className="mt-3 text-lg text-white/85 italic">{restaurant.speciality}</p>}
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-5xl xl:text-6xl leading-[1.05] break-words">
+                {restaurant.name}
+              </h1>
+              {restaurant.speciality && <p className="mt-2 text-base lg:text-lg text-white/85 italic">{restaurant.speciality}</p>}
 
-              <div className="mt-4 text-sm text-white/75 leading-relaxed max-w-sm line-clamp-4">
+              <div className="mt-3 text-sm text-white/75 leading-relaxed max-w-sm line-clamp-4">
                 {hasTextContent(restaurant.description) ? (
                   <SafeHtml html={restaurant.description} />
                 ) : (
@@ -254,22 +261,22 @@ export default function TemplateCarteBistrot({
               </div>
 
               {location && (
-                <p className="mt-4 flex items-center gap-2 text-sm text-white/80">
+                <p className="mt-3 flex items-center gap-2 text-sm text-white/80">
                   <MapPin className="w-4 h-4 shrink-0" /> {location}
                 </p>
               )}
 
-              <div className="mt-7 flex flex-wrap gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 <button
                   onClick={() => scrollTo("menu")}
-                  className="h-12 px-7 rounded-full bg-white text-neutral-900 font-semibold text-sm hover:bg-white/90 transition cursor-pointer"
+                  className="h-11 px-6 rounded-full bg-white text-neutral-900 font-semibold text-sm hover:bg-white/90 transition cursor-pointer"
                 >
                   Voir la carte
                 </button>
                 {reservationConfig.enabled && (
                   <Link
                     href={`/${slug}/reserver`}
-                    className="h-12 px-6 rounded-full border border-white/40 hover:bg-white/15 backdrop-blur-md text-white font-semibold text-sm flex items-center gap-2 transition"
+                    className="h-11 px-5 rounded-full border border-white/40 hover:bg-white/15 backdrop-blur-md text-white font-semibold text-sm flex items-center gap-2 transition"
                   >
                     <CalendarDays className="w-4 h-4" /> Réserver
                   </Link>
@@ -279,8 +286,8 @@ export default function TemplateCarteBistrot({
           </div>
         </aside>
 
-        {/* Colonne contenu */}
-        <main className="min-w-0">
+        {/* Colonne contenu défilant */}
+        <main className="min-w-0 lg:pl-[380px] xl:pl-[420px] 2xl:pl-[460px]">
           {/* Carte */}
           <section id="menu" className="px-5 sm:px-10 xl:px-16 pt-14 sm:pt-20 pb-12 max-w-4xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
