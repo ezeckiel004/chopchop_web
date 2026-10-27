@@ -4,11 +4,23 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import {
   ShoppingCart, MapPin, Star, Phone, Clock,
-  Plus, Minus, ChevronDown, ChevronUp, CalendarDays, MessageCircle, Leaf, Coffee
+  Plus, Minus, CalendarDays, MessageCircle, Leaf,
+  CreditCard, Mail
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
 import { TemplateProps } from "./types";
+import {
+  getBusinessHours,
+  getOpenStatus,
+  getActivePaymentMethods,
+  getCleanSocialLinks,
+  getReservationConfig,
+  hasTextContent,
+  FacebookIcon,
+  InstagramIcon,
+  TwitterIcon
+} from "./templateHelpers";
 
 const RestaurantLocationMap = dynamic(() => import("@/components/maps/RestaurantLocationMap"), {
   ssr: false,
@@ -18,11 +30,6 @@ const RestaurantLocationMap = dynamic(() => import("@/components/maps/Restaurant
     </div>
   ),
 });
-
-function hasTextContent(html?: string): boolean {
-  if (!html) return false;
-  return html.replace(/<[^>]*>/g, "").trim().length > 0;
-}
 
 export default function TemplateZenMinimal({
   restaurant,
@@ -41,14 +48,21 @@ export default function TemplateZenMinimal({
   cartStore,
   cartCount,
 }: TemplateProps) {
-  const accent = themeColor || "#5E7153"; // refined sage / organic green or custom theme
+  const accent = themeColor && themeColor !== "#E8181B" ? themeColor : "#5E7153";
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     if (el) window.scrollTo({ top: el.offsetTop - 80, behavior: "smooth" });
   };
 
-  const rawPhone = socialLinks?.whatsapp || restaurant.phone || restaurant.owner?.phone || "";
+  // Extract restaurant actual parameters
+  const businessHours = getBusinessHours(restaurant.settings);
+  const openStatus = getOpenStatus(restaurant.settings);
+  const activePayments = getActivePaymentMethods(restaurant.settings);
+  const cleanSocial = getCleanSocialLinks(restaurant.settings?.socialLinks, socialLinks);
+  const reservationConfig = getReservationConfig(restaurant);
+
+  const rawPhone = cleanSocial.whatsapp || restaurant.phone || restaurant.owner?.phone || "";
   let cleanPhone = rawPhone.replace(/[^0-9]/g, "");
   if (cleanPhone.length === 10 && cleanPhone.startsWith("0")) cleanPhone = "225" + cleanPhone;
 
@@ -80,12 +94,19 @@ export default function TemplateZenMinimal({
                 className="w-10 h-10 rounded-full flex items-center justify-center text-white font-medium"
                 style={{ backgroundColor: accent }}
               >
-                {restaurant.name[0]}
+                {restaurant.name ? restaurant.name[0] : "Z"}
               </div>
             )}
-            <span className="font-semibold text-lg tracking-tight text-stone-900 dark:text-white">
-              {restaurant.name}
-            </span>
+            <div className="flex flex-col">
+              <span className="font-semibold text-lg tracking-tight text-stone-900 dark:text-white leading-tight">
+                {restaurant.name}
+              </span>
+              {restaurant.speciality && (
+                <span className="text-[10px] text-stone-500 font-normal">
+                  {restaurant.speciality}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600 dark:text-stone-300">
@@ -101,12 +122,14 @@ export default function TemplateZenMinimal({
             >
               La Carte
             </button>
-            <Link
-              href={`/${slug}/reserver`}
-              className="hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
-            >
-              Réservation
-            </Link>
+            {reservationConfig.enabled && (
+              <Link
+                href={`/${slug}/reserver`}
+                className="hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                Réservation
+              </Link>
+            )}
             <button
               onClick={() => scrollTo("contact")}
               className="hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer"
@@ -146,7 +169,7 @@ export default function TemplateZenMinimal({
         <div className="w-full max-w-[1100px] mx-auto px-6 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-xs font-medium tracking-wide mb-6">
             <Leaf className="w-3.5 h-3.5" style={{ color: accent }} />
-            Artisanal & Ingrédients Sélectionnés
+            {restaurant.speciality || "Artisanal & Naturel"}
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-light text-stone-900 dark:text-white tracking-tight mb-6 leading-tight">
@@ -158,7 +181,7 @@ export default function TemplateZenMinimal({
               <SafeHtml html={restaurant.description} />
             ) : (
               <p>
-                Une cuisine sincère et respectueuse des produits, pensée pour partager des instants paisibles et savoureux.
+                Bienvenue chez {restaurant.name}. Découvrez une carte soignée et commandez facilement en ligne.
               </p>
             )}
           </div>
@@ -171,12 +194,14 @@ export default function TemplateZenMinimal({
             >
               Découvrir la carte
             </button>
-            <Link
-              href={`/${slug}/reserver`}
-              className="px-7 py-3.5 rounded-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white font-medium text-sm hover:bg-stone-50 dark:hover:bg-stone-700 transition-all cursor-pointer"
-            >
-              Réserver une table
-            </Link>
+            {reservationConfig.enabled && (
+              <Link
+                href={`/${slug}/reserver`}
+                className="px-7 py-3.5 rounded-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white font-medium text-sm hover:bg-stone-50 dark:hover:bg-stone-700 transition-all cursor-pointer"
+              >
+                Réserver une table
+              </Link>
+            )}
           </div>
 
           {restaurant.coverUrl && (
@@ -198,7 +223,9 @@ export default function TemplateZenMinimal({
             <h2 className="text-3xl sm:text-4xl font-normal text-stone-900 dark:text-white mb-2">
               Notre Carte
             </h2>
-            <p className="text-stone-500 text-sm">Préparé chaque jour dans notre cuisine</p>
+            <p className="text-stone-500 text-sm">
+              {openStatus.isOpen ? `Ouvert aujourd'hui (${openStatus.todayHours || ""})` : "Fermé actuellement"}
+            </p>
           </div>
 
           {/* Category Filter Pills */}
@@ -305,7 +332,7 @@ export default function TemplateZenMinimal({
                           onClick={() => cartStore.updateQty(product.id, cartItem.qty + 1)}
                           className="w-5 h-5 flex items-center justify-center"
                         >
-                          <Plus className="w-3 h-3" />
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     )}
@@ -317,39 +344,131 @@ export default function TemplateZenMinimal({
         </div>
       </section>
 
-      {/* Location & Opening Hours */}
+      {/* Location, Real Business Hours & Payment Methods */}
       <section id="contact" className="py-20 font-zen">
         <div className="w-full max-w-[1200px] mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div>
               <h2 className="text-3xl font-light text-stone-900 dark:text-white mb-6">
                 Horaires & Emplacement
               </h2>
-              <div className="space-y-5 text-sm text-stone-600 dark:text-stone-300">
+              <div className="space-y-6 text-sm text-stone-600 dark:text-stone-300">
+                {/* Real Address */}
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-medium text-stone-900 dark:text-white">{restaurant.address}</div>
+                    <div className="font-medium text-stone-900 dark:text-white">{restaurant.address || "Adresse non renseignée"}</div>
                     <div className="text-xs text-stone-500">{restaurant.city}, {restaurant.country}</div>
                   </div>
                 </div>
+
+                {/* Real Weekly Schedule */}
                 <div className="flex items-start gap-3">
                   <Clock className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
-                  <div>
-                    <div className="font-medium text-stone-900 dark:text-white">Ouvert du mardi au dimanche</div>
-                    <div className="text-xs text-stone-500">De 10h00 à 22h30</div>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="font-medium text-stone-900 dark:text-white">Planning d'ouverture</div>
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+                        {openStatus.isOpen ? "Ouvert" : "Fermé"}
+                      </span>
+                    </div>
+
+                    {businessHours.length > 0 ? (
+                      <div className="bg-stone-50 dark:bg-stone-900/60 rounded-xl p-3 border border-stone-200/50 dark:border-stone-800 space-y-1 text-xs">
+                        {businessHours.map((bh, idx) => (
+                          <div key={idx} className="flex justify-between py-0.5 border-b border-stone-200/40 dark:border-stone-800 last:border-none">
+                            <span className="text-stone-700 dark:text-stone-300">{bh.day}</span>
+                            <span className={bh.active ? "text-stone-950 dark:text-white font-medium" : "text-stone-400 italic"}>
+                              {bh.active ? `${bh.open} - ${bh.close}` : "Fermé"}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-xs text-stone-500">Ouvert aux heures habituelles de service.</div>
+                    )}
                   </div>
                 </div>
+
+                {/* Real Payment Methods */}
+                <div className="flex items-start gap-3">
+                  <CreditCard className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
+                  <div>
+                    <div className="font-medium text-stone-900 dark:text-white mb-1.5">Moyens de paiement acceptés</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activePayments.length > 0 ? (
+                        activePayments.map((method, idx) => (
+                          <span
+                            key={idx}
+                            className="px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs"
+                          >
+                            {method}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-xs text-stone-500">Mobile Money & Espèces</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Phone & Direct Contact */}
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-medium text-stone-900 dark:text-white">Renseignements</div>
-                    <div className="text-xs text-stone-500">{rawPhone || "+225 00 00 00 00 00"}</div>
+                    <div className="font-medium text-stone-900 dark:text-white">Renseignements & Commandes</div>
+                    <div className="text-xs text-stone-500">{rawPhone || "Non renseigné"}</div>
+                    {restaurant.email && (
+                      <div className="text-xs text-stone-500 mt-0.5 flex items-center gap-1">
+                        <Mail className="w-3 h-3" /> {restaurant.email}
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {/* Real Social Links */}
+                {(cleanSocial.facebook || cleanSocial.instagram || cleanSocial.twitter || cleanSocial.tiktok) && (
+                  <div className="pt-2 flex items-center gap-3">
+                    <span className="text-xs text-stone-500 font-medium">Suivez-nous :</span>
+                    {cleanSocial.facebook && (
+                      <a
+                        href={cleanSocial.facebook.startsWith("http") ? cleanSocial.facebook : `https://${cleanSocial.facebook}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-700 dark:text-stone-300 hover:scale-105 transition-all"
+                        title="Facebook"
+                      >
+                        <FacebookIcon className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {cleanSocial.instagram && (
+                      <a
+                        href={cleanSocial.instagram.startsWith("http") ? cleanSocial.instagram : `https://instagram.com/${cleanSocial.instagram.replace('@', '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-700 dark:text-stone-300 hover:scale-105 transition-all"
+                        title="Instagram"
+                      >
+                        <InstagramIcon className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                    {cleanSocial.twitter && (
+                      <a
+                        href={cleanSocial.twitter.startsWith("http") ? cleanSocial.twitter : `https://twitter.com/${cleanSocial.twitter.replace('@', '')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-700 dark:text-stone-300 hover:scale-105 transition-all"
+                        title="Twitter / X"
+                      >
+                        <TwitterIcon className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 
+            {/* Real Map Coordinates */}
             <div className="min-h-[380px] rounded-3xl overflow-hidden border border-stone-200/70 dark:border-stone-800 shadow-sm relative">
               <RestaurantLocationMap
                 name={restaurant.name}
