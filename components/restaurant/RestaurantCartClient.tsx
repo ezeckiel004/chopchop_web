@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X, MapPin } from "lucide-react";
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X, MapPin, AlertTriangle } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
@@ -51,8 +51,14 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const [paymentFeedback, setPaymentFeedback] = useState<string | null>(null);
 
   const { isAuthenticated, accessToken, user } = useAuthStore();
+  const isRestaurantAccount = isAuthenticated && (user?.role === "MANAGER" || user?.role === "STAFF");
 
   const handleCheckout = async () => {
+    if (isRestaurantAccount) {
+      alert("Les comptes restaurant ne sont pas autorisés à passer des commandes. Veuillez utiliser un compte client ou vous déconnecter.");
+      return;
+    }
+
     // Demander l'auth si non connecté
     if (!isAuthenticated || !accessToken) {
       setAuthModalOpen(true);
@@ -169,6 +175,11 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   };
 
   const handleWhatsAppOrder = () => {
+    if (isRestaurantAccount) {
+      alert("Les comptes restaurant ne sont pas autorisés à passer des commandes.");
+      return;
+    }
+
     const rawPhone =
       restaurant?.settings?.socialLinks?.whatsapp ||
       restaurant?.phone ||
@@ -631,13 +642,41 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                   </div>
                 </div>
 
+                {isRestaurantAccount && (
+                  <div className="mb-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-start gap-3 text-amber-800 dark:text-amber-200">
+                    <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                    <div className="text-xs">
+                      <p className="font-bold">Compte professionnel restaurant</p>
+                      <p className="mt-1 text-amber-700 dark:text-amber-300">
+                        Les comptes restaurant ne sont pas autorisés à passer des commandes sur ChopChop. Veuillez vous déconnecter ou utiliser un compte client.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          useAuthStore.getState().logout();
+                          router.push("/login");
+                        }}
+                        className="mt-2 font-bold underline hover:text-amber-900 dark:hover:text-amber-100 cursor-pointer"
+                      >
+                        Se déconnecter
+                      </button>
+                    </div>
+                  </div>
+                )}
+
                 <button
                   onClick={handleCheckout}
-                  disabled={isCheckout}
-                  className="w-full flex items-center justify-center gap-2 p-4 text-white rounded-full font-bold text-[15px] border-none cursor-pointer transition-all hover:scale-[1.02] shadow-lg disabled:opacity-70 disabled:hover:scale-100"
-                  style={{ backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}50` }}
+                  disabled={isCheckout || isRestaurantAccount}
+                  className={`w-full flex items-center justify-center gap-2 p-4 text-white rounded-full font-bold text-[15px] border-none transition-all shadow-lg ${
+                    isRestaurantAccount
+                      ? "bg-gray-400 cursor-not-allowed opacity-75 shadow-none hover:scale-100"
+                      : "cursor-pointer hover:scale-[1.02] disabled:opacity-70 disabled:hover:scale-100"
+                  }`}
+                  style={!isRestaurantAccount ? { backgroundColor: themeColor, boxShadow: `0 8px 24px ${themeColor}50` } : {}}
                 >
-                  {isCheckout ? (
+                  {isRestaurantAccount ? (
+                    <span>Commande indisponible (compte restaurant)</span>
+                  ) : isCheckout ? (
                     <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   ) : (
                     <>
@@ -653,21 +692,25 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                 </button>
 
                 {/* Direct WhatsApp Ordering */}
-                <div className="relative flex py-3 items-center">
-                  <div className="flex-grow border-t border-gray-100 dark:border-[#2D2D2D]"></div>
-                  <span className="flex-shrink mx-3 text-[11px] uppercase font-bold text-gray-400">ou</span>
-                  <div className="flex-grow border-t border-gray-100 dark:border-[#2D2D2D]"></div>
-                </div>
+                {!isRestaurantAccount && (
+                  <>
+                    <div className="relative flex py-3 items-center">
+                      <div className="flex-grow border-t border-gray-100 dark:border-[#2D2D2D]"></div>
+                      <span className="flex-shrink mx-3 text-[11px] uppercase font-bold text-gray-400">ou</span>
+                      <div className="flex-grow border-t border-gray-100 dark:border-[#2D2D2D]"></div>
+                    </div>
 
-                <button
-                  type="button"
-                  onClick={handleWhatsAppOrder}
-                  className="w-full flex items-center justify-center gap-2 p-3.5 text-white rounded-full font-bold text-[14px] border-none cursor-pointer transition-all hover:scale-[1.02] shadow-md bg-[#25D366] hover:bg-[#20bd5a]"
-                  title="Commander directement via WhatsApp avec les articles pré-remplis"
-                >
-                  <MessageCircle size={18} />
-                  Commander via WhatsApp
-                </button>
+                    <button
+                      type="button"
+                      onClick={handleWhatsAppOrder}
+                      className="w-full flex items-center justify-center gap-2 p-3.5 text-white rounded-full font-bold text-[14px] border-none cursor-pointer transition-all hover:scale-[1.02] shadow-md bg-[#25D366] hover:bg-[#20bd5a]"
+                      title="Commander directement via WhatsApp avec les articles pré-remplis"
+                    >
+                      <MessageCircle size={18} />
+                      Commander via WhatsApp
+                    </button>
+                  </>
+                )}
 
                 <AuthModal
                   isOpen={authModalOpen}

@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { Minus, Plus, Trash2, ShoppingBag, X, CreditCard, Check, Loader2 } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, X, CreditCard, Check, Loader2, AlertTriangle } from "lucide-react";
 import { useCartStore } from "@/store/cart";
+import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
 
 interface RestaurantData {
@@ -47,6 +48,9 @@ export default function TableMenuContent({ slug, tableNumber }: { slug: string; 
   const cartTotal = cart.total();
   const cartCount = cartItems.reduce((a, i) => a + i.qty, 0);
 
+  const { isAuthenticated, user } = useAuthStore();
+  const isRestaurantAccount = isAuthenticated && (user?.role === "MANAGER" || user?.role === "STAFF");
+
   useEffect(() => {
     api
       .get<any>(`/restaurants/${slug}`)
@@ -79,6 +83,10 @@ export default function TableMenuContent({ slug, tableNumber }: { slug: string; 
   ];
 
   const handleOrder = async () => {
+    if (isRestaurantAccount) {
+      alert("Les comptes restaurant ne sont pas autorisés à passer des commandes sur table. Veuillez utiliser un compte client ou vous déconnecter.");
+      return;
+    }
     if (!customerName.trim()) return;
     setIsSubmitting(true);
     try {
@@ -465,13 +473,27 @@ export default function TableMenuContent({ slug, tableNumber }: { slug: string; 
 
             {/* Submit */}
             <div className="px-6 pb-6 pt-2">
+              {isRestaurantAccount && (
+                <div className="mb-3 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-start gap-2.5 text-amber-800 dark:text-amber-200 text-xs">
+                  <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                  <div>
+                    <p className="font-bold">Compte professionnel restaurant</p>
+                    <p className="mt-0.5 text-amber-700 dark:text-amber-300">
+                      Les comptes restaurant ne peuvent pas passer de commandes sur table. Déconnectez-vous pour commander.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <button
                 onClick={handleOrder}
-                disabled={!customerName.trim() || isSubmitting}
+                disabled={!customerName.trim() || isSubmitting || isRestaurantAccount}
                 className="w-full py-4 rounded-xl font-bold text-white text-sm disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 transition-all"
-                style={{ backgroundColor: themeColor }}
+                style={{ backgroundColor: isRestaurantAccount ? "#9CA3AF" : themeColor }}
               >
-                {isSubmitting ? (
+                {isRestaurantAccount ? (
+                  <span>Commande non autorisée (compte restaurant)</span>
+                ) : isSubmitting ? (
                   <>
                     <Loader2 size={18} className="animate-spin" /> Envoi en cours...
                   </>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MapPin } from "lucide-react";
+import { Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MapPin, AlertTriangle } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
 import { api } from "@/lib/api";
@@ -44,7 +44,13 @@ export default function CartPageContent() {
   const [isCheckout, setIsCheckout] = useState(false);
   const [step, setStep] = useState<"cart" | "payment">("cart");
 
+  const isRestaurantAccount = isAuthenticated && (user?.role === "MANAGER" || user?.role === "STAFF");
+
   const handleCheckout = async () => {
+    if (isRestaurantAccount) {
+      alert("Les comptes restaurant ne sont pas autorisés à passer des commandes. Veuillez utiliser un compte client ou vous déconnecter.");
+      return;
+    }
     if (!isAuthenticated || user?.role !== "CLIENT") {
       setAuthModalOpen(true);
       return;
@@ -53,6 +59,11 @@ export default function CartPageContent() {
   };
 
   const handlePayment = async () => {
+    if (isRestaurantAccount) {
+      alert("Les comptes restaurant ne sont pas autorisés à passer des commandes.");
+      return;
+    }
+
     if (!restaurantSlug) {
       alert(t("errorNoRestaurant"));
       return;
@@ -248,12 +259,40 @@ export default function CartPageContent() {
             </div>
           </div>
 
+          {isRestaurantAccount && (
+            <div className="mb-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-start gap-3 text-amber-800 dark:text-amber-200">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+              <div className="text-xs">
+                <p className="font-bold">Compte restaurant détecté</p>
+                <p className="mt-1 text-amber-700 dark:text-amber-300">
+                  Les comptes restaurant ne sont pas autorisés à passer des commandes sur ChopChop. Veuillez vous déconnecter ou utiliser un compte client.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    useAuthStore.getState().logout();
+                    router.push("/login");
+                  }}
+                  className="mt-2 font-bold underline hover:text-amber-900 dark:hover:text-amber-100 cursor-pointer"
+                >
+                  Se déconnecter
+                </button>
+              </div>
+            </div>
+          )}
+
           <button
             onClick={handlePayment}
-            disabled={isCheckout}
-            className="w-full flex items-center justify-center gap-2 p-4 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white rounded-full font-inter font-bold text-[15px] border-none cursor-pointer shadow-[0_8px_24px_rgba(232,24,27,0.3)] transition-transform hover:scale-[1.02] disabled:opacity-70 disabled:hover:scale-100"
+            disabled={isCheckout || isRestaurantAccount}
+            className={`w-full flex items-center justify-center gap-2 p-4 text-white rounded-full font-inter font-bold text-[15px] border-none transition-transform ${
+              isRestaurantAccount
+                ? "bg-gray-400 cursor-not-allowed opacity-75 shadow-none hover:scale-100"
+                : "bg-gradient-to-br from-[#E8181B] to-[#FF6B35] cursor-pointer shadow-[0_8px_24px_rgba(232,24,27,0.3)] hover:scale-[1.02] disabled:opacity-70 disabled:hover:scale-100"
+            }`}
           >
-            {isCheckout ? (
+            {isRestaurantAccount ? (
+              <span>Commande non autorisée (compte restaurant)</span>
+            ) : isCheckout ? (
               <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
             ) : (
               <>
@@ -496,13 +535,41 @@ export default function CartPageContent() {
               </div>
             </div>
 
+            {isRestaurantAccount && (
+              <div className="mb-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 flex items-start gap-3 text-amber-800 dark:text-amber-200">
+                <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                <div className="text-xs">
+                  <p className="font-bold">Compte professionnel restaurant</p>
+                  <p className="mt-1 text-amber-700 dark:text-amber-300">
+                    Les comptes restaurant ne sont pas autorisés à passer des commandes sur ChopChop. Veuillez vous déconnecter ou utiliser un compte client.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      useAuthStore.getState().logout();
+                      router.push("/login");
+                    }}
+                    className="mt-2 font-bold underline hover:text-amber-900 dark:hover:text-amber-100 cursor-pointer"
+                  >
+                    Se déconnecter
+                  </button>
+                </div>
+              </div>
+            )}
+
             <button
               id="cart-checkout-btn"
               onClick={handleCheckout}
-              disabled={isCheckout}
-              className="w-full flex items-center justify-center gap-2 p-4 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] text-white rounded-full font-inter font-bold text-[15px] border-none cursor-pointer shadow-[0_8px_24px_rgba(232,24,27,0.3)] transition-transform hover:scale-[1.02] disabled:opacity-70 disabled:hover:scale-100"
+              disabled={isCheckout || isRestaurantAccount}
+              className={`w-full flex items-center justify-center gap-2 p-4 text-white rounded-full font-inter font-bold text-[15px] border-none transition-transform ${
+                isRestaurantAccount
+                  ? "bg-gray-400 cursor-not-allowed opacity-75 shadow-none hover:scale-100"
+                  : "bg-gradient-to-br from-[#E8181B] to-[#FF6B35] cursor-pointer shadow-[0_8px_24px_rgba(232,24,27,0.3)] hover:scale-[1.02] disabled:opacity-70 disabled:hover:scale-100"
+              }`}
             >
-              {isCheckout ? (
+              {isRestaurantAccount ? (
+                <span>Commande non autorisée (compte restaurant)</span>
+              ) : isCheckout ? (
                 <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
               ) : (
                 <>
