@@ -204,15 +204,56 @@ export default function TemplateZenMinimal({
             )}
           </div>
 
-          {restaurant.coverUrl && (
-            <div className="max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-sm border border-stone-200/60 dark:border-stone-800 aspect-[16/9]">
-              <img
-                src={restaurant.coverUrl}
-                alt={restaurant.name}
-                className="w-full h-full object-cover"
-              />
+          {/* Elevated Architectural Gallery Cover Banner */}
+          <div className="max-w-5xl mx-auto mt-4">
+            <div className="p-3 sm:p-4 md:p-5 bg-stone-100/90 dark:bg-[#18191C] border border-stone-200/80 dark:border-stone-800/80 rounded-[2.5rem] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.06)] dark:shadow-[0_30px_70px_-20px_rgba(0,0,0,0.45)] group">
+              <div className="relative aspect-[16/10] sm:aspect-[21/10] w-full rounded-[2rem] overflow-hidden bg-stone-200 dark:bg-stone-900 border border-stone-300/40 dark:border-white/5">
+                {restaurant.coverUrl ? (
+                  <img
+                    src={restaurant.coverUrl}
+                    alt={restaurant.name}
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-b from-stone-100 to-stone-200 dark:from-stone-900 dark:to-[#121315] text-center">
+                    <div
+                      className="w-16 h-16 rounded-full flex items-center justify-center text-white text-2xl font-light mb-3 shadow-sm"
+                      style={{ backgroundColor: accent }}
+                    >
+                      {restaurant.name ? restaurant.name[0] : "Z"}
+                    </div>
+                    <span className="text-xl font-light tracking-wide text-stone-800 dark:text-stone-200">{restaurant.name}</span>
+                    <span className="text-xs text-stone-500 dark:text-stone-400 mt-1 uppercase tracking-widest font-mono">
+                      {restaurant.speciality || "Maison Culinaire"} &bull; {restaurant.city || "Abidjan"}
+                    </span>
+                  </div>
+                )}
+
+                {/* Subtle Cinematic Vignette */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
+
+                {/* Left Floating Archival Badge */}
+                <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-2 backdrop-blur-md bg-black/40 text-white border border-white/15 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-lg">
+                  <MapPin className="w-3.5 h-3.5 text-stone-300 shrink-0" />
+                  <span className="text-xs font-light tracking-wide truncate max-w-[200px] sm:max-w-none">
+                    {restaurant.city || "Abidjan"}{restaurant.country ? `, ${restaurant.country}` : ""}
+                  </span>
+                </div>
+
+                {/* Right Floating Live Status Capsule */}
+                <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 backdrop-blur-md bg-black/40 text-white border border-white/15 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-lg flex items-center gap-2 text-xs">
+                  <span
+                    className={`w-2 h-2 rounded-full ${
+                      openStatus.isOpen ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-stone-400"
+                    }`}
+                  />
+                  <span className="font-light tracking-wide">
+                    {openStatus.isOpen ? (openStatus.todayHours ? `Ouvert · ${openStatus.todayHours}` : "Ouvert") : "Fermé"}
+                  </span>
+                </div>
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </section>
 
