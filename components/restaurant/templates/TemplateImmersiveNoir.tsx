@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
+import { getFontById } from "@/lib/fontRegistry";
 import { TemplateProps } from "./types";
 import {
   getBusinessHours,
@@ -46,10 +47,12 @@ export default function TemplateImmersiveNoir({
   setSelectedProduct,
   scrolled,
   themeColor,
+  fontFamily,
   socialLinks,
   cartStore,
   cartCount,
 }: TemplateProps) {
+  const fontObj = getFontById(fontFamily);
   const [searchQuery, setSearchQuery] = useState("");
   const [bookingGuests, setBookingGuests] = useState("2");
   const [bookingDate, setBookingDate] = useState(() => new Date().toISOString().split("T")[0]);
@@ -138,9 +141,10 @@ export default function TemplateImmersiveNoir({
   return (
     <div className="min-h-screen bg-[#F5F7F8] dark:bg-[#0C0F12] text-slate-900 dark:text-slate-100 font-body selection:bg-black/20">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:wght@400;500;600&display=swap');
-        .font-display { font-family: 'Bricolage Grotesque', 'DM Sans', sans-serif; }
-        .font-body { font-family: 'DM Sans', system-ui, sans-serif; }
+        @import url('${fontObj.googleFontUrl}');
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+        .font-display { font-family: ${fontObj.family} !important; }
+        .font-body { font-family: 'DM Sans', ${fontObj.family}, system-ui, sans-serif; }
         .no-scrollbar { scrollbar-width: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         @keyframes hero-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }

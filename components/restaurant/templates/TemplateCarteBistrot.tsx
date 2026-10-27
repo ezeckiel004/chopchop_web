@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
+import { getFontById } from "@/lib/fontRegistry";
 import { TemplateProps } from "./types";
 import {
   getBusinessHours,
@@ -50,10 +51,12 @@ export default function TemplateCarteBistrot({
   selectedProduct: _selectedProduct,
   setSelectedProduct,
   themeColor,
+  fontFamily,
   socialLinks,
   cartStore,
   cartCount,
 }: TemplateProps) {
+  const fontObj = getFontById(fontFamily);
   const [searchQuery, setSearchQuery] = useState("");
   const accent = themeColor && themeColor !== "#E8181B" ? themeColor : "#9F1D3F";
 
@@ -169,9 +172,10 @@ export default function TemplateCarteBistrot({
       className="min-h-screen font-body text-[#1C1A1B] dark:text-[#ECE9EA] bg-[color-mix(in_srgb,var(--accent)_6%,white)] dark:bg-[color-mix(in_srgb,var(--accent)_9%,#0B0B0C)] selection:bg-[var(--accent)] selection:text-white"
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600;700&display=swap');
-        .font-display { font-family: 'Gloock', Georgia, serif; font-weight: 400; }
-        .font-body { font-family: 'Instrument Sans', system-ui, sans-serif; }
+        @import url('${fontObj.googleFontUrl}');
+        @import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap');
+        .font-display { font-family: ${fontObj.family} !important; }
+        .font-body { font-family: 'Instrument Sans', ${fontObj.family}, system-ui, sans-serif; }
         @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
         .rise { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
         @media (prefers-reduced-motion: reduce) { .rise { animation: none; } html { scroll-behavior: auto; } }

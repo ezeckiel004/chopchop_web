@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
+import { getFontById } from "@/lib/fontRegistry";
 import { TemplateProps } from "./types";
 import {
   getBusinessHours,
@@ -47,10 +48,12 @@ export default function TemplatePopGourmand({
   setSelectedProduct,
   scrolled,
   themeColor,
+  fontFamily,
   socialLinks,
   cartStore,
   cartCount,
 }: TemplateProps) {
+  const fontObj = getFontById(fontFamily);
   const [searchQuery, setSearchQuery] = useState("");
   const accent = themeColor && themeColor !== "#E8181B" ? themeColor : "#15803D";
 
@@ -139,9 +142,10 @@ export default function TemplatePopGourmand({
   return (
     <div className="min-h-screen font-body bg-[#F7F7F2] dark:bg-[#101110] text-[#141414] dark:text-[#F2F2EC] [--ink:#141414] dark:[--ink:#F2F2EC] selection:bg-[#FFD84D] selection:text-black">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Figtree:wght@400;500;600;700&display=swap');
-        .font-display { font-family: 'Unbounded', 'Figtree', sans-serif; }
-        .font-body { font-family: 'Figtree', system-ui, sans-serif; }
+        @import url('${fontObj.googleFontUrl}');
+        @import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');
+        .font-display { font-family: ${fontObj.family} !important; }
+        .font-body { font-family: 'Figtree', ${fontObj.family}, system-ui, sans-serif; }
         .no-scrollbar { scrollbar-width: none; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         @keyframes pop-in { 0% { opacity: 0; transform: scale(.92) rotate(-6deg); } 100% { opacity: 1; transform: scale(1) rotate(var(--r, 0deg)); } }

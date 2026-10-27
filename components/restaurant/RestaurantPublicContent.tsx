@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
+import { getFontById } from "@/lib/fontRegistry";
 import ProductDrawer from "@/components/restaurant/ProductDrawer";
 
 import TemplateModernBistro from "./templates/TemplateModernBistro";
@@ -99,14 +100,22 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
     cartCount,
   };
 
+  const fontObj = getFontById(fontFamily);
+
   return (
     <main
       className="min-h-screen"
-      style={{ fontFamily: `"${fontFamily}", sans-serif` }}
+      style={{ fontFamily: fontObj.family }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=${fontFamily.replace(/\s+/g, '+')}:wght@400;500;700;900&display=swap');
-        :root { --theme-primary: ${themeColor}; }
+        @import url('${fontObj.googleFontUrl}');
+        :root {
+          --theme-primary: ${themeColor};
+          --restaurant-font: ${fontObj.family};
+        }
+        .font-display, .font-zen {
+          font-family: var(--restaurant-font) !important;
+        }
       `}</style>
 
       {/* Product Drawer (Shared across all templates) */}

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import SafeHtml from "@/components/ui/SafeHtml";
+import { getFontById } from "@/lib/fontRegistry";
 import { TemplateProps } from "./types";
 import {
   getBusinessHours,
@@ -51,10 +52,12 @@ export default function TemplateZenMinimal({
   setSelectedProduct,
   scrolled,
   themeColor,
+  fontFamily,
   socialLinks,
   cartStore,
   cartCount,
 }: TemplateProps) {
+  const fontObj = getFontById(fontFamily);
   const [menuOpen, setMenuOpen] = useState(false);
   const accent = themeColor && themeColor !== "#E8181B" ? themeColor : "#5E7153";
 
@@ -162,8 +165,8 @@ export default function TemplateZenMinimal({
       className="min-h-screen font-zen bg-[#FDFBF7] dark:bg-[#121314] text-[#2D2A26] dark:text-[#E8E6E1] selection:bg-[#E2DACD] selection:text-black"
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
-        .font-zen { font-family: 'Outfit', system-ui, sans-serif; }
+        @import url('${fontObj.googleFontUrl}');
+        .font-zen, .font-display { font-family: ${fontObj.family} !important; }
         @keyframes zen-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
         .zen-rise { animation: zen-rise .9s cubic-bezier(.2,.7,.2,1) both; }
         @media (prefers-reduced-motion: reduce) { .zen-rise { animation: none; } html { scroll-behavior: auto; } }

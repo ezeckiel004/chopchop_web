@@ -7,12 +7,14 @@ import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
 import CountrySelect from "@/components/ui/CountrySelect";
 import AddressPickerModal from "@/components/maps/AddressPickerModal";
+import { AVAILABLE_FONTS, getFontById } from "@/lib/fontRegistry";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
 
 export default function SettingsContent() {
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
+  const [selectedFontCategory, setSelectedFontCategory] = useState<string>("all");
   const [settings, setSettings] = useState<any>({
     name: "",
     description: "",
@@ -575,23 +577,178 @@ export default function SettingsContent() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-2">Police (Font Family)</label>
-                <div className="relative">
-                  <Type className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <select 
-                    value={settings.fontFamily}
-                    onChange={e => setSettings({...settings, fontFamily: e.target.value})}
-                    className="w-full bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl pl-10 pr-4 py-3"
-                  >
-                    <option value="Inter">Inter (Moderne)</option>
-                    <option value="Roboto">Roboto (Classique)</option>
-                    <option value="Outfit">Outfit (Rond & Chaleureux)</option>
-                    <option value="Playfair Display">Playfair Display (Élégant & Premium)</option>
-                    <option value="Montserrat">Montserrat (Dynamique)</option>
-                  </select>
+                <label className="block text-sm font-medium mb-2">Police Sélectionnée</label>
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D]">
+                  <Type className="w-5 h-5 text-[#E8181B] shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-bold text-gray-900 dark:text-white truncate" style={{ fontFamily: getFontById(settings.fontFamily).family }}>
+                      {getFontById(settings.fontFamily).name}
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                      {getFontById(settings.fontFamily).tagline}
+                    </div>
+                  </div>
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 dark:bg-red-950/40 text-[#E8181B]">
+                    {getFontById(settings.fontFamily).category}
+                  </span>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Typography & Fonts Section */}
+        <div className="bg-white dark:bg-[#1A1A1A] p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-[#2D2D2D]">
+          {/* Preload Google Fonts for live preview */}
+          <style>{`
+            ${AVAILABLE_FONTS.map(f => `@import url('${f.googleFontUrl}');`).join('\n')}
+          `}</style>
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                <Type className="w-5 h-5 text-[#E8181B]" /> Typographie & Polices ({AVAILABLE_FONTS.length} polices disponibles)
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
+                La police choisie habillera automatiquement les titres, menus et cartes de votre restaurant sur le template sélectionné.
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-950/40 text-[#E8181B] border border-red-200 dark:border-red-900">
+                Active : {getFontById(settings.fontFamily).name}
+              </span>
+            </div>
+          </div>
+
+          {/* Live Preview Card */}
+          {(() => {
+            const currentFont = getFontById(settings.fontFamily);
+            return (
+              <div className="rounded-2xl p-6 sm:p-8 mb-8 border-2 border-red-200/70 dark:border-red-950/60 bg-gradient-to-br from-red-50/30 via-white to-gray-50 dark:from-red-950/10 dark:via-[#161616] dark:to-[#111] shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[#E8181B]" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#E8181B]">
+                      Aperçu en temps réel
+                    </span>
+                  </div>
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-white dark:bg-black border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-300">
+                    {currentFont.name} • {currentFont.category}
+                  </span>
+                </div>
+
+                <div style={{ fontFamily: currentFont.family }}>
+                  <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 dark:text-white leading-[1.08] break-words mb-2">
+                    {settings.name || "Le Nom de Votre Établissement"}
+                  </div>
+                  <div className="text-sm sm:text-base text-gray-600 dark:text-gray-300 italic mb-4">
+                    « {settings.speciality ? `${settings.speciality} — ` : ""}Produits frais du jour, savoir-faire artisanal & carte d'exception »
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-700 dark:text-gray-300 pt-3 border-t border-gray-200 dark:border-gray-800 font-medium">
+                    <span className="text-xs uppercase tracking-wider text-gray-400 font-bold">Exemples sur la carte :</span>
+                    <span>Poulet braisé aux épices douces • 8 500 FCFA</span>
+                    <span className="text-gray-300 dark:text-gray-700">•</span>
+                    <span>Alloco croustillant & Dips • 3 000 FCFA</span>
+                    <span className="text-gray-300 dark:text-gray-700">•</span>
+                    <span>Bissap maison glacé • 1 500 FCFA</span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Category Filter Tabs */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 no-scrollbar text-xs font-semibold">
+            {[
+              { id: "all", label: "Toutes", count: AVAILABLE_FONTS.length },
+              { id: "Sans-Serif", label: "Sans-Serif", count: AVAILABLE_FONTS.filter(f => f.category === "Sans-Serif").length },
+              { id: "Serif", label: "Serif & Prestige", count: AVAILABLE_FONTS.filter(f => f.category === "Serif").length },
+              { id: "Display / Titrage", label: "Display & Pop", count: AVAILABLE_FONTS.filter(f => f.category === "Display / Titrage").length },
+              { id: "Condensed", label: "Condensed & Impact", count: AVAILABLE_FONTS.filter(f => f.category === "Condensed").length },
+              { id: "Manuscrit", label: "Manuscrit & Fait-Maison", count: AVAILABLE_FONTS.filter(f => f.category === "Manuscrit").length },
+            ].map(tab => {
+              const active = selectedFontCategory === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSelectedFontCategory(tab.id)}
+                  className={`px-3.5 py-2 rounded-xl transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                    active
+                      ? "bg-[#E8181B] text-white shadow-sm"
+                      : "bg-gray-100 dark:bg-black text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${active ? "bg-white/20 text-white" : "bg-gray-200 dark:bg-neutral-800 text-gray-500"}`}>
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Fonts Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {AVAILABLE_FONTS
+              .filter(font => selectedFontCategory === "all" || font.category === selectedFontCategory)
+              .map(font => {
+                const isSelected = (settings.fontFamily || "Inter").toLowerCase() === font.id.toLowerCase();
+                return (
+                  <div
+                    key={font.id}
+                    onClick={() => setSettings({ ...settings, fontFamily: font.id })}
+                    className={`relative rounded-2xl p-4 sm:p-5 border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                      isSelected
+                        ? "border-[#E8181B] bg-red-50/40 dark:bg-red-950/20 shadow-md ring-2 ring-[#E8181B]/20"
+                        : "border-gray-200 dark:border-[#2D2D2D] hover:border-gray-300 dark:hover:border-gray-600 bg-white dark:bg-[#161616]"
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                          <div className="font-bold text-sm text-gray-900 dark:text-white flex items-center gap-2">
+                            <span>{font.name}</span>
+                            <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-gray-100 dark:bg-black text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-800">
+                              {font.category}
+                            </span>
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{font.tagline}</div>
+                        </div>
+                        <div
+                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected
+                              ? "border-[#E8181B] bg-[#E8181B] text-white"
+                              : "border-gray-300 dark:border-gray-600"
+                          }`}
+                        >
+                          {isSelected && <Check size={12} strokeWidth={3} />}
+                        </div>
+                      </div>
+
+                      {/* Font Specimen Box */}
+                      <div
+                        className="my-3 p-3.5 rounded-xl bg-gray-50 dark:bg-black border border-gray-100 dark:border-[#222]"
+                        style={{ fontFamily: font.family }}
+                      >
+                        <div className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white truncate">
+                          {settings.name || font.name}
+                        </div>
+                        <div className="text-xs text-gray-600 dark:text-gray-300 mt-1 truncate">
+                          Carte du Jour & Spécialités
+                        </div>
+                        <div className="text-[11px] text-gray-400 dark:text-gray-500 mt-1 font-mono">
+                          12 500 FCFA • À emporter
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-2.5 border-t border-gray-100 dark:border-[#262626] text-[11px] text-gray-500 dark:text-gray-400 truncate">
+                      🎯 <strong className="text-gray-700 dark:text-gray-300">Idéal :</strong> {font.recommendedFor}
+                    </div>
+                  </div>
+                );
+              })}
           </div>
         </div>
 
