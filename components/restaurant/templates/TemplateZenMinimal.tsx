@@ -141,6 +141,13 @@ export default function TemplateZenMinimal({
     );
   };
 
+  // La navigation est transparente (texte blanc) tant qu'on est sur la cover
+  const overHero = !scrolled && !menuOpen;
+  const linkHover = overHero ? "hover:text-white" : "hover:text-stone-900 dark:hover:text-white";
+  const iconBtn = overHero
+    ? "bg-white/15 backdrop-blur-md text-white hover:bg-white/25"
+    : "bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-900 dark:text-white";
+
   const socialBtn =
     "w-9 h-9 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-700 dark:text-stone-300 hover:scale-105 transition-all cursor-pointer";
 
@@ -162,11 +169,11 @@ export default function TemplateZenMinimal({
         @media (prefers-reduced-motion: reduce) { .zen-rise { animation: none; } html { scroll-behavior: auto; } }
       `}</style>
 
-      {/* Navigation */}
+      {/* Navigation : transparente sur la cover, puis opaque au scroll */}
       <nav
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${scrolled || menuOpen
-            ? "bg-[#FDFBF7]/90 dark:bg-[#121314]/90 backdrop-blur-md shadow-sm border-b border-stone-200/60 dark:border-stone-800 py-3"
-            : "bg-transparent py-5 md:py-6"
+        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${overHero
+          ? "bg-transparent py-5 md:py-6"
+          : "bg-[#FDFBF7]/90 dark:bg-[#121314]/90 backdrop-blur-md shadow-sm border-b border-stone-200/60 dark:border-stone-800 py-3"
           }`}
       >
         <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6 flex items-center justify-between gap-3">
@@ -175,53 +182,63 @@ export default function TemplateZenMinimal({
               <img
                 src={restaurant.logoUrl}
                 alt={restaurant.name}
-                className="h-10 w-10 rounded-full object-cover border border-stone-300 dark:border-stone-700 shrink-0"
+                className={`h-10 w-10 rounded-full object-cover shrink-0 border ${overHero ? "border-white/60 bg-white" : "border-stone-300 dark:border-stone-700"
+                  }`}
               />
             ) : (
               <div
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white font-medium shrink-0"
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white font-medium shrink-0 ring-1 ring-white/30"
                 style={{ backgroundColor: accent }}
               >
                 {initial}
               </div>
             )}
             <div className="flex flex-col min-w-0">
-              <span className="font-semibold text-lg tracking-tight text-stone-900 dark:text-white leading-tight truncate max-w-[170px] sm:max-w-[300px]">
+              <span
+                className={`font-semibold text-lg tracking-tight leading-tight truncate max-w-[170px] sm:max-w-[300px] transition-colors ${overHero ? "text-white" : "text-stone-900 dark:text-white"
+                  }`}
+              >
                 {restaurant.name}
               </span>
               {restaurant.speciality && (
-                <span className="text-[11px] text-stone-500 dark:text-stone-400 font-normal truncate max-w-[170px] sm:max-w-[300px]">
+                <span
+                  className={`text-[11px] font-normal truncate max-w-[170px] sm:max-w-[300px] transition-colors ${overHero ? "text-white/75" : "text-stone-500 dark:text-stone-400"
+                    }`}
+                >
                   {restaurant.speciality}
                 </span>
               )}
             </div>
           </button>
 
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-stone-600 dark:text-stone-300">
+          <div
+            className={`hidden md:flex items-center gap-8 text-sm font-medium transition-colors ${overHero ? "text-white/90" : "text-stone-600 dark:text-stone-300"
+              }`}
+          >
             {navLinks.slice(1, 2).map((l) => (
-              <button key={l.id} onClick={() => scrollTo(l.id)} className="hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer">
+              <button key={l.id} onClick={() => scrollTo(l.id)} className={`${linkHover} transition-colors cursor-pointer`}>
                 {l.label}
               </button>
             ))}
             {reservationConfig.enabled && (
-              <Link href={`/${slug}/reserver`} className="hover:text-stone-900 dark:hover:text-white transition-colors">
+              <Link href={`/${slug}/reserver`} className={`${linkHover} transition-colors`}>
                 Réservation
               </Link>
             )}
             {navLinks.slice(2).map((l) => (
-              <button key={l.id} onClick={() => scrollTo(l.id)} className="hover:text-stone-900 dark:hover:text-white transition-colors cursor-pointer">
+              <button key={l.id} onClick={() => scrollTo(l.id)} className={`${linkHover} transition-colors cursor-pointer`}>
                 {l.label}
               </button>
             ))}
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="p-1 rounded-full bg-stone-100 dark:bg-stone-800">
+            <div className={`p-1 rounded-full transition-colors ${overHero ? "bg-white/15 backdrop-blur-md text-white" : "bg-stone-100 dark:bg-stone-800"}`}>
               <ThemeToggle />
             </div>
             <Link
               href={`/${slug}/panier`}
-              className="relative flex items-center p-2.5 rounded-full bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-900 dark:text-white transition-transform hover:scale-105"
+              className={`relative flex items-center p-2.5 rounded-full transition-all hover:scale-105 ${iconBtn}`}
               aria-label={`Mon panier${cartCount > 0 ? `, ${cartCount} article${cartCount > 1 ? "s" : ""}` : ""}`}
             >
               <ShoppingCart className="w-5 h-5" />
@@ -238,7 +255,7 @@ export default function TemplateZenMinimal({
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={menuOpen}
-              className="md:hidden p-2.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-white cursor-pointer"
+              className={`md:hidden p-2.5 rounded-full cursor-pointer ${iconBtn}`}
             >
               {menuOpen ? <X className="w-5 h-5" /> : <MenuIcon className="w-5 h-5" />}
             </button>
@@ -272,101 +289,92 @@ export default function TemplateZenMinimal({
         )}
       </nav>
 
-      {/* Hero */}
-      <section id="accueil" className="pt-32 pb-20 md:pt-44 md:pb-28">
-        <div className="w-full max-w-[1100px] mx-auto px-5 sm:px-6 text-center">
-          <div className="zen-rise">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 text-xs font-medium tracking-wide mb-6">
-              <Leaf className="w-3.5 h-3.5" style={{ color: accent }} />
-              {restaurant.speciality || "Artisanal & Naturel"}
-            </div>
+      {/* Hero : vraie image de couverture plein écran */}
+      <section
+        id="accueil"
+        className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden rounded-b-[2.5rem] md:rounded-b-[4rem] bg-stone-900 text-white"
+      >
+        {restaurant.coverUrl ? (
+          <img src={restaurant.coverUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        ) : (
+          <div
+            className="absolute inset-0"
+            style={{ background: `linear-gradient(160deg, ${accent}, color-mix(in srgb, ${accent} 35%, #121314))` }}
+          >
+            <span className="absolute -right-10 -bottom-24 text-[26rem] leading-none font-light text-white/[0.07] select-none">
+              {initial}
+            </span>
+          </div>
+        )}
 
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-light text-stone-900 dark:text-white tracking-tight mb-6 leading-tight break-words">
-              {restaurant.name}
-            </h1>
+        {/* Voile : haut pour la navigation, bas pour la lisibilité du texte */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/75 pointer-events-none" />
 
-            <div className="max-w-2xl mx-auto mb-10 text-stone-600 dark:text-stone-300 text-base md:text-lg leading-relaxed font-normal">
-              {hasTextContent(restaurant.description) ? (
-                <SafeHtml html={restaurant.description} />
-              ) : (
-                <p>Bienvenue chez {restaurant.name}. Découvrez une carte soignée et commandez facilement en ligne.</p>
-              )}
+        <div className="relative w-full max-w-[900px] mx-auto px-5 sm:px-6 pt-32 pb-32 md:pb-36 text-center zen-rise">
+          {restaurant.logoUrl ? (
+            <img
+              src={restaurant.logoUrl}
+              alt={`Logo ${restaurant.name}`}
+              className="mx-auto mb-6 h-20 w-20 sm:h-24 sm:w-24 rounded-full object-cover bg-white p-0.5 ring-4 ring-white/25 shadow-2xl"
+            />
+          ) : (
+            <div
+              className="mx-auto mb-6 h-20 w-20 sm:h-24 sm:w-24 rounded-full flex items-center justify-center text-3xl font-light ring-4 ring-white/25 shadow-2xl"
+              style={{ backgroundColor: accent }}
+            >
+              {initial}
             </div>
+          )}
 
-            <div className="flex flex-wrap items-center justify-center gap-4 mb-16">
-              <button
-                onClick={() => scrollTo("menu")}
-                className="px-7 py-3.5 rounded-full text-white font-medium text-sm shadow-sm hover:opacity-90 transition-all cursor-pointer flex items-center gap-2"
-                style={{ backgroundColor: accent }}
-              >
-                Découvrir la carte <ArrowRight className="w-4 h-4" />
-              </button>
-              {reservationConfig.enabled && (
-                <Link
-                  href={`/${slug}/reserver`}
-                  className="px-7 py-3.5 rounded-full bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-stone-900 dark:text-white font-medium text-sm hover:bg-stone-50 dark:hover:bg-stone-700 transition-all"
-                >
-                  Réserver une table
-                </Link>
-              )}
-            </div>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white/90 text-xs font-medium tracking-wide mb-6">
+            <Leaf className="w-3.5 h-3.5 text-white" />
+            {restaurant.speciality || "Artisanal & Naturel"}
           </div>
 
-          {/* Cover encadré façon galerie */}
-          <div className="max-w-5xl mx-auto mt-4">
-            <div className="p-3 sm:p-4 md:p-5 bg-stone-100/90 dark:bg-[#18191C] border border-stone-200/80 dark:border-stone-800/80 rounded-[2.5rem] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.06)] dark:shadow-[0_30px_70px_-20px_rgba(0,0,0,0.45)] group">
-              <div className="relative aspect-[16/10] sm:aspect-[21/10] w-full rounded-[2rem] overflow-hidden bg-stone-200 dark:bg-stone-900 border border-stone-300/40 dark:border-white/5">
-                {restaurant.coverUrl ? (
-                  <img
-                    src={restaurant.coverUrl}
-                    alt={restaurant.name}
-                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                  />
-                ) : (
-                  <div
-                    className="w-full h-full flex flex-col items-center justify-center p-8 text-center"
-                    style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${accent} 18%, #f5f3ee), color-mix(in srgb, ${accent} 38%, #d9d5cb))` }}
-                  >
-                    {restaurant.logoUrl ? (
-                      <img src={restaurant.logoUrl} alt="" className="w-20 h-20 rounded-full object-cover bg-white shadow-md mb-3" />
-                    ) : (
-                      <div
-                        className="w-20 h-20 rounded-full flex items-center justify-center text-white text-3xl font-light mb-3 shadow-md"
-                        style={{ backgroundColor: accent }}
-                      >
-                        {initial}
-                      </div>
-                    )}
-                    <span className="text-xl font-light tracking-wide text-stone-800">{restaurant.name}</span>
-                  </div>
-                )}
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-light tracking-tight mb-6 leading-tight break-words drop-shadow-sm">
+            {restaurant.name}
+          </h1>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
+          <div className="max-w-2xl mx-auto mb-10 text-white/85 text-base md:text-lg leading-relaxed font-normal [&_*]:text-inherit">
+            {hasTextContent(restaurant.description) ? (
+              <SafeHtml html={restaurant.description} />
+            ) : (
+              <p>Bienvenue chez {restaurant.name}. Découvrez une carte soignée et commandez facilement en ligne.</p>
+            )}
+          </div>
 
-                {/* Logo sur le cover */}
-                {restaurant.coverUrl && restaurant.logoUrl && (
-                  <img
-                    src={restaurant.logoUrl}
-                    alt=""
-                    className="absolute top-4 left-4 sm:top-6 sm:left-6 w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover bg-white border-2 border-white/70 shadow-lg"
-                  />
-                )}
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <button
+              onClick={() => scrollTo("menu")}
+              className="px-7 py-3.5 rounded-full text-white font-medium text-sm shadow-lg ring-1 ring-white/25 hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
+              style={{ backgroundColor: accent }}
+            >
+              Découvrir la carte <ArrowRight className="w-4 h-4" />
+            </button>
+            {reservationConfig.enabled && (
+              <Link
+                href={`/${slug}/reserver`}
+                className="px-7 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-medium text-sm transition-all"
+              >
+                Réserver une table
+              </Link>
+            )}
+          </div>
+        </div>
 
-                {location && (
-                  <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 flex items-center gap-2 backdrop-blur-md bg-black/40 text-white border border-white/15 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-lg">
-                    <MapPin className="w-3.5 h-3.5 text-stone-300 shrink-0" />
-                    <span className="text-xs font-light tracking-wide truncate max-w-[150px] sm:max-w-none">{location}</span>
-                  </div>
-                )}
-
-                <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 backdrop-blur-md bg-black/40 text-white border border-white/15 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-2xl shadow-lg flex items-center gap-2 text-xs">
-                  <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-stone-400"}`} />
-                  <span className="font-light tracking-wide">
-                    {openStatus.isOpen ? (openStatus.todayHours ? `Ouvert · ${openStatus.todayHours}` : "Ouvert") : "Fermé"}
-                  </span>
-                </div>
-              </div>
+        {/* Infos en bas de la cover */}
+        <div className="absolute bottom-6 md:bottom-9 inset-x-0 px-5 flex flex-wrap items-center justify-center gap-3">
+          {location && (
+            <div className="flex items-center gap-2 backdrop-blur-md bg-black/40 text-white border border-white/15 px-4 py-2 rounded-2xl shadow-lg">
+              <MapPin className="w-3.5 h-3.5 text-stone-300 shrink-0" />
+              <span className="text-xs font-light tracking-wide">{location}</span>
             </div>
+          )}
+          <div className="flex items-center gap-2 backdrop-blur-md bg-black/40 text-white border border-white/15 px-4 py-2 rounded-2xl shadow-lg text-xs">
+            <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-stone-400"}`} />
+            <span className="font-light tracking-wide">
+              {openStatus.isOpen ? (openStatus.todayHours ? `Ouvert · ${openStatus.todayHours}` : "Ouvert") : "Fermé"}
+            </span>
           </div>
         </div>
       </section>
@@ -401,8 +409,8 @@ export default function TemplateZenMinimal({
                     aria-selected={active}
                     onClick={() => setActiveCategory(cat.id)}
                     className={`shrink-0 px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${active
-                        ? "bg-stone-900 text-white dark:bg-white dark:text-black shadow-sm"
-                        : "bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-stone-400"
+                      ? "bg-stone-900 text-white dark:bg-white dark:text-black shadow-sm"
+                      : "bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700 hover:border-stone-400"
                       }`}
                   >
                     {cat.name} ({cat.count})
@@ -507,8 +515,8 @@ export default function TemplateZenMinimal({
                       <div className="font-medium text-stone-900 dark:text-white">Planning d'ouverture</div>
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full ${openStatus.isOpen
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                            : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"
+                          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                          : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"
                           }`}
                       >
                         {openStatus.isOpen ? "Ouvert" : "Fermé"}
