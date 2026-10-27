@@ -12,6 +12,7 @@ import TemplateImmersiveNoir from "./templates/TemplateImmersiveNoir";
 import TemplateGourmetLuxe from "./templates/TemplateGourmetLuxe";
 import TemplatePopGourmand from "./templates/TemplatePopGourmand";
 import TemplateStreetBold from "./templates/TemplateStreetBold";
+import TemplateCarteBistrot from "./templates/TemplateCarteBistrot";
 import TemplateZenMinimal from "./templates/TemplateZenMinimal";
 
 export default function RestaurantPublicContent({ slug }: { slug: string }) {
@@ -125,7 +126,8 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           case "pop-gourmand":
             return <TemplatePopGourmand {...templateProps} />;
           case "street-bold":
-            return <TemplateStreetBold {...templateProps} />;
+          case "carte-bistrot":
+            return <TemplateCarteBistrot {...templateProps} />;
           case "zen-minimal":
             return <TemplateZenMinimal {...templateProps} />;
           case "immersive-noir":
