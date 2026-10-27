@@ -10,6 +10,7 @@ import ProductDrawer from "@/components/restaurant/ProductDrawer";
 import TemplateModernBistro from "./templates/TemplateModernBistro";
 import TemplateImmersiveNoir from "./templates/TemplateImmersiveNoir";
 import TemplateGourmetLuxe from "./templates/TemplateGourmetLuxe";
+import TemplatePopGourmand from "./templates/TemplatePopGourmand";
 import TemplateStreetBold from "./templates/TemplateStreetBold";
 import TemplateZenMinimal from "./templates/TemplateZenMinimal";
 
@@ -121,7 +122,8 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
       {(() => {
         switch (templateId) {
           case "gourmet-luxe":
-            return <TemplateGourmetLuxe {...templateProps} />;
+          case "pop-gourmand":
+            return <TemplatePopGourmand {...templateProps} />;
           case "street-bold":
             return <TemplateStreetBold {...templateProps} />;
           case "zen-minimal":
