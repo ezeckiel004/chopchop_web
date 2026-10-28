@@ -43,6 +43,7 @@ function printTicket(order: any, type: "kitchen" | "customer" = "customer") {
     items: order.items || [],
     totalAmount: order.totalAmount,
     discountAmount: order.discountAmount,
+    deliveryFee: order.orderMode === "DELIVERY" ? (Number(order.deliveryAssignment?.deliveryFee) || 1000) : 0,
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     createdAt: order.createdAt,
@@ -290,9 +291,28 @@ export default function HistoriqueContent() {
                         {itemsCount} <span className="text-gray-400 font-normal">articles</span>
                       </td>
                       <td className="px-5 py-4 whitespace-nowrap">
-                        <span className="font-extrabold text-lg text-gray-900 dark:text-white font-['Barlow_Condensed',_sans-serif]">
-                          {Number(order.totalAmount).toLocaleString("fr-FR")}
-                        </span>
+                        {order.orderMode === "DELIVERY" ? (() => {
+                          const foodPrice = order.items && order.items.length > 0
+                            ? order.items.reduce((s: number, it: any) => s + (Number(it.unitPriceSnapshot || 0) * Number(it.quantity || 1)), 0) - Number(order.discountAmount || 0)
+                            : Math.max(0, Number(order.totalAmount || 0) - 1000);
+                          const fee = Math.max(0, Number(order.totalAmount || 0) - foodPrice);
+                          return (
+                            <div>
+                              <span className="font-extrabold text-lg text-gray-900 dark:text-white font-['Barlow_Condensed',_sans-serif]">
+                                {foodPrice.toLocaleString("fr-FR")}
+                              </span>
+                              {fee > 0 && (
+                                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold" title="Frais de livraison reversés au livreur">
+                                  (+ {fee.toLocaleString("fr-FR")} F livreur)
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })() : (
+                          <span className="font-extrabold text-lg text-gray-900 dark:text-white font-['Barlow_Condensed',_sans-serif]">
+                            {Number(order.totalAmount).toLocaleString("fr-FR")}
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4 whitespace-nowrap">
                         {statusCfg ? (
@@ -407,6 +427,26 @@ export default function HistoriqueContent() {
                     ))}
                   </ul>
                 )}
+                {selectedOrder.orderMode === "DELIVERY" && (() => {
+                  const foodPrice = selectedOrder.items && selectedOrder.items.length > 0
+                    ? selectedOrder.items.reduce((s: number, it: any) => s + (Number(it.unitPriceSnapshot || 0) * Number(it.quantity || 1)), 0) - Number(selectedOrder.discountAmount || 0)
+                    : Math.max(0, Number(selectedOrder.totalAmount) - 1000);
+                  const fee = Math.max(0, Number(selectedOrder.totalAmount) - foodPrice);
+                  return (
+                    <div className="mt-3 pt-3 border-t border-gray-200 dark:border-[#2D2D2D] space-y-1.5 text-xs">
+                      <div className="flex justify-between text-gray-700 dark:text-gray-300">
+                        <span>Part restaurant (mets) :</span>
+                        <strong className="font-mono text-emerald-600 dark:text-emerald-400">{foodPrice.toLocaleString("fr-FR")} FCFA</strong>
+                      </div>
+                      {fee > 0 && (
+                        <div className="flex justify-between text-amber-700 dark:text-amber-400">
+                          <span>Frais livraison (livreur) :</span>
+                          <strong className="font-mono">+{fee.toLocaleString("fr-FR")} FCFA</strong>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
 
               <div className="flex gap-2">

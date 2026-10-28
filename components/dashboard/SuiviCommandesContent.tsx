@@ -135,6 +135,7 @@ function printTicket(order: Order, type: "kitchen" | "customer" = "kitchen") {
     items: order.items,
     totalAmount: order.totalAmount,
     discountAmount: order.discountAmount,
+    deliveryFee: order.orderMode === "DELIVERY" ? Number(order.deliveryAssignment?.deliveryFee || 1000) : 0,
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     createdAt: order.createdAt,
@@ -672,10 +673,30 @@ export default function SuiviCommandesContent() {
                         </div>
                       </div>
                       <div className="text-right shrink-0">
-                        <div className="font-extrabold text-xl text-gray-900 dark:text-white font-['Barlow_Condensed',sans-serif]">
-                          {Number(order.totalAmount).toLocaleString("fr-FR")}
-                          <span className="text-xs font-medium text-gray-400 ml-1">F</span>
-                        </div>
+                        {order.orderMode === "DELIVERY" ? (() => {
+                          const foodPrice = order.items && order.items.length > 0
+                            ? order.items.reduce((s: number, it: any) => s + (Number(it.unitPriceSnapshot || 0) * Number(it.quantity || 1)), 0) - Number(order.discountAmount || 0)
+                            : Math.max(0, Number(order.totalAmount || 0) - 1000);
+                          const fee = Math.max(0, Number(order.totalAmount || 0) - foodPrice);
+                          return (
+                            <>
+                              <div className="font-extrabold text-xl text-gray-900 dark:text-white font-['Barlow_Condensed',sans-serif]">
+                                {foodPrice.toLocaleString("fr-FR")}
+                                <span className="text-xs font-medium text-gray-400 ml-1">F</span>
+                              </div>
+                              {fee > 0 && (
+                                <div className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold" title="Frais de livraison reversés au livreur">
+                                  (+ {fee.toLocaleString("fr-FR")} F livreur)
+                                </div>
+                              )}
+                            </>
+                          );
+                        })() : (
+                          <div className="font-extrabold text-xl text-gray-900 dark:text-white font-['Barlow_Condensed',sans-serif]">
+                            {Number(order.totalAmount).toLocaleString("fr-FR")}
+                            <span className="text-xs font-medium text-gray-400 ml-1">F</span>
+                          </div>
+                        )}
                         <div className="text-[11px] text-gray-400 mt-0.5">
                           {new Date(order.createdAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
                         </div>
@@ -970,12 +991,42 @@ export default function SuiviCommandesContent() {
                       <span className="text-sm font-bold text-gray-900 dark:text-white">{(item.quantity * Number(item.unitPriceSnapshot)).toLocaleString("fr-FR")} F</span>
                     </div>
                   ))}
-                  <div className="flex items-center justify-between px-4 py-3 bg-gray-900 dark:bg-white/10">
-                    <span className="font-bold text-white text-sm">{t("modal.total")}</span>
-                    <span className="font-extrabold text-xl text-red-400 font-['Barlow_Condensed',sans-serif]">
-                      {Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA
-                    </span>
-                  </div>
+                  {selectedOrder.orderMode === "DELIVERY" ? (() => {
+                    const foodPrice = selectedOrder.items && selectedOrder.items.length > 0
+                      ? selectedOrder.items.reduce((s: number, it: any) => s + (Number(it.unitPriceSnapshot || 0) * Number(it.quantity || 1)), 0) - Number(selectedOrder.discountAmount || 0)
+                      : Math.max(0, Number(selectedOrder.totalAmount) - 1000);
+                    const fee = Math.max(0, Number(selectedOrder.totalAmount) - foodPrice);
+
+                    return (
+                      <>
+                        <div className="flex items-center justify-between px-4 py-2.5 bg-gray-100 dark:bg-[#1f1f1f] text-xs">
+                          <span className="font-medium text-gray-700 dark:text-gray-300">Total plats (Revenu restaurant)</span>
+                          <span className="font-bold text-gray-900 dark:text-white font-mono">{foodPrice.toLocaleString("fr-FR")} FCFA</span>
+                        </div>
+                        {fee > 0 && (
+                          <div className="flex items-center justify-between px-4 py-2 bg-amber-50 dark:bg-amber-950/20 text-xs border-t border-amber-200/50 dark:border-amber-900/30">
+                            <span className="font-medium text-amber-800 dark:text-amber-300 flex items-center gap-1">
+                              🛵 Frais de livraison (Reversés au livreur)
+                            </span>
+                            <span className="font-bold text-amber-700 dark:text-amber-400 font-mono">+{fee.toLocaleString("fr-FR")} FCFA</span>
+                          </div>
+                        )}
+                        <div className="flex items-center justify-between px-4 py-3 bg-gray-900 dark:bg-white/10">
+                          <span className="font-bold text-white text-sm">Total payé par le client</span>
+                          <span className="font-extrabold text-xl text-red-400 font-['Barlow_Condensed',sans-serif]">
+                            {Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA
+                          </span>
+                        </div>
+                      </>
+                    );
+                  })() : (
+                    <div className="flex items-center justify-between px-4 py-3 bg-gray-900 dark:bg-white/10">
+                      <span className="font-bold text-white text-sm">{t("modal.total")}</span>
+                      <span className="font-extrabold text-xl text-red-400 font-['Barlow_Condensed',sans-serif]">
+                        {Number(selectedOrder.totalAmount).toLocaleString("fr-FR")} FCFA
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 
