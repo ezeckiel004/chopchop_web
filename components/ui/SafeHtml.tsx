@@ -34,6 +34,9 @@ function prepareHtmlContent(rawText: string): string {
   if (/&lt;[a-z/][\s\S]*&gt;/i.test(content)) {
     content = decodeHtmlEntities(content);
   }
+  // Convert non-breaking spaces into normal spaces so text wraps naturally
+  content = content.replace(/&nbsp;/gi, " ").replace(/\u00a0/g, " ");
+
   const hasHtmlTags = /<[a-z][\s\S]*>/i.test(content);
   return hasHtmlTags ? content : content.replace(/\n/g, "<br />");
 }
@@ -52,7 +55,7 @@ export default function SafeHtml({ html, className = "", tag: Tag = "div" }: Saf
 
   return (
     <Tag
-      className={`rich-text-content ${className}`.trim()}
+      className={`rich-text-content max-w-full w-full break-words overflow-hidden [overflow-wrap:anywhere] ${className}`.trim()}
       dangerouslySetInnerHTML={{ __html: sanitizedHtml || prepared }}
     />
   );

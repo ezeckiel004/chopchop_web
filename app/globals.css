@@ -388,6 +388,30 @@ body {
    RICH TEXT FORMATTING (ReactQuill & Legal Content)
    ============================================= */
 
+.rich-text-content {
+  max-width: 100%;
+  width: 100%;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+}
+
+.rich-text-content * {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-wrap: break-word;
+}
+
+.rich-text-content p,
+.rich-text-content div,
+.rich-text-content span,
+.rich-text-content li {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .rich-text-content h1 {
   font-size: 1.875rem;
   line-height: 2.25rem;
