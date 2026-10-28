@@ -8,6 +8,7 @@ import { Upload } from "lucide-react";
 import CountrySelect from "@/components/ui/CountrySelect";
 import AddressPickerModal from "@/components/maps/AddressPickerModal";
 import { AVAILABLE_FONTS, getFontById } from "@/lib/fontRegistry";
+import { useRestaurantStore } from "@/store/restaurant";
 
 const ReactQuill = dynamic(() => import("react-quill-new"), { ssr: false });
 import "react-quill-new/dist/quill.snow.css";
@@ -111,6 +112,12 @@ export default function SettingsContent() {
     })
     .then(() => {
       setSaving(false);
+      useRestaurantStore.getState().updateCurrentRestaurantSettings({
+        themeColor: settings.themeColor,
+        fontFamily: settings.fontFamily,
+        template: settings.template,
+        language: settings.language,
+      });
       alert("Paramètres enregistrés avec succès !");
     });
   };
@@ -657,15 +664,63 @@ export default function SettingsContent() {
                   <input 
                     type="color" 
                     value={settings.themeColor} 
-                    onChange={e => setSettings({...settings, themeColor: e.target.value})}
-                    className="w-12 h-12 rounded-lg cursor-pointer border-0 p-0"
+                    onChange={e => {
+                      const color = e.target.value;
+                      setSettings({...settings, themeColor: color});
+                      useRestaurantStore.getState().setThemeColor(color);
+                    }}
+                    className="w-12 h-12 rounded-xl cursor-pointer border-0 p-0 shadow-sm"
                   />
                   <input 
                     type="text" 
                     value={settings.themeColor} 
-                    onChange={e => setSettings({...settings, themeColor: e.target.value})}
-                    className="bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 uppercase font-mono flex-1"
+                    onChange={e => {
+                      const color = e.target.value;
+                      setSettings({...settings, themeColor: color});
+                      if (/^#[0-9A-Fa-f]{6}$/.test(color)) {
+                        useRestaurantStore.getState().setThemeColor(color);
+                      }
+                    }}
+                    className="bg-gray-50 dark:bg-black border border-gray-200 dark:border-[#2D2D2D] rounded-xl px-4 py-3 uppercase font-mono flex-1 text-sm font-bold"
                   />
+                </div>
+
+                {/* Quick preset colors */}
+                <div className="mt-3">
+                  <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 font-medium">Nuances recommandées :</div>
+                  <div className="flex flex-wrap gap-2">
+                    {[
+                      { name: "Rouge ChopChop", hex: "#E8181B" },
+                      { name: "Orange Braise", hex: "#FF6B35" },
+                      { name: "Ambre & Or", hex: "#F59E0B" },
+                      { name: "Vert Basilic", hex: "#10B981" },
+                      { name: "Bleu Bistro", hex: "#2563EB" },
+                      { name: "Violet Royal", hex: "#7C3AED" },
+                      { name: "Rose Gourmand", hex: "#EC4899" },
+                      { name: "Noir Chic", hex: "#1A1A1A" },
+                    ].map((c) => {
+                      const isSelected = settings.themeColor?.toLowerCase() === c.hex.toLowerCase();
+                      return (
+                        <button
+                          key={c.hex}
+                          type="button"
+                          onClick={() => {
+                            setSettings({ ...settings, themeColor: c.hex });
+                            useRestaurantStore.getState().setThemeColor(c.hex);
+                          }}
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                            isSelected
+                              ? "border-current shadow-sm scale-105"
+                              : "border-gray-200 dark:border-[#2D2D2D] opacity-80 hover:opacity-100 hover:scale-102"
+                          }`}
+                          style={{ color: isSelected ? c.hex : undefined }}
+                        >
+                          <span className="w-3.5 h-3.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: c.hex }} />
+                          <span>{c.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
               <div>

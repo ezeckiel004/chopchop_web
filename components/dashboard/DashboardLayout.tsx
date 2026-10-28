@@ -38,6 +38,7 @@ import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useAuthStore } from "@/store/auth";
 import { useRestaurantStore } from "@/store/restaurant";
 import { api } from "@/lib/api";
+import { normalizeHex, darkenColor } from "@/lib/colorUtils";
 
 const navItems = [
   { icon: <Radio size={20} />, label: "Suivi en direct", href: "/dashboard/suivi", managerOnly: false },
@@ -65,7 +66,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user, accessToken } = useAuthStore();
   const isManager = user?.role === 'MANAGER';
-  const { restaurantId, restaurants, setRestaurants, selectRestaurant } = useRestaurantStore();
+  const {
+    restaurantId,
+    restaurants,
+    setRestaurants,
+    selectRestaurant,
+    themeColor,
+    updateCurrentRestaurantSettings
+  } = useRestaurantStore();
   const [switcherOpen, setSwitcherOpen] = useState(false);
 
   const currentRestaurant = restaurants.find(r => r.id === restaurantId);
@@ -97,6 +105,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 logoUrl: r.logoUrl,
                 status: r.status,
                 ownership: r.ownership,
+                settings: r.settings,
                 _count: r._count,
               });
             }
@@ -108,11 +117,46 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [isManager, user?.role, accessToken, setRestaurants]);
 
+  // Ensure freshest settings (including themeColor) are synced for the selected restaurant
+  useEffect(() => {
+    if (accessToken && restaurantId) {
+      api.get<any>('/manager/settings')
+        .then(data => {
+          if (data && data.themeColor) {
+            updateCurrentRestaurantSettings({
+              themeColor: data.themeColor,
+              fontFamily: data.fontFamily,
+              template: data.template,
+              language: data.language,
+            });
+          }
+        })
+        .catch(() => {});
+    }
+  }, [accessToken, restaurantId, updateCurrentRestaurantSettings]);
+
   const filteredNavItems = navItems.filter(item => isManager || !item.managerOnly);
+
+  const activeTheme = normalizeHex(currentRestaurant?.settings?.themeColor || themeColor || "#E8181B");
+  const themeHover = darkenColor(activeTheme, 12);
+  const themeLight = `${activeTheme}18`;
+  const themeLight20 = `${activeTheme}33`;
+  const themeBorder = `${activeTheme}4d`;
+  const themeShadow = `${activeTheme}40`;
 
   return (
     <ProtectedRoute allowedRoles={["STAFF", "MANAGER"]}>
-      <div className="flex min-h-screen bg-gray-50 dark:bg-[#111111] font-sans text-gray-900 dark:text-white selection:bg-red-500/30">
+      <div 
+        className="dashboard-theme flex min-h-screen bg-gray-50 dark:bg-[#111111] font-sans text-gray-900 dark:text-white"
+        style={{
+          '--theme-primary': activeTheme,
+          '--theme-primary-hover': themeHover,
+          '--theme-primary-light': themeLight,
+          '--theme-primary-20': themeLight20,
+          '--theme-primary-border': themeBorder,
+          '--theme-primary-shadow': themeShadow,
+        } as React.CSSProperties}
+      >
         
         {/* Mobile Header */}
         <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white dark:bg-[#1A1A1A]/80 backdrop-blur-md border-b border-gray-200 dark:border-[#2D2D2D] z-40 flex items-center justify-between px-4 shadow-sm">
@@ -120,19 +164,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {currentRestaurant?.logoUrl ? (
               <img src={currentRestaurant.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
             ) : (
-              <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shadow-lg shadow-red-500/20 shrink-0">
+              <div 
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shadow-lg shrink-0"
+                style={{
+                  background: `linear-gradient(135deg, ${activeTheme}, ${darkenColor(activeTheme, 20)})`,
+                  boxShadow: `0 6px 16px ${themeShadow}`
+                }}
+              >
                 {currentRestaurant?.name ? currentRestaurant.name.substring(0, 2).toUpperCase() : 'CC'}
               </div>
             )}
             <span className="font-condensed font-extrabold text-2xl tracking-tight text-gray-900 dark:text-white truncate max-w-[200px]">
-              {currentRestaurant?.name ? currentRestaurant.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
+              {currentRestaurant?.name ? currentRestaurant.name : <>Chop<span style={{ color: activeTheme }}>Chop</span></>}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <NotificationBell unreadCount={unreadCount} onRefresh={fetchUnreadCount} />
             <button 
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:bg-[#2D2D2D] transition-colors focus:outline-none focus:ring-2 focus:ring-[#E8181B]/50"
+              className="p-2 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:bg-[#2D2D2D] transition-colors focus:outline-none focus:ring-2"
+              style={{ '--tw-ring-color': activeTheme } as any}
             >
               {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -166,12 +217,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {currentRestaurant?.logoUrl ? (
                 <img src={currentRestaurant.logoUrl} alt="Logo" className="w-10 h-10 rounded-xl object-cover shrink-0 shadow-sm border border-gray-200 dark:border-[#2D2D2D]" />
               ) : (
-                <div className="w-10 h-10 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shrink-0 shadow-lg shadow-red-500/20">
+                <div 
+                  className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-black font-condensed text-lg shrink-0 shadow-lg"
+                  style={{
+                    background: `linear-gradient(135deg, ${activeTheme}, ${darkenColor(activeTheme, 20)})`,
+                    boxShadow: `0 6px 16px ${themeShadow}`
+                  }}
+                >
                   {currentRestaurant?.name ? currentRestaurant.name.substring(0, 2).toUpperCase() : 'CC'}
                 </div>
               )}
               <span className={`font-condensed font-extrabold text-xl tracking-tight whitespace-nowrap transition-opacity duration-200 truncate flex-1 text-left ${collapsed ? "lg:opacity-0 lg:w-0 lg:overflow-hidden" : "opacity-100"}`}>
-                {currentRestaurant?.name ? currentRestaurant.name : <>Chop<span className="text-[#E8181B]">Chop</span></>}
+                {currentRestaurant?.name ? currentRestaurant.name : <>Chop<span style={{ color: activeTheme }}>Chop</span></>}
               </span>
               {isManager && restaurants.length > 1 && !collapsed && (
                 <ChevronDown size={16} className={`shrink-0 text-gray-400 transition-transform ${switcherOpen ? 'rotate-180' : ''}`} />
@@ -188,12 +245,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     {r.logoUrl ? (
                       <img src={r.logoUrl} alt="" className="w-8 h-8 rounded-lg object-cover shrink-0" />
                     ) : (
-                      <div className="w-8 h-8 bg-gradient-to-br from-[#E8181B] to-[#FF6B35] rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0">
+                      <div 
+                        className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold shrink-0"
+                        style={{ background: `linear-gradient(135deg, ${activeTheme}, ${darkenColor(activeTheme, 20)})` }}
+                      >
                         {r.name.substring(0, 2).toUpperCase()}
                       </div>
                     )}
                     <span className="flex-1 truncate text-sm font-medium">{r.name}</span>
-                    {r.id === restaurantId && <Check size={16} className="text-[#E8181B] shrink-0" />}
+                    {r.id === restaurantId && <Check size={16} className="shrink-0" style={{ color: activeTheme }} />}
                   </button>
                 ))}
               </div>
@@ -212,12 +272,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   className={`
                     group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-all duration-200 font-medium text-[15px]
                     ${isActive 
-                      ? "bg-red-50 text-[#E8181B] shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] shadow-sm" 
-                      : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:bg-[#111111] hover:text-gray-900 dark:text-white"}
+                      ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] shadow-sm font-semibold" 
+                      : "text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-[#111111] hover:text-gray-900 dark:hover:text-white"}
                   `}
+                  style={isActive ? {
+                    backgroundColor: themeLight,
+                    color: activeTheme,
+                  } : undefined}
                 >
                   {isActive && (
-                    <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 bg-[#E8181B] rounded-r-md shadow-[0_0_8px_rgba(232,24,27,0.5)]" />
+                    <div 
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-md transition-all" 
+                      style={{ backgroundColor: activeTheme, boxShadow: `0 0 8px ${activeTheme}80` }}
+                    />
                   )}
                   <span className={`shrink-0 transition-transform duration-200 ${isActive ? "scale-110" : "group-hover:scale-110"}`}>
                     {item.icon}
@@ -244,7 +311,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <span className="group-hover:rotate-12 transition-transform relative">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 bg-[#E8181B] text-white text-[9px] font-bold min-w-[16px] h-[16px] rounded-full flex items-center justify-center px-0.5">
+                  <span 
+                    className="absolute -top-1.5 -right-1.5 text-white text-[9px] font-bold min-w-[16px] h-[16px] rounded-full flex items-center justify-center px-0.5"
+                    style={{ backgroundColor: activeTheme }}
+                  >
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -272,7 +342,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* Collapse button (Desktop only) */}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:flex absolute -right-4 top-24 w-8 h-8 rounded-full bg-white dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#2D2D2D] items-center justify-center text-gray-400 hover:text-[#E8181B] hover:border-[#E8181B] hover:shadow-md transition-all z-10"
+            className="hidden lg:flex absolute -right-4 top-24 w-8 h-8 rounded-full bg-white dark:bg-[#1A1A1A] border border-gray-200 dark:border-[#2D2D2D] items-center justify-center text-gray-400 hover:shadow-md transition-all z-10"
+            onMouseEnter={(e) => {
+              e.currentTarget.style.color = activeTheme;
+              e.currentTarget.style.borderColor = activeTheme;
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.color = "";
+              e.currentTarget.style.borderColor = "";
+            }}
           >
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>

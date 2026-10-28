@@ -453,3 +453,118 @@ body {
   margin: 1rem 0;
   opacity: 0.9;
 }
+
+/* =============================================
+   RESTAURANT DASHBOARD THEME ACCENT SYSTEM
+   Dynamically aligns all dashboard accents, buttons, tabs,
+   badges and focus states to the restaurant's chosen themeColor
+   ============================================= */
+
+.dashboard-theme {
+  --theme-primary: #E8181B;
+  --theme-primary-hover: color-mix(in srgb, var(--theme-primary) 85%, black);
+  --theme-primary-light: color-mix(in srgb, var(--theme-primary) 10%, transparent);
+  --theme-primary-light-20: color-mix(in srgb, var(--theme-primary) 20%, transparent);
+  --theme-primary-border: color-mix(in srgb, var(--theme-primary) 35%, transparent);
+  --theme-primary-shadow: color-mix(in srgb, var(--theme-primary) 35%, transparent);
+}
+
+.dashboard-theme ::selection {
+  background-color: var(--theme-primary-light-20) !important;
+  color: inherit;
+}
+
+/* Backgrounds using #E8181B or brand red */
+.dashboard-theme [class*="bg-[#E8181B]"],
+.dashboard-theme .bg-chopchop-red {
+  background-color: var(--theme-primary) !important;
+}
+
+/* Text using #E8181B or brand red */
+.dashboard-theme [class*="text-[#E8181B]"],
+.dashboard-theme .text-chopchop-red {
+  color: var(--theme-primary) !important;
+}
+
+/* Borders using #E8181B or brand red */
+.dashboard-theme [class*="border-[#E8181B]"],
+.dashboard-theme .border-chopchop-red {
+  border-color: var(--theme-primary) !important;
+}
+
+/* SVGs using text-[#E8181B] */
+.dashboard-theme svg[class*="text-[#E8181B]"] {
+  color: var(--theme-primary) !important;
+}
+
+/* Hover effects */
+.dashboard-theme [class*="hover:bg-[#E8181B]"]:hover {
+  background-color: var(--theme-primary) !important;
+}
+
+.dashboard-theme [class*="hover:text-[#E8181B]"]:hover {
+  color: var(--theme-primary) !important;
+}
+
+.dashboard-theme [class*="hover:border-[#E8181B]"]:hover {
+  border-color: var(--theme-primary) !important;
+}
+
+.dashboard-theme [class*="hover:bg-red-700"]:hover:not(.danger-btn):not([data-danger="true"]):not(.btn-danger) {
+  background-color: var(--theme-primary-hover) !important;
+}
+
+/* Dashboard Action Buttons (.btn-primary & .btn-secondary) */
+.dashboard-theme .btn-primary {
+  background: var(--theme-primary) !important;
+  box-shadow: 0 4px 14px var(--theme-primary-shadow) !important;
+}
+
+.dashboard-theme .btn-primary:hover:not(:disabled) {
+  background: var(--theme-primary-hover) !important;
+  box-shadow: 0 6px 20px var(--theme-primary-shadow) !important;
+}
+
+.dashboard-theme .btn-secondary {
+  color: var(--theme-primary) !important;
+  border-color: var(--theme-primary) !important;
+}
+
+.dashboard-theme .btn-secondary:hover:not(:disabled) {
+  background: var(--theme-primary) !important;
+  color: #FFFFFF !important;
+}
+
+/* Focus and active outlines/rings */
+.dashboard-theme [class*="focus:ring-[#E8181B]"]:focus,
+.dashboard-theme [class*="focus:ring-[#E8181B]/50"]:focus {
+  --tw-ring-color: var(--theme-primary) !important;
+}
+
+.dashboard-theme [class*="focus:border-[#E8181B]"]:focus,
+.dashboard-theme [class*="focus:border-red-500"]:focus {
+  border-color: var(--theme-primary) !important;
+}
+
+.dashboard-theme [class*="focus:ring-red-500/10"]:focus,
+.dashboard-theme [class*="focus:ring-red-500"]:focus {
+  --tw-ring-color: var(--theme-primary-shadow) !important;
+}
+
+/* Primary category / filter pills active state */
+.dashboard-theme .border-red-600.bg-red-600:not(.danger-btn) {
+  background-color: var(--theme-primary) !important;
+  border-color: var(--theme-primary) !important;
+}
+
+/* Primary action gradients (e.g. from-red-600 to-orange-500) */
+.dashboard-theme [class*="from-red-600"][class*="to-orange-500"]:not(.danger-btn),
+.dashboard-theme [class*="from-[#E8181B]"][class*="to-[#FF6B35]"] {
+  background-image: linear-gradient(135deg, var(--theme-primary), color-mix(in srgb, var(--theme-primary) 70%, #FF6B35 30%)) !important;
+}
+
+.dashboard-theme .shadow-red-500\/20,
+.dashboard-theme .shadow-red-500\/30,
+.dashboard-theme .shadow-red-500\/40 {
+  --tw-shadow-color: var(--theme-primary-shadow) !important;
+}
