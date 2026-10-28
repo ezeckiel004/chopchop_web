@@ -16,10 +16,26 @@ const ALLOWED_TAGS = [
 
 const ALLOWED_ATTR = ["href", "src", "alt", "class", "style", "target", "rel"];
 
+function decodeHtmlEntities(str: string): string {
+  if (!str) return "";
+  return str
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ");
+}
+
 function prepareHtmlContent(rawText: string): string {
   if (!rawText) return "";
-  const hasHtmlTags = /<[a-z][\s\S]*>/i.test(rawText);
-  return hasHtmlTags ? rawText : rawText.replace(/\n/g, "<br />");
+  let content = rawText;
+  // If the content is entity-encoded HTML like &lt;p&gt;...&lt;/p&gt;
+  if (/&lt;[a-z/][\s\S]*&gt;/i.test(content)) {
+    content = decodeHtmlEntities(content);
+  }
+  const hasHtmlTags = /<[a-z][\s\S]*>/i.test(content);
+  return hasHtmlTags ? content : content.replace(/\n/g, "<br />");
 }
 
 export default function SafeHtml({ html, className = "", tag: Tag = "div" }: SafeHtmlProps) {

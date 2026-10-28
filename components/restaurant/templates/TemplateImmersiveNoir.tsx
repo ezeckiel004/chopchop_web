@@ -19,6 +19,7 @@ import {
   getCleanSocialLinks,
   getReservationConfig,
   hasTextContent,
+  getPlainTextSnippet,
   getTemplateTranslations,
   translateDay,
   translatePaymentMethod,
@@ -499,28 +500,34 @@ export default function TemplateImmersiveNoir({
             <p className="mt-2 text-slate-500 dark:text-slate-400">{t.newsSubtitle}</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
-            {restaurant.posts.map((post: any) => (
-              <div key={post.id} className="rounded-3xl bg-white dark:bg-[#14181C] border border-slate-200/80 dark:border-white/10 overflow-hidden flex flex-col">
-                {post.coverUrl && (
-                  <div className="h-44 overflow-hidden">
-                    <img src={post.coverUrl} alt={post.title} className="w-full h-full object-cover" />
+            {restaurant.posts.map((post: any) => {
+              const postImage = post.imageUrl || post.coverUrl;
+              const snippet = getPlainTextSnippet(post.summary || post.content, 140);
+              return (
+                <div key={post.id} className="rounded-3xl bg-white dark:bg-[#14181C] border border-slate-200/80 dark:border-white/10 overflow-hidden flex flex-col">
+                  {postImage && (
+                    <div className="h-44 overflow-hidden">
+                      <img src={postImage} alt={post.title} className="w-full h-full object-cover" />
+                    </div>
+                  )}
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-display font-bold text-lg mb-2">{post.title}</h3>
+                      {snippet && (
+                        <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed mb-4">{snippet}</p>
+                      )}
+                    </div>
+                    <Link
+                      href={`/${slug}/posts/${post.slug || post.id}`}
+                      className="text-xs font-bold uppercase tracking-wider flex items-center gap-1"
+                      style={{ color: accent }}
+                    >
+                      {t.readArticle} <ArrowUpRight className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
-                )}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-display font-bold text-lg mb-2">{post.title}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-3 leading-relaxed mb-4">{post.summary || post.content}</p>
-                  </div>
-                  <Link
-                    href={`/${slug}/posts/${post.slug || post.id}`}
-                    className="text-xs font-bold uppercase tracking-wider flex items-center gap-1"
-                    style={{ color: accent }}
-                  >
-                    {t.readArticle} <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}

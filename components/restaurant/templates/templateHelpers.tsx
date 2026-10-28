@@ -709,6 +709,45 @@ export function hasTextContent(html?: string): boolean {
 }
 
 /**
+ * Strips HTML tags, decodes HTML entities (e.g. &nbsp;, &amp;, &lt;, &gt;, &#39;, &quot;),
+ * collapses whitespace, and returns a clean plain text excerpt of specified max length.
+ */
+export function getPlainTextSnippet(htmlOrText?: string, maxLen = 160): string {
+  if (!htmlOrText) return "";
+
+  // 1. Decode entities
+  let text = String(htmlOrText)
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
+    .replace(/&rsquo;/gi, "'")
+    .replace(/&lsquo;/gi, "'")
+    .replace(/&ldquo;/gi, '"')
+    .replace(/&rdquo;/gi, '"')
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCharCode(parseInt(dec, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+
+  // 2. Strip all HTML tags
+  text = text.replace(/<[^>]*>/g, " ");
+
+  // 3. Normalize whitespace
+  text = text.replace(/\s+/g, " ").trim();
+
+  // 4. Truncate cleanly
+  if (text.length <= maxLen) return text;
+
+  const truncated = text.slice(0, maxLen);
+  const lastSpace = truncated.lastIndexOf(" ");
+  if (lastSpace > maxLen * 0.7) {
+    return truncated.slice(0, lastSpace) + "...";
+  }
+  return truncated + "...";
+}
+
+/**
  * Crisp SVG brand icons
  */
 export function FacebookIcon({ className = "w-4 h-4" }: { className?: string }) {

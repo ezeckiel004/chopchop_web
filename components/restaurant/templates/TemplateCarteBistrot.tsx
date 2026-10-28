@@ -19,6 +19,7 @@ import {
   getCleanSocialLinks,
   getReservationConfig,
   hasTextContent,
+  getPlainTextSnippet,
   getTemplateTranslations,
   translateDay,
   translatePaymentMethod,
@@ -449,44 +450,50 @@ export default function TemplateCarteBistrot({
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
                   <span className="text-xs uppercase tracking-widest font-semibold opacity-60">Édition de saison</span>
-                  <h2 className="font-display text-4xl sm:text-5xl mt-1">La Gazette</h2>
+                  <h2 className="font-display text-4xl sm:text-5xl mt-1">{t.gazette}</h2>
                 </div>
-                <p className="text-sm opacity-70">Les actualités et suggestions du chef.</p>
+                <p className="text-sm opacity-70">{t.newsSubtitle}</p>
               </div>
               <div className="grid sm:grid-cols-2 gap-6">
-                {restaurant.posts.map((post: any) => (
-                  <article
-                    key={post.id}
-                    className="rounded-3xl border border-current/15 overflow-hidden flex flex-col bg-black/[0.02] dark:bg-white/[0.02] hover:border-current/30 transition group"
-                  >
-                    {post.coverUrl && (
-                      <div className="h-44 overflow-hidden bg-black/5 dark:bg-white/5">
-                        <img
-                          src={post.coverUrl}
-                          alt={post.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
+                {restaurant.posts.map((post: any) => {
+                  const postImage = post.imageUrl || post.coverUrl;
+                  const snippet = getPlainTextSnippet(post.summary || post.content, 140);
+                  return (
+                    <article
+                      key={post.id}
+                      className="rounded-3xl border border-current/15 overflow-hidden flex flex-col bg-black/[0.02] dark:bg-white/[0.02] hover:border-current/30 transition group"
+                    >
+                      {postImage && (
+                        <div className="h-44 overflow-hidden bg-black/5 dark:bg-white/5">
+                          <img
+                            src={postImage}
+                            alt={post.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                        </div>
+                      )}
+                      <div className="p-6 flex-1 flex flex-col justify-between">
+                        <div>
+                          <h3 className="font-display text-2xl leading-snug mb-2 group-hover:text-[var(--accent)] transition-colors">
+                            {post.title}
+                          </h3>
+                          {snippet && (
+                            <p className="text-sm opacity-75 line-clamp-3 leading-relaxed mb-4">
+                              {snippet}
+                            </p>
+                          )}
+                        </div>
+                        <Link
+                          href={`/${slug}/posts/${post.slug || post.id}`}
+                          className="text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 hover:underline"
+                          style={{ color: accent }}
+                        >
+                          {t.readArticle} <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
                       </div>
-                    )}
-                    <div className="p-6 flex-1 flex flex-col justify-between">
-                      <div>
-                        <h3 className="font-display text-2xl leading-snug mb-2 group-hover:text-[var(--accent)] transition-colors">
-                          {post.title}
-                        </h3>
-                        <p className="text-sm opacity-75 line-clamp-3 leading-relaxed mb-4">
-                          {post.summary || post.content}
-                        </p>
-                      </div>
-                      <Link
-                        href={`/${slug}/posts/${post.slug || post.id}`}
-                        className="text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 hover:underline"
-                        style={{ color: accent }}
-                      >
-                        Lire la suite <ArrowUpRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
               </div>
             </section>
           )}

@@ -19,6 +19,7 @@ import {
   getCleanSocialLinks,
   getReservationConfig,
   hasTextContent,
+  getPlainTextSnippet,
   getTemplateTranslations,
   translateDay,
   translatePaymentMethod,
@@ -471,38 +472,44 @@ export default function TemplatePopGourmand({
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {restaurant.posts.map((post: any) => (
-              <div
-                key={post.id}
-                className={`${pop} group rounded-3xl bg-white dark:bg-[#171917] overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-[7px_7px_0_0_var(--ink)] transition-all`}
-              >
-                {post.coverUrl && (
-                  <div className="h-48 border-b-2 border-[var(--ink)] overflow-hidden bg-neutral-200 dark:bg-neutral-800">
-                    <img
-                      src={post.coverUrl}
-                      alt={post.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+            {restaurant.posts.map((post: any) => {
+              const postImage = post.imageUrl || post.coverUrl;
+              const snippet = getPlainTextSnippet(post.summary || post.content, 140);
+              return (
+                <div
+                  key={post.id}
+                  className={`${pop} group rounded-3xl bg-white dark:bg-[#171917] overflow-hidden flex flex-col hover:-translate-y-1 hover:shadow-[7px_7px_0_0_var(--ink)] transition-all`}
+                >
+                  {postImage && (
+                    <div className="h-48 border-b-2 border-[var(--ink)] overflow-hidden bg-neutral-200 dark:bg-neutral-800">
+                      <img
+                        src={postImage}
+                        alt={post.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                  )}
+                  <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="font-display font-bold text-lg mb-2 leading-snug">{post.title}</h3>
+                      {snippet && (
+                        <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-3 leading-relaxed mb-4">
+                          {snippet}
+                        </p>
+                      )}
+                    </div>
+                    <Link
+                      href={`/${slug}/posts/${post.slug || post.id}`}
+                      className={`${popBtn} inline-flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-black`}
+                      style={{ backgroundColor: SUN }}
+                    >
+                      <span>{t.readArticle}</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </Link>
                   </div>
-                )}
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="font-display font-bold text-lg mb-2 leading-snug">{post.title}</h3>
-                    <p className="text-sm text-neutral-600 dark:text-neutral-400 line-clamp-3 leading-relaxed mb-4">
-                      {post.summary || post.content}
-                    </p>
-                  </div>
-                  <Link
-                    href={`/${slug}/posts/${post.slug || post.id}`}
-                    className={`${popBtn} inline-flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-black`}
-                    style={{ backgroundColor: SUN }}
-                  >
-                    <span>{t.readArticle}</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </Link>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
