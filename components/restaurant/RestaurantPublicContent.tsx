@@ -74,6 +74,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
   const themeColor = restaurant.settings?.themeColor || "#E8181B";
   const fontFamily = restaurant.settings?.fontFamily || "Inter";
   const socialLinks = restaurant.settings?.socialLinks || {};
+  const language = ((restaurant.settings?.language || socialLinks?.language || "fr").toLowerCase().startsWith("en") ? "en" : "fr") as "fr" | "en";
 
   // Template selection
   const templateId =
@@ -98,6 +99,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
     socialLinks,
     cartStore,
     cartCount,
+    language,
   };
 
   const fontObj = getFontById(fontFamily);
@@ -124,6 +126,7 @@ export default function RestaurantPublicContent({ slug }: { slug: string }) {
           product={selectedProduct}
           restaurant={restaurant}
           themeColor={themeColor}
+          language={language}
           onClose={() => setSelectedProduct(null)}
         />
       )}

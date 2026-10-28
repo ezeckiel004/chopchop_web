@@ -19,6 +19,9 @@ import {
   getCleanSocialLinks,
   getReservationConfig,
   hasTextContent,
+  getTemplateTranslations,
+  translateDay,
+  translatePaymentMethod,
   FacebookIcon,
   InstagramIcon,
   TwitterIcon,
@@ -52,7 +55,9 @@ export default function TemplatePopGourmand({
   socialLinks,
   cartStore,
   cartCount,
+  language = "fr",
 }: TemplateProps) {
+  const t = getTemplateTranslations(language);
   const fontObj = getFontById(fontFamily);
   const [searchQuery, setSearchQuery] = useState("");
   const accent = themeColor && themeColor !== "#E8181B" ? themeColor : "#15803D";
@@ -63,7 +68,7 @@ export default function TemplatePopGourmand({
   };
 
   const businessHours = getBusinessHours(restaurant.settings);
-  const openStatus = getOpenStatus(restaurant.settings);
+  const openStatus = getOpenStatus(restaurant.settings, language);
   const activePayments = getActivePaymentMethods(restaurant.settings);
   const cleanSocial = getCleanSocialLinks(restaurant.settings?.socialLinks, socialLinks);
   const reservationConfig = getReservationConfig(restaurant);
@@ -104,11 +109,11 @@ export default function TemplatePopGourmand({
               qty: 1,
             });
           }}
-          aria-label={`Ajouter ${product.name} au panier`}
+          aria-label={`${t.add} ${product.name}`}
           className={`${popBtn} h-11 ${full ? "w-full" : "px-5"} rounded-xl text-white text-sm font-bold flex items-center justify-center gap-2`}
           style={{ backgroundColor: accent }}
         >
-          <Plus className="w-4 h-4" /> Ajouter
+          <Plus className="w-4 h-4" /> {t.add}
         </button>
       );
     }
@@ -120,7 +125,7 @@ export default function TemplatePopGourmand({
       >
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty - 1)}
-          aria-label="Retirer un"
+          aria-label={t.removeOne}
           className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/25 cursor-pointer"
         >
           <Minus className="w-4 h-4" />
@@ -128,7 +133,7 @@ export default function TemplatePopGourmand({
         <span className="min-w-6 text-center tabular-nums">{cartItem.qty}</span>
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty + 1)}
-          aria-label="Ajouter un"
+          aria-label={t.addOne}
           className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/25 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -182,20 +187,20 @@ export default function TemplatePopGourmand({
 
           <div className="hidden md:flex items-center gap-2 text-sm font-bold">
             <button onClick={() => scrollTo("menu")} className="px-4 py-2 rounded-lg hover:bg-[#FFD84D] hover:text-black transition cursor-pointer">
-              Menu
+              {t.navMenu}
             </button>
             {reservationConfig.enabled && (
               <Link href={`/${slug}/reserver`} className="px-4 py-2 rounded-lg hover:bg-[#FFD84D] hover:text-black transition">
-                Réserver
+                {t.navReservation}
               </Link>
             )}
             {restaurant.posts && restaurant.posts.length > 0 && (
               <button onClick={() => scrollTo("actualites")} className="px-4 py-2 rounded-lg hover:bg-[#FFD84D] hover:text-black transition cursor-pointer">
-                Actualités
+                {t.newsTitle}
               </button>
             )}
             <button onClick={() => scrollTo("infos")} className="px-4 py-2 rounded-lg hover:bg-[#FFD84D] hover:text-black transition cursor-pointer">
-              Nous trouver
+              {t.findUs}
             </button>
           </div>
 
@@ -205,12 +210,12 @@ export default function TemplatePopGourmand({
             </div>
             <Link
               href={`/${slug}/panier`}
-              aria-label="Mon panier"
+              aria-label={t.myCart}
               className={`${popBtn} relative h-11 px-4 rounded-xl flex items-center gap-2 text-black font-bold text-sm`}
               style={{ backgroundColor: SUN }}
             >
               <ShoppingCart className="w-[18px] h-[18px]" />
-              <span className="hidden sm:inline">Panier</span>
+              <span className="hidden sm:inline">{t.cart}</span>
               {cartCount > 0 && (
                 <span className="min-w-6 h-6 px-1.5 rounded-full bg-black text-white text-xs flex items-center justify-center tabular-nums">
                   {cartCount}
@@ -231,8 +236,8 @@ export default function TemplatePopGourmand({
               >
                 <span className={`w-2.5 h-2.5 rounded-full ${openStatus.isOpen ? "bg-emerald-500" : "bg-neutral-400"}`} />
                 {openStatus.isOpen
-                  ? openStatus.todayHours ? `Ouvert, ${openStatus.todayHours}` : "Ouvert"
-                  : "Fermé"}
+                  ? openStatus.todayHours ? t.openStatus.openWithHours(openStatus.todayHours) : t.openStatus.open
+                  : t.openStatus.closed}
               </span>
               {restaurant.speciality && (
                 <span
@@ -252,7 +257,7 @@ export default function TemplatePopGourmand({
               {hasTextContent(restaurant.description) ? (
                 <SafeHtml html={restaurant.description} />
               ) : (
-                <p>Choisissez vos plats préférés et commandez en ligne, tout simplement.</p>
+                <p>{t.heroDefaultDescription}</p>
               )}
             </div>
 
@@ -262,14 +267,14 @@ export default function TemplatePopGourmand({
                 className={`${popBtn} h-14 px-8 rounded-2xl text-white font-bold text-base`}
                 style={{ backgroundColor: accent }}
               >
-                Commander
+                {t.orderNow}
               </button>
               {reservationConfig.enabled && (
                 <Link
                   href={`/${slug}/reserver`}
                   className={`${popBtn} h-14 px-8 rounded-2xl bg-white dark:bg-neutral-900 font-bold text-base flex items-center gap-2`}
                 >
-                  <CalendarDays className="w-5 h-5" /> Réserver une table
+                  <CalendarDays className="w-5 h-5" /> {t.bookATable}
                 </Link>
               )}
             </div>
@@ -316,9 +321,9 @@ export default function TemplatePopGourmand({
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-14 sm:pt-20 pb-16 sm:pb-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
-              <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight">Le menu</h2>
+              <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight">{t.menuTitle}</h2>
               <p className="mt-2 text-sm font-semibold text-neutral-600 dark:text-neutral-400">
-                {allProducts.length} plat{allProducts.length > 1 ? "s" : ""} disponible{allProducts.length > 1 ? "s" : ""}
+                {t.dishesCount(allProducts.length)}
               </p>
             </div>
 
@@ -327,7 +332,7 @@ export default function TemplatePopGourmand({
               <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" />
               <input
                 type="text"
-                placeholder="Rechercher un plat..."
+                placeholder={t.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={`${pop} w-full pl-10 pr-9 py-2.5 rounded-xl bg-[#F7F7F2] dark:bg-[#101110] text-sm font-semibold placeholder:text-neutral-400 focus:outline-none`}
@@ -347,7 +352,7 @@ export default function TemplatePopGourmand({
           {/* Catégories */}
           <div className="sticky top-[68px] z-20 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-white/95 dark:bg-[#171917]/95 backdrop-blur mb-8">
             <div className="flex gap-3 overflow-x-auto no-scrollbar py-1 pr-2" role="tablist" aria-label="Catégories">
-              {[{ id: "all", name: "Tout", count: allProducts.length }, ...(restaurant.categories || []).map((c: any) => ({ id: c.id, name: c.name, count: c.products.length }))].map((cat: any) => {
+              {[{ id: "all", name: t.allDishes, count: allProducts.length }, ...(restaurant.categories || []).map((c: any) => ({ id: c.id, name: c.name, count: c.products.length }))].map((cat: any) => {
                 const active = activeCategory === cat.id;
                 return (
                   <button
@@ -370,7 +375,7 @@ export default function TemplatePopGourmand({
 
           {filteredProducts.length === 0 ? (
             <div className={`${pop} rounded-3xl p-12 text-center font-semibold`}>
-              {searchQuery ? `Aucun plat ne correspond à "${searchQuery}".` : "Aucun plat dans cette catégorie pour le moment."}
+              {searchQuery ? t.noDishesFoundFor(searchQuery) : t.noDishesFound}
             </div>
           ) : (
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -410,7 +415,7 @@ export default function TemplatePopGourmand({
                   <div className="flex-1 flex flex-col p-5">
                     <h3 className="font-display font-bold text-lg leading-snug">{product.name}</h3>
                     <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                      {product.description || "Ingrédients frais et préparation soignée."}
+                      {product.description || t.defaultDishDescription}
                     </p>
                     <div className="mt-5 pt-1 mt-auto">
                       <Qty product={product} full />
@@ -432,20 +437,20 @@ export default function TemplatePopGourmand({
           >
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black text-white text-xs font-bold uppercase tracking-wider mb-3">
-                <CalendarDays className="w-3.5 h-3.5" /> Réservations ouvertes
+                <CalendarDays className="w-3.5 h-3.5" /> {t.openReservations}
               </div>
               <h2 className="font-display font-black text-3xl sm:text-5xl leading-tight">
-                Envie d'une table chez nous ?
+                {t.wantATable}
               </h2>
               <p className="mt-3 text-base font-semibold text-black/80">
-                Réservez votre table en quelques clics en ligne. Accueil soigné et table garantie à votre arrivée.
+                {t.wantATableDesc}
               </p>
             </div>
             <Link
               href={`/${slug}/reserver`}
               className={`${popBtn} shrink-0 h-16 px-8 rounded-2xl bg-black text-white font-display font-bold text-base flex items-center gap-3 hover:bg-neutral-900`}
             >
-              <CalendarDays className="w-5 h-5" /> Réserver ma table
+              <CalendarDays className="w-5 h-5" /> {t.bookMyTable}
             </Link>
           </div>
         </section>
@@ -457,12 +462,12 @@ export default function TemplatePopGourmand({
           <div className="flex flex-wrap items-end justify-between gap-3 mb-8">
             <div>
               <span className={`${pop} inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white dark:bg-neutral-900 mb-2`}>
-                La Gazette
+                {t.gazette}
               </span>
-              <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight">Actualités</h2>
+              <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight">{t.newsTitle}</h2>
             </div>
             <p className="text-sm font-semibold text-neutral-600 dark:text-neutral-400">
-              Les dernières nouvelles et suggestions de la maison
+              {t.newsSubtitle}
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -492,7 +497,7 @@ export default function TemplatePopGourmand({
                     className={`${popBtn} inline-flex items-center justify-between px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider text-black`}
                     style={{ backgroundColor: SUN }}
                   >
-                    <span>Lire l'article</span>
+                    <span>{t.readArticle}</span>
                     <ArrowUpRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -507,9 +512,9 @@ export default function TemplatePopGourmand({
         <section className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-16 sm:pt-24">
           <div className="mb-8">
             <span className={`${pop} inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-white dark:bg-neutral-900 mb-2`}>
-              Avis vérifiés
+              {t.verifiedFeedback}
             </span>
-            <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight">Ce que disent nos convives</h2>
+            <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight">{t.guestReviews}</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {restaurant.testimonials.map((t: any) => (
@@ -532,7 +537,7 @@ export default function TemplatePopGourmand({
                     {t.customerName}
                   </span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                    Client vérifié
+                    {t.verifiedCustomer}
                   </span>
                 </div>
               </div>
@@ -543,32 +548,32 @@ export default function TemplatePopGourmand({
 
       {/* Infos pratiques */}
       <section id="infos" className="max-w-[1240px] mx-auto px-4 sm:px-6 py-16 sm:py-24">
-        <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight mb-10">Nous trouver</h2>
+        <h2 className="font-display font-black text-3xl sm:text-5xl tracking-tight mb-10">{t.findUs}</h2>
 
         <div className="grid lg:grid-cols-2 gap-6">
           {/* Horaires */}
           <div className={`${pop} rounded-3xl p-6 sm:p-8 text-black`} style={{ backgroundColor: SUN }}>
             <div className="flex items-center justify-between mb-5">
               <h3 className="font-display font-bold text-xl flex items-center gap-2">
-                <Clock className="w-6 h-6" /> Horaires
+                <Clock className="w-6 h-6" /> {t.schedule}
               </h3>
               <span className="rounded-full bg-black text-white text-xs font-bold px-3 py-1">
-                {openStatus.isOpen ? "Ouvert" : "Fermé"}
+                {openStatus.isOpen ? t.openStatus.open : t.openStatus.closed}
               </span>
             </div>
             {businessHours.length > 0 ? (
               <div className="text-sm font-semibold divide-y-2 divide-black/15">
                 {businessHours.map((bh, idx) => (
                   <div key={idx} className="flex justify-between py-2.5">
-                    <span>{bh.day}</span>
+                    <span>{translateDay(bh.day, language)}</span>
                     <span className={bh.active ? "tabular-nums" : "italic opacity-60"}>
-                      {bh.active ? `${bh.open} - ${bh.close}` : "Fermé"}
+                      {bh.active ? `${bh.open} - ${bh.close}` : t.openStatus.closed}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm font-semibold">Ouvert aux heures habituelles de service.</p>
+              <p className="text-sm font-semibold">{t.usualHours}</p>
             )}
           </div>
 
@@ -594,8 +599,8 @@ export default function TemplatePopGourmand({
                 <MapPin className="w-5 h-5" />
               </span>
               <div>
-                <div className="font-display font-bold">Adresse</div>
-                <div className="text-sm mt-1 font-medium">{restaurant.address || "Adresse non renseignée"}</div>
+                <div className="font-display font-bold">{t.address}</div>
+                <div className="text-sm mt-1 font-medium">{restaurant.address || t.addressNotSpecified}</div>
                 {location && <div className="text-sm text-neutral-500">{location}</div>}
               </div>
             </div>
@@ -608,8 +613,8 @@ export default function TemplatePopGourmand({
                 <Phone className="w-5 h-5" />
               </span>
               <div>
-                <div className="font-display font-bold">Commandes et renseignements</div>
-                <div className="text-sm mt-1 font-medium">{rawPhone || "Non renseigné"}</div>
+                <div className="font-display font-bold">{t.ordersAndInquiries}</div>
+                <div className="text-sm mt-1 font-medium">{rawPhone || t.notSpecified}</div>
                 {restaurant.email && (
                   <div className="text-sm text-neutral-500 mt-0.5 flex items-center gap-1.5">
                     <Mail className="w-3.5 h-3.5" /> {restaurant.email}
@@ -659,18 +664,18 @@ export default function TemplatePopGourmand({
           {/* Paiement */}
           <div className={`${pop} rounded-3xl p-6 sm:p-8 text-white`} style={{ backgroundColor: accent }}>
             <h3 className="font-display font-bold text-xl flex items-center gap-2 mb-5">
-              <CreditCard className="w-6 h-6" /> Moyens de paiement
+              <CreditCard className="w-6 h-6" /> {t.acceptedPayments}
             </h3>
             <div className="flex flex-wrap gap-2.5">
               {activePayments.length > 0 ? (
                 activePayments.map((m, i) => (
                   <span key={i} className="rounded-full bg-white text-black border-2 border-black px-4 py-1.5 text-sm font-bold">
-                    {m}
+                    {translatePaymentMethod(m, language)}
                   </span>
                 ))
               ) : (
                 <span className="rounded-full bg-white text-black border-2 border-black px-4 py-1.5 text-sm font-bold">
-                  Mobile Money et espèces
+                  {t.defaultPayments}
                 </span>
               )}
             </div>
@@ -686,13 +691,13 @@ export default function TemplatePopGourmand({
               <img src={restaurant.logoUrl} alt="" className="h-10 w-10 rounded-xl object-cover bg-white border-2 border-black" />
             ) : null}
             <p>
-              &copy; {new Date().getFullYear()} {restaurant.name}. Propulsé par{" "}
+              &copy; {new Date().getFullYear()} {restaurant.name}. {t.poweredBy}{" "}
               <Link href="/" className="underline underline-offset-4">ChopChop</Link>
             </p>
           </div>
           <div className="flex items-center gap-5">
-            <Link href={`/${slug}/legal/mentions`} className="hover:underline underline-offset-4">Mentions légales</Link>
-            <Link href={`/${slug}/legal/privacy`} className="hover:underline underline-offset-4">Politique de confidentialité</Link>
+            <Link href={`/${slug}/legal/mentions`} className="hover:underline underline-offset-4">{t.legalMentions}</Link>
+            <Link href={`/${slug}/legal/privacy`} className="hover:underline underline-offset-4">{t.privacyPolicy}</Link>
           </div>
         </div>
       </footer>
@@ -701,7 +706,9 @@ export default function TemplatePopGourmand({
       {cleanPhone && (
         <a
           href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-            `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
+            language === "en"
+              ? `Hello *${restaurant.name}*, I'm browsing your menu on ChopChop.`
+              : `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
           )}`}
           target="_blank"
           rel="noopener noreferrer"

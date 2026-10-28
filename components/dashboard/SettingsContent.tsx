@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2, CalendarDays, MapPin, CheckCircle, LayoutTemplate, ExternalLink, Sparkles, Check } from "lucide-react";
+import { Save, Settings2, Link as LinkIcon, FileText, Palette, Type, Store, CreditCard, Clock, Trash2, CalendarDays, MapPin, CheckCircle, LayoutTemplate, ExternalLink, Sparkles, Check, Globe } from "lucide-react";
 import { api } from "@/lib/api";
 import dynamic from "next/dynamic";
 import { Upload } from "lucide-react";
@@ -28,6 +28,7 @@ export default function SettingsContent() {
     themeColor: "#E8181B",
     fontFamily: "Inter",
     template: "modern-bistro",
+    language: "fr",
     restaurantSlug: "",
     socialLinks: { facebook: "", instagram: "", twitter: "", tiktok: "" },
     legalMentions: "",
@@ -83,6 +84,7 @@ export default function SettingsContent() {
         themeColor: data.themeColor || "#E8181B",
         fontFamily: data.fontFamily || "Inter",
         template: data.template || data.socialLinks?.template || "modern-bistro",
+        language: data.language || data.socialLinks?.language || "fr",
         restaurantSlug: data.restaurant?.slug || "",
         socialLinks: data.socialLinks || { facebook: "", instagram: "", twitter: "", tiktok: "" },
         legalMentions: data.legalMentions || "",
@@ -103,6 +105,7 @@ export default function SettingsContent() {
     api.put('/manager/settings', {
       ...settings,
       template: settings.template || "modern-bistro",
+      language: settings.language || "fr",
       businessHours: hours,
       paymentMethods: paymentMethods
     })
@@ -245,6 +248,95 @@ export default function SettingsContent() {
                   label="Pays"
                 />
             </div>
+          </div>
+        </div>
+
+        {/* Langue du Restaurant / Internationalisation */}
+        <div className="bg-white dark:bg-[#1A1A1A] p-6 sm:p-8 rounded-3xl border border-gray-200 dark:border-[#2D2D2D]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                <Globe className="w-5 h-5 text-[#E8181B]" /> Langue d'Affichage du Restaurant (Internationalisation)
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 mt-1">
+                Choisissez la langue de votre restaurant. Tous les contenus de vos templates (navigation, boutons, filtres, panier, horaires, avis) s'adapteront automatiquement.
+              </p>
+            </div>
+            <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-red-50 dark:bg-red-950/40 text-[#E8181B] border border-red-200 dark:border-red-900 shrink-0">
+              Actif : {settings.language === "en" ? "🇬🇧 English" : "🇫🇷 Français"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              {
+                id: "fr",
+                flag: "🇫🇷",
+                name: "Français",
+                nativeName: "French",
+                desc: "Tous les éléments fixes du template, le panier, les horaires et les boutons s'affichent en français (Recommandé pour Bénin, Côte d'Ivoire, Sénégal...).",
+                badge: "Francophone",
+              },
+              {
+                id: "en",
+                flag: "🇬🇧",
+                name: "English",
+                nativeName: "Anglais",
+                desc: "All static template elements, cart, opening hours, buttons and reservation forms will display in English (Recommended for Ghana, Nigeria, international guests...).",
+                badge: "International / Anglophone",
+              },
+            ].map((lang) => {
+              const isSelected = (settings.language || "fr") === lang.id;
+              return (
+                <div
+                  key={lang.id}
+                  onClick={() => setSettings({ ...settings, language: lang.id })}
+                  className={`p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between ${
+                    isSelected
+                      ? "border-[#E8181B] bg-red-50/40 dark:bg-red-950/20 shadow-sm ring-2 ring-[#E8181B]/20"
+                      : "border-gray-200 dark:border-[#2D2D2D] hover:border-gray-300 dark:hover:border-gray-700 bg-gray-50/50 dark:bg-black/30"
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="text-2xl">{lang.flag}</span>
+                        <div>
+                          <div className="font-extrabold text-base text-gray-900 dark:text-white">
+                            {lang.name}
+                          </div>
+                          <div className="text-xs text-gray-500 dark:text-gray-400">
+                            {lang.nativeName}
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                          isSelected
+                            ? "border-[#E8181B] bg-[#E8181B] text-white"
+                            : "border-gray-300 dark:border-gray-600"
+                        }`}
+                      >
+                        {isSelected && <Check size={12} strokeWidth={3} />}
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-300 mt-2 leading-relaxed">
+                      {lang.desc}
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-gray-200/60 dark:border-gray-800 flex items-center justify-between">
+                    <span className="text-[11px] font-semibold text-gray-400 dark:text-gray-500">
+                      {lang.badge}
+                    </span>
+                    {isSelected && (
+                      <span className="text-xs font-bold text-[#E8181B] flex items-center gap-1">
+                        <Check size={14} /> Sélectionné
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

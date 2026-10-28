@@ -19,6 +19,9 @@ import {
   getCleanSocialLinks,
   getReservationConfig,
   hasTextContent,
+  getTemplateTranslations,
+  translateDay,
+  translatePaymentMethod,
   FacebookIcon,
   InstagramIcon,
   TwitterIcon,
@@ -55,7 +58,9 @@ export default function TemplateCarteBistrot({
   socialLinks,
   cartStore,
   cartCount,
+  language = "fr",
 }: TemplateProps) {
+  const t = getTemplateTranslations(language);
   const fontObj = getFontById(fontFamily);
   const [searchQuery, setSearchQuery] = useState("");
   const accent = themeColor && themeColor !== "#E8181B" ? themeColor : "#9F1D3F";
@@ -66,7 +71,7 @@ export default function TemplateCarteBistrot({
   };
 
   const businessHours = getBusinessHours(restaurant.settings);
-  const openStatus = getOpenStatus(restaurant.settings);
+  const openStatus = getOpenStatus(restaurant.settings, language);
   const activePayments = getActivePaymentMethods(restaurant.settings);
   const cleanSocial = getCleanSocialLinks(restaurant.settings?.socialLinks, socialLinks);
   const reservationConfig = getReservationConfig(restaurant);
@@ -91,7 +96,7 @@ export default function TemplateCarteBistrot({
       return [
         {
           id: "search",
-          name: `Recherche : "${searchQuery}"`,
+          name: t.searchResultsFor(searchQuery),
           products: matched,
         },
       ];
@@ -108,8 +113,8 @@ export default function TemplateCarteBistrot({
         id: String(activeCategory),
         name:
           activeCategory === "all"
-            ? "La carte"
-            : categories.find((c) => c.id === activeCategory)?.name || "La carte",
+            ? t.menuTitle
+            : categories.find((c) => c.id === activeCategory)?.name || t.menuTitle,
         products: displayedProducts,
       },
     ];
@@ -132,10 +137,10 @@ export default function TemplateCarteBistrot({
               qty: 1,
             });
           }}
-          aria-label={`Ajouter ${product.name} au panier`}
+          aria-label={`${t.add} ${product.name}`}
           className="h-9 px-4 rounded-full border border-[var(--accent)] text-sm font-medium flex items-center gap-1.5 hover:bg-[var(--accent)] hover:text-white transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
         >
-          <span className={`${ACCENT_TEXT} contents`}><Plus className="w-4 h-4" /></span> Ajouter
+          <span className={`${ACCENT_TEXT} contents`}><Plus className="w-4 h-4" /></span> {t.add}
         </button>
       );
     }
@@ -146,7 +151,7 @@ export default function TemplateCarteBistrot({
       >
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty - 1)}
-          aria-label="Retirer un"
+          aria-label={t.removeOne}
           className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 cursor-pointer"
         >
           <Minus className="w-4 h-4" />
@@ -154,7 +159,7 @@ export default function TemplateCarteBistrot({
         <span className="min-w-5 text-center tabular-nums">{cartItem.qty}</span>
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty + 1)}
-          aria-label="Ajouter un"
+          aria-label={t.addOne}
           className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -188,11 +193,11 @@ export default function TemplateCarteBistrot({
         </div>
         <Link
           href={`/${slug}/panier`}
-          aria-label="Mon panier"
+          aria-label={t.myCart}
           className="relative h-11 px-4 rounded-full bg-[var(--accent)] text-white shadow-lg flex items-center gap-2 text-sm font-semibold hover:brightness-110 transition"
         >
           <ShoppingCart className="w-[18px] h-[18px]" />
-          <span className="hidden sm:inline">Panier</span>
+          <span className="hidden sm:inline">{t.cart}</span>
           {cartCount > 0 && (
             <span className="min-w-6 h-6 px-1.5 rounded-full bg-white text-[var(--accent)] text-xs font-bold flex items-center justify-center tabular-nums">
               {cartCount}
@@ -247,8 +252,8 @@ export default function TemplateCarteBistrot({
               >
                 <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-neutral-400"}`} />
                 {openStatus.isOpen
-                  ? openStatus.todayHours ? `Ouvert, ${openStatus.todayHours}` : "Ouvert"
-                  : "Fermé"}
+                  ? openStatus.todayHours ? `${t.open}, ${openStatus.todayHours}` : t.open
+                  : t.closed}
               </div>
 
               <h1 className="font-display text-4xl sm:text-5xl lg:text-5xl xl:text-6xl leading-[1.05] break-words">
@@ -260,7 +265,7 @@ export default function TemplateCarteBistrot({
                 {hasTextContent(restaurant.description) ? (
                   <SafeHtml html={restaurant.description} />
                 ) : (
-                  <p>Parcourez la carte et commandez en ligne en quelques clics.</p>
+                  <p>{t.menuSubtitle}</p>
                 )}
               </div>
 
@@ -275,14 +280,14 @@ export default function TemplateCarteBistrot({
                   onClick={() => scrollTo("menu")}
                   className="h-11 px-6 rounded-full bg-white text-neutral-900 font-semibold text-sm hover:bg-white/90 transition cursor-pointer"
                 >
-                  Voir la carte
+                  {t.discoverMenu}
                 </button>
                 {reservationConfig.enabled && (
                   <Link
                     href={`/${slug}/reserver`}
                     className="h-11 px-5 rounded-full border border-white/40 hover:bg-white/15 backdrop-blur-md text-white font-semibold text-sm flex items-center gap-2 transition"
                   >
-                    <CalendarDays className="w-4 h-4" /> Réserver
+                    <CalendarDays className="w-4 h-4" /> {t.navReservation}
                   </Link>
                 )}
               </div>
@@ -296,9 +301,9 @@ export default function TemplateCarteBistrot({
           <section id="menu" className="px-5 sm:px-10 xl:px-16 pt-14 sm:pt-20 pb-12 max-w-4xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
               <div>
-                <h2 className="font-display text-4xl sm:text-5xl">La carte</h2>
+                <h2 className="font-display text-4xl sm:text-5xl">{t.menuTitle}</h2>
                 <p className="mt-2 text-sm opacity-70">
-                  {allProducts.length} plat{allProducts.length > 1 ? "s" : ""}. Touchez un plat pour le détail.
+                  {t.dishesCount(allProducts.length)}. {language === "en" ? "Tap a dish for details." : "Touchez un plat pour le détail."}
                 </p>
               </div>
 
@@ -307,7 +312,7 @@ export default function TemplateCarteBistrot({
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-50 pointer-events-none" />
                 <input
                   type="text"
-                  placeholder="Rechercher à la carte..."
+                  placeholder={t.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-9 py-2 rounded-full border border-current/20 bg-transparent text-sm font-medium placeholder:opacity-50 focus:outline-none focus:border-[var(--accent)]"
@@ -327,8 +332,8 @@ export default function TemplateCarteBistrot({
             {/* Catégories (si pas de recherche active) */}
             {!searchQuery && (
               <div className="sticky top-0 z-30 -mx-5 px-5 sm:-mx-10 sm:px-10 xl:-mx-16 xl:px-16 py-4 bg-[color-mix(in_srgb,var(--accent)_6%,white)]/90 dark:bg-[color-mix(in_srgb,var(--accent)_9%,#0B0B0C)]/90 backdrop-blur-md">
-                <div className="flex gap-2 overflow-x-auto pr-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Catégories">
-                  {[{ id: "all", name: "Tout" }, ...categories.map((c) => ({ id: c.id, name: c.name }))].map((cat) => {
+                <div className="flex gap-2 overflow-x-auto pr-16 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={t.allCategories}>
+                  {[{ id: "all", name: t.allCategories }, ...categories.map((c) => ({ id: c.id, name: c.name }))].map((cat) => {
                     const active = activeCategory === cat.id;
                     return (
                       <button
@@ -352,7 +357,7 @@ export default function TemplateCarteBistrot({
 
             {sections.every((s) => s.products.length === 0) ? (
               <div className="mt-8 rounded-2xl border border-dashed border-current/25 p-10 text-center text-sm opacity-70">
-                {searchQuery ? `Aucun plat ne correspond à "${searchQuery}".` : "Aucun plat dans cette catégorie pour le moment."}
+                {searchQuery ? t.noDishesFoundFor(searchQuery) : t.noDishesFoundDesc}
               </div>
             ) : (
               sections.map((section) => (
@@ -390,11 +395,11 @@ export default function TemplateCarteBistrot({
                             <h4 className="font-semibold text-base sm:text-lg leading-tight">{product.name}</h4>
                             <Leader />
                             <span className={`font-display text-base sm:text-lg whitespace-nowrap ${ACCENT_TEXT}`}>
-                              {formatPrice(product.basePrice)}
+                              {t.formatPrice(product.basePrice)}
                             </span>
                           </div>
                           <p className="mt-1 text-sm opacity-70 line-clamp-2 leading-relaxed">
-                            {product.description || "Ingrédients frais et préparation soignée."}
+                            {product.description || (language === "en" ? "Fresh ingredients and careful preparation." : "Ingrédients frais et préparation soignée.")}
                           </p>
                           <div className="mt-3">
                             <Qty product={product} />
@@ -419,20 +424,20 @@ export default function TemplateCarteBistrot({
               >
                 <div className="max-w-lg">
                   <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest opacity-80 mb-2">
-                    <CalendarDays className="w-3.5 h-3.5" /> Réservations de table
+                    <CalendarDays className="w-3.5 h-3.5" /> {t.reservationTitle}
                   </div>
                   <h3 className="font-display text-3xl sm:text-4xl leading-tight">
-                    Une table vous attend
+                    {language === "en" ? "A table is waiting for you" : "Une table vous attend"}
                   </h3>
                   <p className="mt-2 text-sm opacity-80 leading-relaxed">
-                    Pour un déjeuner d'affaires, un dîner intime ou une grande tablée, réservez votre table en quelques clics.
+                    {t.reservationSubtitle}
                   </p>
                 </div>
                 <Link
                   href={`/${slug}/reserver`}
                   className="shrink-0 h-12 px-8 rounded-full bg-[var(--accent)] text-white font-semibold text-sm hover:brightness-110 shadow-lg flex items-center gap-2 transition"
                 >
-                  <CalendarDays className="w-4 h-4" /> Réserver en ligne
+                  <CalendarDays className="w-4 h-4" /> {t.bookOnline}
                 </Link>
               </div>
             </section>
@@ -490,13 +495,13 @@ export default function TemplateCarteBistrot({
           {restaurant.testimonials && restaurant.testimonials.length > 0 && (
             <section className="px-5 sm:px-10 xl:px-16 py-14 sm:py-20 border-t border-current/10 max-w-4xl">
               <div className="mb-8">
-                <span className="text-xs uppercase tracking-widest font-semibold opacity-60">Livre d'or</span>
-                <h2 className="font-display text-4xl sm:text-5xl mt-1">Les mots de nos convives</h2>
+                <span className="text-xs uppercase tracking-widest font-semibold opacity-60">{t.customerReviews}</span>
+                <h2 className="font-display text-4xl sm:text-5xl mt-1">{t.reviewsTitle}</h2>
               </div>
               <div className="grid sm:grid-cols-2 gap-6">
-                {restaurant.testimonials.map((t: any) => (
+                {restaurant.testimonials.map((test: any) => (
                   <blockquote
-                    key={t.id}
+                    key={test.id}
                     className="rounded-3xl border border-current/15 p-6 sm:p-7 flex flex-col justify-between bg-black/[0.02] dark:bg-white/[0.02]"
                   >
                     <div>
@@ -506,12 +511,12 @@ export default function TemplateCarteBistrot({
                         ))}
                       </div>
                       <p className="font-display text-lg sm:text-xl italic leading-relaxed opacity-90 mb-5">
-                        « {t.comment} »
+                        « {test.comment} »
                       </p>
                     </div>
                     <footer className="pt-3 border-t border-current/10 flex items-center justify-between text-xs opacity-75">
-                      <span className="font-semibold uppercase tracking-wider">{t.customerName}</span>
-                      <span className="italic">Client vérifié</span>
+                      <span className="font-semibold uppercase tracking-wider">{test.customerName}</span>
+                      <span className="italic">{t.verifiedFeedback}</span>
                     </footer>
                   </blockquote>
                 ))}
@@ -521,7 +526,7 @@ export default function TemplateCarteBistrot({
 
           {/* Infos pratiques */}
           <section id="infos" className="px-5 sm:px-10 xl:px-16 py-14 sm:py-20 border-t border-current/10 max-w-4xl">
-            <h2 className="font-display text-4xl sm:text-5xl mb-10">Nous trouver</h2>
+            <h2 className="font-display text-4xl sm:text-5xl mb-10">{t.findUs}</h2>
 
             <div className="rounded-3xl overflow-hidden relative min-h-[320px] bg-black/5 dark:bg-white/5 shadow-sm">
               <RestaurantLocationMap
@@ -538,22 +543,22 @@ export default function TemplateCarteBistrot({
               {/* Horaires */}
               <div>
                 <h3 className="font-display text-2xl mb-4 flex items-center gap-2">
-                  <Clock className={`w-5 h-5 ${ACCENT_TEXT}`} /> Horaires
+                  <Clock className={`w-5 h-5 ${ACCENT_TEXT}`} /> {t.openingHours}
                 </h3>
                 {businessHours.length > 0 ? (
                   <ul className="text-sm space-y-2.5">
                     {businessHours.map((bh, idx) => (
                       <li key={idx} className="flex items-end gap-2">
-                        <span>{bh.day}</span>
+                        <span>{translateDay(bh.day, language)}</span>
                         <Leader />
                         <span className={bh.active ? "font-semibold tabular-nums" : "italic opacity-50"}>
-                          {bh.active ? `${bh.open} - ${bh.close}` : "Fermé"}
+                          {bh.active ? `${bh.open} - ${bh.close}` : t.closed}
                         </span>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm opacity-70">Ouvert aux heures habituelles de service.</p>
+                  <p className="text-sm opacity-70">{language === "en" ? "Open during regular service hours." : "Ouvert aux heures habituelles de service."}</p>
                 )}
               </div>
 
@@ -561,18 +566,18 @@ export default function TemplateCarteBistrot({
                 {/* Adresse */}
                 <div>
                   <h3 className="font-display text-2xl mb-3 flex items-center gap-2">
-                    <MapPin className={`w-5 h-5 ${ACCENT_TEXT}`} /> Adresse
+                    <MapPin className={`w-5 h-5 ${ACCENT_TEXT}`} /> {t.address}
                   </h3>
-                  <p className="text-sm font-medium">{restaurant.address || "Adresse non renseignée"}</p>
+                  <p className="text-sm font-medium">{restaurant.address || (language === "en" ? "Address not specified" : "Adresse non renseignée")}</p>
                   {location && <p className="text-sm opacity-70">{location}</p>}
                 </div>
 
                 {/* Contact */}
                 <div>
                   <h3 className="font-display text-2xl mb-3 flex items-center gap-2">
-                    <Phone className={`w-5 h-5 ${ACCENT_TEXT}`} /> Contact
+                    <Phone className={`w-5 h-5 ${ACCENT_TEXT}`} /> {t.contactUs}
                   </h3>
-                  <p className="text-sm font-medium">{rawPhone || "Non renseigné"}</p>
+                  <p className="text-sm font-medium">{rawPhone || (language === "en" ? "Not specified" : "Non renseigné")}</p>
                   {restaurant.email && (
                     <p className="text-sm opacity-70 mt-0.5 flex items-center gap-1.5">
                       <Mail className="w-3.5 h-3.5" /> {restaurant.email}
@@ -583,17 +588,17 @@ export default function TemplateCarteBistrot({
                 {/* Paiement */}
                 <div>
                   <h3 className="font-display text-2xl mb-3 flex items-center gap-2">
-                    <CreditCard className={`w-5 h-5 ${ACCENT_TEXT}`} /> Paiement
+                    <CreditCard className={`w-5 h-5 ${ACCENT_TEXT}`} /> {t.acceptedPayments}
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {activePayments.length > 0 ? (
                       activePayments.map((m, i) => (
                         <span key={i} className="px-3.5 py-1 rounded-full border border-current/20 text-sm">
-                          {m}
+                          {translatePaymentMethod(m, language)}
                         </span>
                       ))
                     ) : (
-                      <span className="text-sm opacity-70">Mobile Money et espèces</span>
+                      <span className="text-sm opacity-70">{language === "en" ? "Mobile Money and cash" : "Mobile Money et espèces"}</span>
                     )}
                   </div>
                 </div>
@@ -642,12 +647,12 @@ export default function TemplateCarteBistrot({
           {/* Footer */}
           <footer className="px-5 sm:px-10 xl:px-16 py-10 border-t border-current/10 text-xs opacity-80">
             <p className="mb-3">
-              &copy; {new Date().getFullYear()} {restaurant.name}. Propulsé par{" "}
+              &copy; {new Date().getFullYear()} {restaurant.name}. {t.poweredBy}{" "}
               <Link href="/" className="font-semibold hover:underline">ChopChop</Link>
             </p>
             <div className="flex flex-wrap items-center gap-5">
-              <Link href={`/${slug}/legal/mentions`} className="hover:underline">Mentions légales</Link>
-              <Link href={`/${slug}/legal/privacy`} className="hover:underline">Politique de confidentialité</Link>
+              <Link href={`/${slug}/legal/mentions`} className="hover:underline">{t.legalMentions}</Link>
+              <Link href={`/${slug}/legal/privacy`} className="hover:underline">{t.privacyPolicy}</Link>
             </div>
           </footer>
         </main>
@@ -657,11 +662,13 @@ export default function TemplateCarteBistrot({
       {cleanPhone && (
         <a
           href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-            `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
+            language === "en"
+              ? `Hello *${restaurant.name}*, I'm browsing your menu on ChopChop.`
+              : `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
           )}`}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Écrire sur WhatsApp"
+          aria-label={t.orderOnWhatsapp}
           className="fixed bottom-5 right-5 z-40 flex items-center gap-2 bg-[#25D366] text-white h-12 px-4 rounded-full shadow-xl hover:scale-105 transition text-sm font-semibold"
         >
           <MessageCircle size={19} className="fill-white" />

@@ -19,6 +19,9 @@ import {
   getCleanSocialLinks,
   getReservationConfig,
   hasTextContent,
+  getTemplateTranslations,
+  translateDay,
+  translatePaymentMethod,
   FacebookIcon,
   InstagramIcon,
   TwitterIcon
@@ -56,7 +59,9 @@ export default function TemplateZenMinimal({
   socialLinks,
   cartStore,
   cartCount,
+  language = "fr",
 }: TemplateProps) {
+  const t = getTemplateTranslations(language);
   const fontObj = getFontById(fontFamily);
   const [menuOpen, setMenuOpen] = useState(false);
   const accent = themeColor && themeColor !== "#E8181B" ? themeColor : "#5E7153";
@@ -69,7 +74,7 @@ export default function TemplateZenMinimal({
 
   // Données réelles du restaurant
   const businessHours = getBusinessHours(restaurant.settings);
-  const openStatus = getOpenStatus(restaurant.settings);
+  const openStatus = getOpenStatus(restaurant.settings, language);
   const activePayments = getActivePaymentMethods(restaurant.settings);
   const cleanSocial = getCleanSocialLinks(restaurant.settings?.socialLinks, socialLinks);
   const reservationConfig = getReservationConfig(restaurant);
@@ -90,9 +95,9 @@ export default function TemplateZenMinimal({
       )}`;
 
   const navLinks: { id: string; label: string }[] = [
-    { id: "accueil", label: "Maison" },
-    { id: "menu", label: "La Carte" },
-    { id: "contact", label: "Lieu & Horaires" },
+    { id: "accueil", label: t.navHome },
+    { id: "menu", label: t.navMenu },
+    { id: "contact", label: t.locationAndHours },
   ];
 
   const Qty = ({ product, size = "sm" }: { product: any; size?: "sm" | "lg" }) => {
@@ -113,10 +118,10 @@ export default function TemplateZenMinimal({
               qty: 1,
             });
           }}
-          aria-label={`Ajouter ${product.name} au panier`}
+          aria-label={`${t.add} ${product.name}`}
           className={`${h} px-4 rounded-full text-xs font-medium bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-900 dark:text-white transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]`}
         >
-          <Plus className="w-3.5 h-3.5" /> Choisir
+          <Plus className="w-3.5 h-3.5" /> {t.choose}
         </button>
       );
     }
@@ -127,7 +132,7 @@ export default function TemplateZenMinimal({
       >
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty - 1)}
-          aria-label={`Retirer un ${product.name}`}
+          aria-label={`${t.removeOne} ${product.name}`}
           className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 dark:hover:bg-black/10 cursor-pointer"
         >
           <Minus className="w-3.5 h-3.5" />
@@ -135,7 +140,7 @@ export default function TemplateZenMinimal({
         <span className="min-w-4 text-center tabular-nums">{cartItem.qty}</span>
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty + 1)}
-          aria-label={`Ajouter un ${product.name}`}
+          aria-label={`${t.addOne} ${product.name}`}
           className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 dark:hover:bg-black/10 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -155,7 +160,7 @@ export default function TemplateZenMinimal({
     "w-9 h-9 rounded-full bg-stone-100 dark:bg-stone-800 flex items-center justify-center text-stone-700 dark:text-stone-300 hover:scale-105 transition-all cursor-pointer";
 
   const categoryTabs = [
-    { id: "all", name: "Toute la carte", count: allProducts.length },
+    { id: "all", name: t.allDishes, count: allProducts.length },
     ...(restaurant.categories || []).map((c: any) => ({ id: c.id, name: c.name, count: c.products?.length ?? 0 })),
   ];
 
@@ -225,7 +230,7 @@ export default function TemplateZenMinimal({
             ))}
             {reservationConfig.enabled && (
               <Link href={`/${slug}/reserver`} className={`${linkHover} transition-colors`}>
-                Réservation
+                {t.navReservation}
               </Link>
             )}
             {navLinks.slice(2).map((l) => (
@@ -242,7 +247,7 @@ export default function TemplateZenMinimal({
             <Link
               href={`/${slug}/panier`}
               className={`relative flex items-center p-2.5 rounded-full transition-all hover:scale-105 ${iconBtn}`}
-              aria-label={`Mon panier${cartCount > 0 ? `, ${cartCount} article${cartCount > 1 ? "s" : ""}` : ""}`}
+              aria-label={`${t.myCart}${cartCount > 0 ? `, ${t.articlesCount(cartCount)}` : ""}`}
             >
               <ShoppingCart className="w-5 h-5" />
               {cartCount > 0 && (
@@ -284,7 +289,7 @@ export default function TemplateZenMinimal({
                   onClick={() => setMenuOpen(false)}
                   className="block px-4 py-3 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800"
                 >
-                  Réservation
+                  {t.navReservation}
                 </Link>
               )}
             </div>
@@ -331,7 +336,7 @@ export default function TemplateZenMinimal({
 
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white/90 text-xs font-medium tracking-wide mb-6">
             <Leaf className="w-3.5 h-3.5 text-white" />
-            {restaurant.speciality || "Artisanal & Naturel"}
+            {restaurant.speciality || (language === "en" ? "Artisanal & Natural" : "Artisanal & Naturel")}
           </div>
 
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-light tracking-tight mb-6 leading-tight break-words drop-shadow-sm">
@@ -342,7 +347,7 @@ export default function TemplateZenMinimal({
             {hasTextContent(restaurant.description) ? (
               <SafeHtml html={restaurant.description} />
             ) : (
-              <p>Bienvenue chez {restaurant.name}. Découvrez une carte soignée et commandez facilement en ligne.</p>
+              <p>{t.heroDefaultDescription}</p>
             )}
           </div>
 
@@ -352,14 +357,14 @@ export default function TemplateZenMinimal({
               className="px-7 py-3.5 rounded-full text-white font-medium text-sm shadow-lg ring-1 ring-white/25 hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
               style={{ backgroundColor: accent }}
             >
-              Découvrir la carte <ArrowRight className="w-4 h-4" />
+              {t.discoverMenu} <ArrowRight className="w-4 h-4" />
             </button>
             {reservationConfig.enabled && (
               <Link
                 href={`/${slug}/reserver`}
                 className="px-7 py-3.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-medium text-sm transition-all"
               >
-                Réserver une table
+                {t.bookATable}
               </Link>
             )}
           </div>
@@ -376,7 +381,7 @@ export default function TemplateZenMinimal({
           <div className="flex items-center gap-2 backdrop-blur-md bg-black/40 text-white border border-white/15 px-4 py-2 rounded-2xl shadow-lg text-xs">
             <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-stone-400"}`} />
             <span className="font-light tracking-wide">
-              {openStatus.isOpen ? (openStatus.todayHours ? `Ouvert · ${openStatus.todayHours}` : "Ouvert") : "Fermé"}
+              {openStatus.isOpen ? (openStatus.todayHours ? t.openStatus.openWithHours(openStatus.todayHours) : t.openStatus.open) : t.openStatus.closed}
             </span>
           </div>
         </div>
@@ -386,11 +391,11 @@ export default function TemplateZenMinimal({
       <section id="menu" className="pt-20 pb-24 bg-stone-50/60 dark:bg-[#161719] border-y border-stone-200/50 dark:border-stone-800/80">
         <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6">
           <div className="text-center mb-10">
-            <h2 className="text-3xl sm:text-4xl font-normal text-stone-900 dark:text-white mb-2">Notre Carte</h2>
+            <h2 className="text-3xl sm:text-4xl font-normal text-stone-900 dark:text-white mb-2">{t.menuTitle}</h2>
             <p className="text-stone-500 dark:text-stone-400 text-sm">
               {openStatus.isOpen
-                ? `Ouvert aujourd'hui${openStatus.todayHours ? ` (${openStatus.todayHours})` : ""}`
-                : "Fermé actuellement"}
+                ? (openStatus.todayHours ? t.openStatus.openWithHours(openStatus.todayHours) : t.openStatus.open)
+                : t.openStatus.closed}
             </p>
           </div>
         </div>
@@ -427,7 +432,7 @@ export default function TemplateZenMinimal({
         <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6">
           {displayedProducts.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 p-12 text-center text-sm text-stone-500">
-              Aucun plat dans cette catégorie pour le moment.
+              {t.noDishesFound}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -468,7 +473,7 @@ export default function TemplateZenMinimal({
                       </button>
                     </h3>
                     <p className="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 leading-relaxed mb-4">
-                      {product.description || "Ingrédients frais et préparation soignée."}
+                      {product.description || t.defaultDishDescription}
                     </p>
                   </div>
 
@@ -490,13 +495,13 @@ export default function TemplateZenMinimal({
         <div className="w-full max-w-[1200px] mx-auto px-5 sm:px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div>
-              <h2 className="text-3xl font-light text-stone-900 dark:text-white mb-6">Horaires & Emplacement</h2>
+              <h2 className="text-3xl font-light text-stone-900 dark:text-white mb-6">{t.locationAndHours}</h2>
               <div className="space-y-6 text-sm text-stone-600 dark:text-stone-300">
                 {/* Adresse */}
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-medium text-stone-900 dark:text-white">{restaurant.address || "Adresse non renseignée"}</div>
+                    <div className="font-medium text-stone-900 dark:text-white">{restaurant.address || t.addressNotSpecified}</div>
                     {location && <div className="text-xs text-stone-500 dark:text-stone-400">{location}</div>}
                     <a
                       href={mapsUrl}
@@ -505,7 +510,7 @@ export default function TemplateZenMinimal({
                       className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium hover:underline underline-offset-4"
                       style={{ color: accent }}
                     >
-                      <Navigation className="w-3.5 h-3.5" /> Itinéraire
+                      <Navigation className="w-3.5 h-3.5" /> {t.directions}
                     </a>
                   </div>
                 </div>
@@ -515,14 +520,14 @@ export default function TemplateZenMinimal({
                   <Clock className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-2">
-                      <div className="font-medium text-stone-900 dark:text-white">Planning d'ouverture</div>
+                      <div className="font-medium text-stone-900 dark:text-white">{t.openingHours}</div>
                       <span
                         className={`text-xs px-2 py-0.5 rounded-full ${openStatus.isOpen
                           ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                           : "bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300"
                           }`}
                       >
-                        {openStatus.isOpen ? "Ouvert" : "Fermé"}
+                        {openStatus.isOpen ? t.openStatus.open : t.openStatus.closed}
                       </span>
                     </div>
 
@@ -530,15 +535,15 @@ export default function TemplateZenMinimal({
                       <div className="bg-stone-50 dark:bg-stone-900/60 rounded-xl p-3 border border-stone-200/50 dark:border-stone-800 space-y-1 text-xs">
                         {businessHours.map((bh, idx) => (
                           <div key={idx} className="flex justify-between py-1 border-b border-stone-200/40 dark:border-stone-800 last:border-none">
-                            <span className="text-stone-700 dark:text-stone-300">{bh.day}</span>
+                            <span className="text-stone-700 dark:text-stone-300">{translateDay(bh.day, language)}</span>
                             <span className={bh.active ? "text-stone-950 dark:text-white font-medium tabular-nums" : "text-stone-400 italic"}>
-                              {bh.active ? `${bh.open} - ${bh.close}` : "Fermé"}
+                              {bh.active ? `${bh.open} - ${bh.close}` : t.openStatus.closed}
                             </span>
                           </div>
                         ))}
                       </div>
                     ) : (
-                      <div className="text-xs text-stone-500">Ouvert aux heures habituelles de service.</div>
+                      <div className="text-xs text-stone-500">{t.usualHours}</div>
                     )}
                   </div>
                 </div>
@@ -547,16 +552,16 @@ export default function TemplateZenMinimal({
                 <div className="flex items-start gap-3">
                   <CreditCard className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-medium text-stone-900 dark:text-white mb-1.5">Moyens de paiement acceptés</div>
+                    <div className="font-medium text-stone-900 dark:text-white mb-1.5">{t.acceptedPayments}</div>
                     <div className="flex flex-wrap gap-1.5">
                       {activePayments.length > 0 ? (
                         activePayments.map((method, idx) => (
                           <span key={idx} className="px-2.5 py-0.5 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs">
-                            {method}
+                            {translatePaymentMethod(method, language)}
                           </span>
                         ))
                       ) : (
-                        <span className="text-xs text-stone-500">Mobile Money & Espèces</span>
+                        <span className="text-xs text-stone-500">{t.defaultPayments}</span>
                       )}
                     </div>
                   </div>
@@ -566,13 +571,13 @@ export default function TemplateZenMinimal({
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-stone-400 mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-medium text-stone-900 dark:text-white">Renseignements & Commandes</div>
+                    <div className="font-medium text-stone-900 dark:text-white">{t.ordersAndInquiries}</div>
                     {rawPhone ? (
                       <a href={`tel:${rawPhone.replace(/\s/g, "")}`} className="text-xs text-stone-500 dark:text-stone-400 hover:underline underline-offset-4">
                         {rawPhone}
                       </a>
                     ) : (
-                      <div className="text-xs text-stone-500">Non renseigné</div>
+                      <div className="text-xs text-stone-500">{t.notSpecified}</div>
                     )}
                     {restaurant.email && (
                       <a href={`mailto:${restaurant.email}`} className="text-xs text-stone-500 dark:text-stone-400 mt-0.5 flex items-center gap-1 hover:underline underline-offset-4">
@@ -585,7 +590,7 @@ export default function TemplateZenMinimal({
                 {/* Réseaux */}
                 {(cleanSocial.facebook || cleanSocial.instagram || cleanSocial.twitter || cleanSocial.tiktok) && (
                   <div className="pt-2 flex items-center gap-3">
-                    <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">Suivez-nous :</span>
+                    <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">{t.followUs} :</span>
                     {cleanSocial.facebook && (
                       <a
                         href={cleanSocial.facebook.startsWith("http") ? cleanSocial.facebook : `https://${cleanSocial.facebook}`}
@@ -641,16 +646,16 @@ export default function TemplateZenMinimal({
       {/* Footer */}
       <footer className={`py-12 border-t border-stone-200/60 dark:border-stone-800 text-center text-xs text-stone-500 dark:text-stone-400 ${cartCount > 0 ? "pb-28 md:pb-12" : ""}`}>
         <p className="mb-3">
-          &copy; {new Date().getFullYear()} {restaurant.name} &bull; Propulsé par{" "}
+          &copy; {new Date().getFullYear()} {restaurant.name} &bull; {t.poweredBy}{" "}
           <Link href="/" className="text-stone-800 dark:text-stone-200 hover:underline">ChopChop</Link>
         </p>
         <div className="max-w-md mx-auto px-5 pt-3 border-t border-stone-200/40 dark:border-stone-800/40 flex items-center justify-center gap-6 text-[11px]">
           <Link href={`/${slug}/legal/mentions`} className="hover:text-stone-900 dark:hover:text-white transition-colors">
-            Mentions Légales
+            {t.legalMentions}
           </Link>
           <span aria-hidden>&bull;</span>
           <Link href={`/${slug}/legal/privacy`} className="hover:text-stone-900 dark:hover:text-white transition-colors">
-            Politique de Confidentialité
+            {t.privacyPolicy}
           </Link>
         </div>
       </footer>
@@ -665,10 +670,10 @@ export default function TemplateZenMinimal({
           >
             <span className="flex items-center gap-2 text-sm font-medium">
               <ShoppingCart className="w-4 h-4" />
-              {cartCount} article{cartCount > 1 ? "s" : ""}
+              {t.articlesCount(cartCount)}
             </span>
             <span className="rounded-full bg-white/20 px-4 py-2 text-sm font-semibold tabular-nums">
-              Voir le panier · {formatPrice(cartTotal)}
+              {t.viewCart} · {formatPrice(cartTotal)}
             </span>
           </Link>
         </div>
@@ -697,7 +702,7 @@ export default function TemplateZenMinimal({
               )}
               <button
                 onClick={() => setSelectedProduct(null)}
-                aria-label="Fermer"
+                aria-label={t.productDrawer.close}
                 className="absolute top-3 right-3 h-10 w-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center backdrop-blur-md cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -711,7 +716,7 @@ export default function TemplateZenMinimal({
                 </span>
               </div>
               <p className="mt-3 text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-                {selectedProduct.description || "Ingrédients frais et préparation soignée."}
+                {selectedProduct.description || t.defaultDishDescription}
               </p>
               <div className="mt-6 flex justify-end">
                 <Qty product={selectedProduct} size="lg" />
@@ -725,7 +730,9 @@ export default function TemplateZenMinimal({
       {cleanPhone && (
         <a
           href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-            `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
+            language === "en"
+              ? `Hello *${restaurant.name}*, I'm browsing your menu on ChopChop.`
+              : `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
           )}`}
           target="_blank"
           rel="noopener noreferrer"

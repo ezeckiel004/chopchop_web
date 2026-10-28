@@ -19,6 +19,9 @@ import {
   getCleanSocialLinks,
   getReservationConfig,
   hasTextContent,
+  getTemplateTranslations,
+  translateDay,
+  translatePaymentMethod,
   FacebookIcon,
   InstagramIcon,
   TwitterIcon,
@@ -51,7 +54,9 @@ export default function TemplateImmersiveNoir({
   socialLinks,
   cartStore,
   cartCount,
+  language = "fr",
 }: TemplateProps) {
+  const t = getTemplateTranslations(language);
   const fontObj = getFontById(fontFamily);
   const [searchQuery, setSearchQuery] = useState("");
   const [bookingGuests, setBookingGuests] = useState("2");
@@ -66,7 +71,7 @@ export default function TemplateImmersiveNoir({
   };
 
   const businessHours = getBusinessHours(restaurant.settings);
-  const openStatus = getOpenStatus(restaurant.settings);
+  const openStatus = getOpenStatus(restaurant.settings, language);
   const activePayments = getActivePaymentMethods(restaurant.settings);
   const cleanSocial = getCleanSocialLinks(restaurant.settings?.socialLinks, socialLinks);
   const reservationConfig = getReservationConfig(restaurant);
@@ -102,11 +107,11 @@ export default function TemplateImmersiveNoir({
               qty: 1,
             });
           }}
-          aria-label={`Ajouter ${product.name} au panier`}
+          aria-label={`${t.add} ${product.name}`}
           className="h-9 px-4 rounded-full text-white text-xs font-semibold flex items-center gap-1.5 hover:brightness-110 active:scale-95 transition cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ backgroundColor: accent, outlineColor: accent }}
         >
-          <Plus className="w-4 h-4" /> Ajouter
+          <Plus className="w-4 h-4" /> {t.add}
         </button>
       );
     }
@@ -118,7 +123,7 @@ export default function TemplateImmersiveNoir({
       >
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty - 1)}
-          aria-label="Retirer un"
+          aria-label={t.removeOne}
           className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 cursor-pointer"
         >
           <Minus className="w-4 h-4" />
@@ -126,7 +131,7 @@ export default function TemplateImmersiveNoir({
         <span className="min-w-5 text-center tabular-nums">{cartItem.qty}</span>
         <button
           onClick={() => cartStore.updateQty(product.id, cartItem.qty + 1)}
-          aria-label="Ajouter un"
+          aria-label={t.addOne}
           className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-white/20 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
@@ -180,11 +185,11 @@ export default function TemplateImmersiveNoir({
               onClick={() => scrollTo("menu")}
               className="px-4 py-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
-              La carte
+              {t.navMenu}
             </button>
             {reservationConfig.enabled && (
               <Link href={`/${slug}/reserver`} className="px-4 py-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition">
-                Réservation
+                {t.navReservation}
               </Link>
             )}
             {restaurant.posts?.length > 0 && (
@@ -192,14 +197,14 @@ export default function TemplateImmersiveNoir({
                 onClick={() => scrollTo("actualites")}
                 className="px-4 py-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
               >
-                Actualités
+                {t.newsTitle}
               </button>
             )}
             <button
               onClick={() => scrollTo("infos")}
               className="px-4 py-2 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer"
             >
-              Infos pratiques
+              {t.practicalInfoTitle}
             </button>
           </div>
 
@@ -209,7 +214,7 @@ export default function TemplateImmersiveNoir({
             </div>
             <Link
               href={`/${slug}/panier`}
-              aria-label="Mon panier"
+              aria-label={t.myCart}
               className="relative h-10 w-10 rounded-full flex items-center justify-center text-white hover:brightness-110 transition shadow-md"
               style={{ backgroundColor: accent }}
             >
@@ -264,8 +269,8 @@ export default function TemplateImmersiveNoir({
               >
                 <span className={`w-2 h-2 rounded-full ${openStatus.isOpen ? "bg-emerald-400 shadow-[0_0_8px_#34d399]" : "bg-slate-400"}`} />
                 {openStatus.isOpen
-                  ? openStatus.todayHours ? `Ouvert aujourd'hui (${openStatus.todayHours})` : "Ouvert maintenant"
-                  : "Fermé pour le moment"}
+                  ? openStatus.todayHours ? t.openStatus.openWithHours(openStatus.todayHours) : t.openNow
+                  : t.closedForNow}
               </div>
             </div>
 
@@ -281,7 +286,7 @@ export default function TemplateImmersiveNoir({
               {hasTextContent(restaurant.description) ? (
                 <SafeHtml html={restaurant.description} />
               ) : (
-                <p>Consultez la carte, choisissez vos plats et commandez en quelques clics.</p>
+                <p>{t.heroDefaultDescription}</p>
               )}
             </div>
 
@@ -291,14 +296,14 @@ export default function TemplateImmersiveNoir({
                 className="h-12 px-7 rounded-full text-white font-semibold text-sm flex items-center gap-2 hover:brightness-110 active:scale-95 transition cursor-pointer shadow-lg"
                 style={{ backgroundColor: accent }}
               >
-                Voir la carte <ArrowDown className="w-4 h-4" />
+                {t.discoverMenu} <ArrowDown className="w-4 h-4" />
               </button>
               {reservationConfig.enabled && (
                 <Link
                   href={`/${slug}/reserver`}
                   className="h-12 px-7 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-sm flex items-center gap-2 transition"
                 >
-                  <CalendarDays className="w-4 h-4" /> Réserver une table
+                  <CalendarDays className="w-4 h-4" /> {t.bookATable}
                 </Link>
               )}
               {location && (
@@ -322,7 +327,7 @@ export default function TemplateImmersiveNoir({
           <div className="rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#14181C] border border-slate-200/80 dark:border-white/10 shadow-xl shadow-black/5">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
               <div>
-                <label className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">Convives</label>
+                <label className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">{t.guests}</label>
                 <select
                   value={bookingGuests}
                   onChange={(e) => setBookingGuests(e.target.value)}
@@ -333,14 +338,14 @@ export default function TemplateImmersiveNoir({
                     (_, i) => i + 1
                   ).map((n) => (
                     <option key={n} value={String(n)} className="text-black">
-                      {n} {n === 1 ? "personne" : "personnes"}
+                      {n} {n === 1 ? t.guestSingular : t.guestPlural}
                     </option>
                   ))}
                 </select>
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">Date</label>
+                <label className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">{t.date}</label>
                 <input
                   type="date"
                   value={bookingDate}
@@ -350,7 +355,7 @@ export default function TemplateImmersiveNoir({
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">Heure</label>
+                <label className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400 block mb-1">{t.time}</label>
                 <select
                   value={bookingTime}
                   onChange={(e) => setBookingTime(e.target.value)}
@@ -373,7 +378,7 @@ export default function TemplateImmersiveNoir({
                   className="w-full h-11 rounded-2xl text-white font-semibold text-sm flex items-center justify-center gap-2 hover:brightness-110 transition shadow-md"
                   style={{ backgroundColor: accent }}
                 >
-                  <CalendarDays className="w-4 h-4" /> Réserver cette table
+                  <CalendarDays className="w-4 h-4" /> {t.bookThisTable}
                 </Link>
               </div>
             </div>
@@ -385,9 +390,9 @@ export default function TemplateImmersiveNoir({
       <section id="menu" className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-16 sm:py-24">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
           <div>
-            <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight">La carte</h2>
+            <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight">{t.menuTitle}</h2>
             <p className="mt-2 text-slate-500 dark:text-slate-400">
-              {allProducts.length} plat{allProducts.length > 1 ? "s" : ""} disponible{allProducts.length > 1 ? "s" : ""}, à commander en ligne.
+              {t.dishesCount(allProducts.length)}
             </p>
           </div>
 
@@ -396,7 +401,7 @@ export default function TemplateImmersiveNoir({
             <Search className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
             <input
               type="text"
-              placeholder="Rechercher un met..."
+              placeholder={t.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="bg-transparent border-none outline-none text-xs w-full text-slate-900 dark:text-white placeholder-slate-400"
@@ -408,7 +413,7 @@ export default function TemplateImmersiveNoir({
           {/* Catégories */}
           <div className="lg:sticky lg:top-24 -mx-4 px-4 sm:mx-0 sm:px-0 z-10">
             <div className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-2 lg:pb-0" role="tablist" aria-label="Catégories">
-              {[{ id: "all", name: "Toute la carte", count: allProducts.length }, ...(restaurant.categories || []).map((c: any) => ({ id: c.id, name: c.name, count: c.products.length }))].map((cat: any) => {
+              {[{ id: "all", name: t.allDishes, count: allProducts.length }, ...(restaurant.categories || []).map((c: any) => ({ id: c.id, name: c.name, count: c.products.length }))].map((cat: any) => {
                 const active = activeCategory === cat.id;
                 return (
                   <button
@@ -436,8 +441,8 @@ export default function TemplateImmersiveNoir({
             {filteredProducts.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-slate-300 dark:border-white/15 p-12 text-center text-slate-500">
                 <Utensils className="w-8 h-8 text-slate-400 mx-auto mb-2" />
-                <p className="font-semibold text-slate-800 dark:text-slate-200">Aucun plat trouvé</p>
-                <p className="text-xs mt-1">Essayez une autre recherche ou catégorie.</p>
+                <p className="font-semibold text-slate-800 dark:text-slate-200">{t.noDishesFound}</p>
+                <p className="text-xs mt-1">{t.tryAnotherSearch}</p>
               </div>
             ) : (
               <ul className="grid gap-4 xl:grid-cols-2">
@@ -469,7 +474,7 @@ export default function TemplateImmersiveNoir({
                     <div className="flex-1 min-w-0 flex flex-col py-1">
                       <h3 className="font-display font-bold text-lg leading-snug">{product.name}</h3>
                       <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed font-light">
-                        {product.description || "Ingrédients frais et préparation soignée."}
+                        {product.description || t.defaultDishDescription}
                       </p>
                       <div className="mt-auto pt-3 flex items-center justify-between gap-2">
                         <span className="font-display font-bold text-base" style={{ color: accent }}>
@@ -490,8 +495,8 @@ export default function TemplateImmersiveNoir({
       {restaurant.posts && restaurant.posts.length > 0 && (
         <section id="actualites" className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pb-20">
           <div className="mb-8">
-            <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight">Actualités</h2>
-            <p className="mt-2 text-slate-500 dark:text-slate-400">Les nouvelles et suggestions de la maison.</p>
+            <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight">{t.newsTitle}</h2>
+            <p className="mt-2 text-slate-500 dark:text-slate-400">{t.newsSubtitle}</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {restaurant.posts.map((post: any) => (
@@ -511,7 +516,7 @@ export default function TemplateImmersiveNoir({
                     className="text-xs font-bold uppercase tracking-wider flex items-center gap-1"
                     style={{ color: accent }}
                   >
-                    Lire l'article <ArrowUpRight className="w-3.5 h-3.5" />
+                    {t.readArticle} <ArrowUpRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>
@@ -524,8 +529,8 @@ export default function TemplateImmersiveNoir({
       {restaurant.testimonials && restaurant.testimonials.length > 0 && (
         <section className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pb-20">
           <div className="mb-8">
-            <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight">Avis de nos convives</h2>
-            <p className="mt-2 text-slate-500 dark:text-slate-400">Ce que disent nos clients.</p>
+            <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight">{t.guestReviews}</h2>
+            <p className="mt-2 text-slate-500 dark:text-slate-400">{t.guestReviewsSubtitle}</p>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {restaurant.testimonials.map((t: any) => (
@@ -549,7 +554,7 @@ export default function TemplateImmersiveNoir({
 
       {/* Infos Pratiques & Horaires */}
       <section id="infos" className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pb-20 sm:pb-28">
-        <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight mb-10">Infos pratiques</h2>
+        <h2 className="font-display font-extrabold text-4xl sm:text-5xl tracking-tight mb-10">{t.practicalInfoTitle}</h2>
 
         <div className="grid lg:grid-cols-5 gap-5">
           {/* Carte géographique */}
@@ -565,7 +570,7 @@ export default function TemplateImmersiveNoir({
             <div className="absolute left-3 bottom-3 right-3 sm:right-auto sm:max-w-sm rounded-2xl bg-white/90 dark:bg-[#14181C]/90 backdrop-blur-md p-4 shadow-lg flex items-start gap-3 pointer-events-none">
               <MapPin className="w-5 h-5 shrink-0 mt-0.5" style={{ color: accent }} />
               <div className="text-sm">
-                <div className="font-semibold">{restaurant.address || "Adresse non renseignée"}</div>
+                <div className="font-semibold">{restaurant.address || t.addressNotSpecified}</div>
                 {location && <div className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">{location}</div>}
               </div>
             </div>
@@ -575,7 +580,7 @@ export default function TemplateImmersiveNoir({
           <div className="lg:col-span-2 rounded-3xl bg-white dark:bg-[#14181C] border border-slate-200/80 dark:border-white/10 p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2 font-display font-bold text-lg">
-                <Clock className="w-5 h-5" style={{ color: accent }} /> Horaires
+                <Clock className="w-5 h-5" style={{ color: accent }} /> {t.schedule}
               </div>
               <span
                 className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
@@ -584,22 +589,22 @@ export default function TemplateImmersiveNoir({
                     : "bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300"
                 }`}
               >
-                {openStatus.isOpen ? "Ouvert" : "Fermé"}
+                {openStatus.isOpen ? t.openStatus.open : t.openStatus.closed}
               </span>
             </div>
             {businessHours.length > 0 ? (
               <div className="text-sm divide-y divide-slate-100 dark:divide-white/10">
                 {businessHours.map((bh, idx) => (
                   <div key={idx} className="flex justify-between py-2">
-                    <span className="text-slate-600 dark:text-slate-300">{bh.day}</span>
+                    <span className="text-slate-600 dark:text-slate-300">{translateDay(bh.day, language)}</span>
                     <span className={bh.active ? "font-semibold tabular-nums" : "text-slate-400 italic"}>
-                      {bh.active ? `${bh.open} - ${bh.close}` : "Fermé"}
+                      {bh.active ? `${bh.open} - ${bh.close}` : t.openStatus.closed}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-slate-500">Ouvert aux heures habituelles de service.</p>
+              <p className="text-sm text-slate-500">{t.usualHours}</p>
             )}
           </div>
 
@@ -607,9 +612,9 @@ export default function TemplateImmersiveNoir({
           <div className="lg:col-span-2 rounded-3xl bg-white dark:bg-[#14181C] border border-slate-200/80 dark:border-white/10 p-6 space-y-5">
             <div>
               <div className="flex items-center gap-2 font-display font-bold text-lg mb-2">
-                <Phone className="w-5 h-5" style={{ color: accent }} /> Contact
+                <Phone className="w-5 h-5" style={{ color: accent }} /> {t.contactUs}
               </div>
-              <div className="text-sm text-slate-600 dark:text-slate-300">{rawPhone || "Non renseigné"}</div>
+              <div className="text-sm text-slate-600 dark:text-slate-300">{rawPhone || t.notSpecified}</div>
               {restaurant.email && (
                 <div className="text-sm text-slate-500 mt-1 flex items-center gap-1.5">
                   <Mail className="w-3.5 h-3.5" /> {restaurant.email}
@@ -619,17 +624,17 @@ export default function TemplateImmersiveNoir({
 
             <div>
               <div className="flex items-center gap-2 font-display font-bold text-lg mb-2">
-                <CreditCard className="w-5 h-5" style={{ color: accent }} /> Paiement
+                <CreditCard className="w-5 h-5" style={{ color: accent }} /> {t.acceptedPayments}
               </div>
               <div className="flex flex-wrap gap-2">
                 {activePayments.length > 0 ? (
                   activePayments.map((m, i) => (
                     <span key={i} className="px-3 py-1 rounded-full bg-slate-100 dark:bg-white/10 text-xs font-medium">
-                      {m}
+                      {translatePaymentMethod(m, language)}
                     </span>
                   ))
                 ) : (
-                  <span className="text-sm text-slate-500">Mobile Money et espèces</span>
+                  <span className="text-sm text-slate-500">{t.defaultPayments}</span>
                 )}
               </div>
             </div>
@@ -677,15 +682,15 @@ export default function TemplateImmersiveNoir({
       {/* Footer */}
       <footer className="border-t border-slate-200 dark:border-white/10 py-10 px-6 text-center text-xs text-slate-500">
         <p className="mb-3">
-          &copy; {new Date().getFullYear()} {restaurant.name}. Propulsé par{" "}
+          &copy; {new Date().getFullYear()} {restaurant.name}. {t.poweredBy}{" "}
           <Link href="/" className="font-semibold text-slate-800 dark:text-slate-200 hover:underline">ChopChop</Link>
         </p>
         <div className="flex items-center justify-center gap-5">
           <Link href={`/${slug}/legal/mentions`} className="hover:text-slate-900 dark:hover:text-white transition">
-            Mentions légales
+            {t.legalMentions}
           </Link>
           <Link href={`/${slug}/legal/privacy`} className="hover:text-slate-900 dark:hover:text-white transition">
-            Politique de confidentialité
+            {t.privacyPolicy}
           </Link>
         </div>
       </footer>
@@ -694,7 +699,9 @@ export default function TemplateImmersiveNoir({
       {cleanPhone && (
         <a
           href={`https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-            `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
+            language === "en"
+              ? `Hello *${restaurant.name}*, I'm browsing your menu on ChopChop.`
+              : `Bonjour *${restaurant.name}*, je consulte votre carte sur ChopChop.`
           )}`}
           target="_blank"
           rel="noopener noreferrer"

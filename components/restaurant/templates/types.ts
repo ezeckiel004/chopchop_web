@@ -15,4 +15,5 @@ export interface TemplateProps {
   socialLinks: any;
   cartStore: any;
   cartCount: number;
+  language?: "fr" | "en";
 }
