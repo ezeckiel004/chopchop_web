@@ -408,6 +408,22 @@ export default function FinancesContent() {
                 placeholder="Ex: 10000"
                 className="w-full px-4 py-3.5 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white font-bold text-sm outline-none focus:border-[#E8181B]"
               />
+              {Number(amount) >= 500 && (
+                <div className="mt-2.5 p-3 bg-gray-50 dark:bg-[#111111] rounded-xl border border-gray-100 dark:border-[#2D2D2D] text-xs space-y-1.5 font-medium">
+                  <div className="flex justify-between text-gray-500">
+                    <span>Montant débité du solde :</span>
+                    <span className="font-bold text-gray-700 dark:text-gray-300">{Number(amount).toLocaleString("fr-FR")} FCFA</span>
+                  </div>
+                  <div className="flex justify-between text-amber-600 dark:text-amber-400">
+                    <span>Frais transfert Mobile Money :</span>
+                    <span className="font-bold">-150 FCFA</span>
+                  </div>
+                  <div className="flex justify-between font-bold text-gray-900 dark:text-white pt-1.5 border-t border-gray-200 dark:border-gray-800">
+                    <span>Montant net versé :</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-extrabold">{Math.max(0, Number(amount) - 150).toLocaleString("fr-FR")} FCFA</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div>

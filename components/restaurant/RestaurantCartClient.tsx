@@ -32,8 +32,9 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
   const [discount, setDiscount] = useState(0);
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
 
+  const PLATFORM_SERVICE_FEE = 200; // 200 FCFA frais de service plateforme
   const deliveryFee = deliveryOptions.find((d) => d.id === deliveryMode)?.price || 0;
-  const finalTotal = total + deliveryFee - discount;
+  const finalTotal = Math.max(0, total + deliveryFee + PLATFORM_SERVICE_FEE - discount);
 
   const [isCheckout, setIsCheckout] = useState(false);
   const [checkoutSuccess, setCheckoutSuccess] = useState(false);
@@ -588,6 +589,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                 <div className="flex flex-col gap-3 mb-6">
                   {[
                     { label: `Sous-total (${items.length} article${items.length > 1 ? "s" : ""})`, value: total, color: "text-[#2D2D2D] dark:text-gray-300" },
+                    { label: "Frais de service plateforme", value: PLATFORM_SERVICE_FEE, color: "text-[#2D2D2D] dark:text-gray-300" },
                     { label: "Livraison", value: deliveryFee, color: "text-[#2D2D2D] dark:text-gray-300" },
                     ...(discount > 0 ? [{ label: "Réduction", value: -discount, color: "text-[#10B981]" }] : []),
                   ].map((line, idx) => (

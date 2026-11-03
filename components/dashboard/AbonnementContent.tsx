@@ -33,32 +33,57 @@ export default function AbonnementContent() {
     }
   }, [accessToken]);
 
+  const [billingCycle, setBillingCycle] = useState<"MONTHLY" | "ANNUAL">("MONTHLY");
+
   const plans = [
     {
       id: "STARTER",
       name: "Starter",
-      price: "15 000 FCFA",
-      period: "/mois",
-      description: "Pour les petits restaurants qui se lancent en ligne.",
-      features: ["Jusqu'à 100 commandes/mois", "Menu digital", "Support par email"],
+      monthlyPrice: 15000,
+      annualPrice: 150000,
+      commission: "5%",
+      description: "Pour les petits restaurants et snacks qui se lancent en ligne.",
+      features: [
+        "Jusqu'à 100 commandes / mois",
+        "Commission ChopChop : 5%",
+        "Menu digital & QR Code de table",
+        "Gestion des commandes en direct",
+        "Support par email & WhatsApp standard"
+      ],
       recommended: false,
     },
     {
       id: "CROISSANCE",
       name: "Croissance",
-      price: "45 000 FCFA",
-      period: "/mois",
-      description: "L'idéal pour développer votre activité et fidéliser.",
-      features: ["Commandes illimitées", "Programme de fidélité", "Statistiques avancées", "Support prioritaire"],
+      monthlyPrice: 40000,
+      annualPrice: 400000,
+      commission: "2.5%",
+      description: "L'idéal pour développer vos ventes et fidéliser votre clientèle.",
+      features: [
+        "Commandes illimitées",
+        "Commission réduite : 2.5%",
+        "Programme de fidélité & codes promos",
+        "Module de réservations de tables",
+        "Statistiques avancées des ventes",
+        "Support prioritaire 7j/7"
+      ],
       recommended: true,
     },
     {
       id: "BUSINESS",
       name: "Business",
-      price: "90 000 FCFA",
-      period: "/mois",
-      description: "Pour les chaînes et franchises exigeantes.",
-      features: ["Multi-établissements", "API personnalisée", "Gestionnaire de compte", "Support 24/7"],
+      monthlyPrice: 75000,
+      annualPrice: 750000,
+      commission: "0%",
+      description: "Pour les grandes enseignes et franchises exigeantes.",
+      features: [
+        "Commandes illimitées",
+        "0% de commission (100% de vos ventes pour vous)",
+        "Gestion multi-établissements",
+        "Personnalisation graphique avancée",
+        "Gestionnaire de compte dédié",
+        "Support VIP téléphonique 24/7"
+      ],
       recommended: false,
     }
   ];
@@ -97,10 +122,13 @@ export default function AbonnementContent() {
                   <p className="text-gray-500 dark:text-gray-400">Prochain prélèvement le 01 Août 2026</p>
                 </div>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {plans.find(p => p.id === currentPlan)?.price}
+                  <div className="text-2xl font-black text-gray-900 dark:text-white">
+                    {plans.find(p => p.id === currentPlan)?.monthlyPrice.toLocaleString("fr-FR")} FCFA
                   </div>
                   <div className="text-sm text-gray-500 dark:text-gray-400">par mois</div>
+                  <div className="mt-1.5 inline-block text-xs font-bold px-2 py-0.5 rounded-md bg-red-50 dark:bg-red-950/30 text-[#E8181B]">
+                    Commission : {plans.find(p => p.id === currentPlan)?.commission}
+                  </div>
                 </div>
               </div>
 
@@ -196,67 +224,112 @@ export default function AbonnementContent() {
         </div>
       ) : (
         <div className="space-y-6">
-          <button 
-            onClick={() => setIsChangingPlan(false)}
-            className="text-gray-500 hover:text-gray-900 dark:hover:text-white font-medium text-sm flex items-center gap-1"
-          >
-            &larr; Retour à mon abonnement
-          </button>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {plans.map((plan) => (
-              <div 
-                key={plan.id}
-                className={`relative bg-white dark:bg-[#1A1A1A] rounded-2xl p-6 border-2 transition-all flex flex-col h-full ${
-                  currentPlan === plan.id 
-                    ? "border-[#E8181B] shadow-md ring-4 ring-red-50 dark:ring-red-900/20" 
-                    : plan.recommended 
-                      ? "border-blue-500 shadow-md"
-                      : "border-gray-100 dark:border-[#2D2D2D] hover:border-gray-300 dark:hover:border-gray-600"
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <button 
+              onClick={() => setIsChangingPlan(false)}
+              className="text-gray-500 hover:text-gray-900 dark:hover:text-white font-medium text-sm flex items-center gap-1 cursor-pointer"
+            >
+              &larr; Retour à mon abonnement
+            </button>
+
+            {/* Cycle Toggle */}
+            <div className="inline-flex items-center p-1 rounded-xl bg-gray-100 dark:bg-[#2D2D2D] self-start sm:self-auto">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("MONTHLY")}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  billingCycle === "MONTHLY"
+                    ? "bg-white dark:bg-[#1A1A1A] text-gray-900 dark:text-white shadow-sm"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
                 }`}
               >
-                {plan.recommended && currentPlan !== plan.id && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
-                    <Zap className="w-3 h-3 fill-current" />
-                    Recommandé
-                  </div>
-                )}
-                
-                {currentPlan === plan.id && (
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#E8181B] text-white text-xs font-bold px-3 py-1 rounded-full">
-                    Plan actuel
-                  </div>
-                )}
-                
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{plan.name}</h3>
-                <div className="mb-4">
-                  <span className="text-3xl font-black text-gray-900 dark:text-white">{plan.price}</span>
-                  <span className="text-gray-500 dark:text-gray-400 font-medium">{plan.period}</span>
-                </div>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 flex-1">{plan.description}</p>
-                
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((feature, idx) => (
-                    <li key={idx} className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
-                      <Check className="w-4 h-4 text-[#E8181B] shrink-0 mt-0.5" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                
-                <button 
-                  onClick={() => handleChangePlan(plan.id as Plan)}
-                  disabled={currentPlan === plan.id}
-                  className={`w-full py-3 rounded-xl font-bold transition-colors ${
-                    currentPlan === plan.id
-                      ? "bg-gray-100 dark:bg-[#1A1A1A] text-gray-400 cursor-not-allowed"
-                      : "bg-[#E8181B] hover:bg-red-700 text-white"
+                Facturation mensuelle
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("ANNUAL")}
+                className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  billingCycle === "ANNUAL"
+                    ? "bg-white dark:bg-[#1A1A1A] text-gray-900 dark:text-white shadow-sm"
+                    : "text-gray-500 hover:text-gray-900 dark:hover:text-white"
+                }`}
+              >
+                <span>Facturation annuelle</span>
+                <span className="bg-[#E8181B] text-white text-[10px] px-1.5 py-0.5 rounded-full font-extrabold animate-pulse">
+                  -2 mois
+                </span>
+              </button>
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {plans.map((plan) => {
+              const displayPrice = billingCycle === "ANNUAL" ? plan.annualPrice : plan.monthlyPrice;
+              const periodText = billingCycle === "ANNUAL" ? "/ an (soit 2 mois offerts)" : "/ mois";
+              return (
+                <div 
+                  key={plan.id}
+                  className={`relative bg-white dark:bg-[#1A1A1A] rounded-2xl p-6 border-2 transition-all flex flex-col h-full ${
+                    currentPlan === plan.id 
+                      ? "border-[#E8181B] shadow-md ring-4 ring-red-50 dark:ring-red-900/20" 
+                      : plan.recommended 
+                        ? "border-blue-500 shadow-md"
+                        : "border-gray-100 dark:border-[#2D2D2D] hover:border-gray-300 dark:hover:border-gray-600"
                   }`}
                 >
-                  {currentPlan === plan.id ? "Plan actuel" : "Choisir ce plan"}
-                </button>
-              </div>
-            ))}
+                  {plan.recommended && currentPlan !== plan.id && (
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                      <Zap className="w-3 h-3 fill-current" />
+                      Recommandé
+                    </div>
+                  )}
+                  
+                  {currentPlan === plan.id && (
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#E8181B] text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                      Plan actuel
+                    </div>
+                  )}
+                  
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">{plan.name}</h3>
+                    <span className="text-xs font-extrabold px-2.5 py-1 rounded-md bg-red-50 dark:bg-red-950/30 text-[#E8181B]">
+                      {plan.commission === "0%" ? "0% commission" : `${plan.commission} comm.`}
+                    </span>
+                  </div>
+
+                  <div className="mb-4">
+                    <span className="text-3xl font-black text-gray-900 dark:text-white">
+                      {displayPrice.toLocaleString("fr-FR")} FCFA
+                    </span>
+                    <span className="text-gray-500 dark:text-gray-400 text-xs font-medium block mt-0.5">
+                      {periodText}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-6">{plan.description}</p>
+                  
+                  <ul className="space-y-3 mb-8 flex-1">
+                    {plan.features.map((feature, idx) => (
+                      <li key={idx} className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
+                        <Check className="w-4 h-4 text-[#E8181B] shrink-0 mt-0.5" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  
+                  <button 
+                    onClick={() => handleChangePlan(plan.id as Plan)}
+                    disabled={currentPlan === plan.id}
+                    className={`w-full py-3 rounded-xl font-bold transition-all cursor-pointer ${
+                      currentPlan === plan.id
+                        ? "bg-gray-100 dark:bg-[#2D2D2D] text-gray-400 cursor-not-allowed"
+                        : "bg-[#E8181B] hover:bg-red-700 text-white shadow-md shadow-red-500/20"
+                    }`}
+                  >
+                    {currentPlan === plan.id ? "Plan actuel" : "Choisir ce plan"}
+                  </button>
+                </div>
+              );
+            })}
           </div>
           
           <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl p-4 flex items-start gap-3">
