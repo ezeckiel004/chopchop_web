@@ -1,10 +1,46 @@
 "use client";
 
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { useState } from "react";
+import { MapPin, Phone, Mail, Clock, CheckCircle2, RefreshCw } from "lucide-react";
 import { useTranslations } from "@/lib/i18n";
+import { api } from "@/lib/api";
 
 export default function ContactContent() {
   const t = useTranslations("contact");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
+  const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setSuccessMsg(null);
+    setErrorMsg(null);
+
+    try {
+      const res = await api.post<any>("/contact", {
+        name,
+        email,
+        subject,
+        message,
+      });
+
+      setSuccessMsg(res.message || "Votre message a bien été envoyé à notre équipe. Un ticket de support a été ouvert.");
+      setName("");
+      setEmail("");
+      setSubject("");
+      setMessage("");
+    } catch (err: any) {
+      setErrorMsg(err.message || "Une erreur est survenue lors de l'envoi de votre message. Veuillez réessayer.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <section className="pt-[120px] pb-[80px] px-[24px]">
       <div className="max-w-[1100px] mx-auto">
@@ -27,36 +63,88 @@ export default function ContactContent() {
             <h2 className="font-['Barlow_Condensed',sans-serif] font-bold text-[24px] uppercase text-[#1A1A1A] dark:text-white m-0 mb-[24px]">
               {t("formTitle")}
             </h2>
-            <form className="flex flex-col gap-[16px]">
-              {[
-                { id: "contact-name", label: t("nameLabel"), type: "text", placeholder: t("namePlaceholder") },
-                { id: "contact-email", label: t("emailLabel"), type: "email", placeholder: t("emailPlaceholder") },
-                { id: "contact-subject", label: t("subjectLabel"), type: "text", placeholder: t("subjectPlaceholder") },
-              ].map((field) => (
-                <div key={field.id}>
-                  <label className="block text-[13px] font-semibold text-[#1A1A1A] dark:text-white mb-[6px] font-['Inter',sans-serif]">
-                    {field.label}
-                  </label>
-                  <input
-                    id={field.id}
-                    type={field.type}
-                    placeholder={field.placeholder}
-                    className="w-full py-[12px] px-[16px] rounded-[12px] border-[1.5px] border-[#E5E7EB] dark:border-[#333333] dark:bg-[#222222] dark:text-white font-['Inter',sans-serif] text-[14px] outline-none transition-colors duration-200 ease box-border focus:border-[#E8181B] dark:focus:border-[#E8181B]"
-                  />
-                </div>
-              ))}
+
+            {successMsg && (
+              <div className="p-4 mb-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 text-sm font-semibold flex items-center gap-2">
+                <CheckCircle2 size={18} />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="p-4 mb-4 rounded-xl bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-400 border border-red-200 text-sm font-semibold">
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-[16px]">
+              <div>
+                <label className="block text-[13px] font-semibold text-[#1A1A1A] dark:text-white mb-[6px] font-['Inter',sans-serif]">
+                  {t("nameLabel")}
+                </label>
+                <input
+                  id="contact-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder={t("namePlaceholder")}
+                  className="w-full py-[12px] px-[16px] rounded-[12px] border-[1.5px] border-[#E5E7EB] dark:border-[#333333] dark:bg-[#222222] dark:text-white font-['Inter',sans-serif] text-[14px] outline-none transition-colors duration-200 ease box-border focus:border-[#E8181B] dark:focus:border-[#E8181B]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[13px] font-semibold text-[#1A1A1A] dark:text-white mb-[6px] font-['Inter',sans-serif]">
+                  {t("emailLabel")}
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder={t("emailPlaceholder")}
+                  className="w-full py-[12px] px-[16px] rounded-[12px] border-[1.5px] border-[#E5E7EB] dark:border-[#333333] dark:bg-[#222222] dark:text-white font-['Inter',sans-serif] text-[14px] outline-none transition-colors duration-200 ease box-border focus:border-[#E8181B] dark:focus:border-[#E8181B]"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[13px] font-semibold text-[#1A1A1A] dark:text-white mb-[6px] font-['Inter',sans-serif]">
+                  {t("subjectLabel")}
+                </label>
+                <input
+                  id="contact-subject"
+                  type="text"
+                  required
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder={t("subjectPlaceholder")}
+                  className="w-full py-[12px] px-[16px] rounded-[12px] border-[1.5px] border-[#E5E7EB] dark:border-[#333333] dark:bg-[#222222] dark:text-white font-['Inter',sans-serif] text-[14px] outline-none transition-colors duration-200 ease box-border focus:border-[#E8181B] dark:focus:border-[#E8181B]"
+                />
+              </div>
+
               <div>
                 <label className="block text-[13px] font-semibold text-[#1A1A1A] dark:text-white mb-[6px] font-['Inter',sans-serif]">
                   {t("messageLabel")}
                 </label>
                 <textarea
                   id="contact-message"
+                  required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                   placeholder={t("messagePlaceholder")}
                   rows={5}
                   className="w-full py-[12px] px-[16px] rounded-[12px] border-[1.5px] border-[#E5E7EB] dark:border-[#333333] dark:bg-[#222222] dark:text-white font-['Inter',sans-serif] text-[14px] outline-none resize-y transition-colors duration-200 ease box-border focus:border-[#E8181B] dark:focus:border-[#E8181B]"
                 />
               </div>
-              <button id="contact-submit-btn" type="submit" className="btn-primary justify-center text-[15px] p-[14px]">
+
+              <button 
+                id="contact-submit-btn" 
+                type="submit" 
+                disabled={submitting}
+                className="btn-primary justify-center text-[15px] p-[14px] flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                {submitting ? <RefreshCw size={18} className="animate-spin" /> : null}
                 {t("submitButton")}
               </button>
             </form>
@@ -75,9 +163,13 @@ export default function ContactContent() {
                   {info.icon}
                 </div>
                 <div>
-                  <h3 className="font-['Inter',sans-serif] font-bold text-[15px] text-[#1A1A1A] dark:text-white m-0 mb-[6px]">{info.title}</h3>
-                  {info.lines.map((line, i) => (
-                    <p key={i} className="text-[14px] text-[#6B7280] dark:text-[#9CA3AF] m-[2px_0] font-['Inter',sans-serif]">{line}</p>
+                  <h3 className="font-['Barlow_Condensed',sans-serif] font-bold text-[18px] uppercase text-[#1A1A1A] dark:text-white m-0 mb-[6px]">
+                    {info.title}
+                  </h3>
+                  {info.lines.map((line, lIdx) => (
+                    <p key={lIdx} className="text-[14px] text-[#6B7280] dark:text-[#9CA3AF] m-0 leading-[1.5] font-['Inter',sans-serif]">
+                      {line}
+                    </p>
                   ))}
                 </div>
               </div>

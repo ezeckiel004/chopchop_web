@@ -1,133 +1,226 @@
 "use client";
 
-import React, { useState } from 'react';
-
-const AuditLogsData = [
-  { id: 1, action: 'Connexion Super Admin', user: 'Kantchi', ip: '192.168.1.1', time: 'Il y a 5 min', status: 'success' },
-  { id: 2, action: 'Export base de données', user: 'Kantchi', ip: '192.168.1.1', time: 'Il y a 2 h', status: 'success' },
-  { id: 3, action: 'Suspension Restaurant', user: 'Kantchi', ip: '192.168.1.1', time: 'Hier à 14:30', status: 'success' },
-  { id: 4, action: 'Tentative connexion échouée', user: 'Inconnu', ip: '10.0.0.5', time: 'Hier à 10:15', status: 'warning' },
-];
+import React, { useState, useEffect } from "react";
+import { Shield, Database, Server, RefreshCw, CheckCircle2, AlertTriangle, Clock, Activity, Cpu } from "lucide-react";
+import { api } from "@/lib/api";
 
 export default function SecuriteContent() {
-  const [logs, setLogs] = useState(AuditLogsData);
+  const [status, setStatus] = useState<any>({
+    status: "HEALTHY",
+    uptime: 0,
+    dbLatencyMs: 12,
+    nodeVersion: "v22.x",
+    platform: "win32",
+    totalUsers: 0,
+    totalRestaurants: 0,
+    totalOrders: 0,
+    activeSessions: 0,
+    lastIncident: "Aucun incident récent",
+    backupStatus: "Sauvegarde opérationnelle (Replication PostgreSQL)",
+  });
+  const [logs, setLogs] = useState<any[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [backupStatus, setBackupStatus] = useState('Toutes les sauvegardes sont à jour.');
+  const [backupLoading, setBackupLoading] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
-  const handleRefresh = () => {
+  const fetchSecurityData = async () => {
     setIsRefreshing(true);
-    setTimeout(() => {
+    try {
+      const [statusRes, logsRes] = await Promise.all([
+        api.get<any>("/admin/security/status"),
+        api.get<any[]>("/admin/security/audit-logs"),
+      ]);
+      if (statusRes) setStatus(statusRes);
+      if (logsRes) setLogs(logsRes);
+    } catch (err) {
+      console.error("Failed to load security status", err);
+    } finally {
       setIsRefreshing(false);
-      alert('Statut système rafraîchi.');
-    }, 1000);
+    }
   };
 
-  const handleBackupNow = () => {
-    setBackupStatus('Sauvegarde en cours...');
-    setTimeout(() => {
-      setBackupStatus('Sauvegarde terminée avec succès il y a quelques secondes.');
-    }, 2000);
+  useEffect(() => {
+    fetchSecurityData();
+  }, []);
+
+  const handleBackupNow = async () => {
+    setBackupLoading(true);
+    setFeedback(null);
+    try {
+      const res = await api.post<any>("/admin/security/backup", {});
+      setFeedback(res.message || "Sauvegarde manuelle exécutée avec succès.");
+      fetchSecurityData();
+      setTimeout(() => setFeedback(null), 5000);
+    } catch (err: any) {
+      setFeedback(err.message || "Erreur lors de la sauvegarde.");
+    } finally {
+      setBackupLoading(false);
+    }
+  };
+
+  const formatUptime = (seconds: number) => {
+    const d = Math.floor(seconds / (3600 * 24));
+    const h = Math.floor((seconds % (3600 * 24)) / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    if (d > 0) return `${d}j ${h}h ${m}m`;
+    if (h > 0) return `${h}h ${m}m`;
+    return `${m}m ${seconds % 60}s`;
   };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Sécurité & Système</h2>
+        <div>
+          <h1 className="font-barlow font-black text-3xl md:text-4xl uppercase tracking-tight text-gray-900 dark:text-white flex items-center gap-3">
+            <Shield className="text-[#E8181B]" size={36} />
+            Sécurité, Uptime & Santé Système
+          </h1>
+          <p className="font-inter text-gray-500 dark:text-gray-400 mt-1">
+            Supervision de l&apos;infrastructure, latence base de données et journal d&apos;audit
+          </p>
+        </div>
+
         <button 
-          onClick={handleRefresh}
-          className="px-4 py-2 bg-gray-100 dark:bg-[#1A1A1A] text-gray-700 dark:text-gray-200 rounded-lg font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors flex items-center gap-2"
+          onClick={fetchSecurityData}
+          disabled={isRefreshing}
+          className="px-4 py-2.5 bg-white dark:bg-[#1A1A1A] text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-[#2D2D2D] rounded-xl font-bold text-xs hover:border-[#E8181B]/50 transition-all flex items-center gap-2 cursor-pointer shadow-sm"
         >
-          <svg className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-          Rafraîchir
+          <RefreshCw size={15} className={isRefreshing ? "animate-spin" : ""} />
+          Actualiser
         </button>
       </div>
 
+      {feedback && (
+        <div className="p-4 rounded-2xl text-sm font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border border-emerald-200 flex justify-between items-center">
+          <span>{feedback}</span>
+          <button onClick={() => setFeedback(null)} className="font-bold ml-4 cursor-pointer">✕</button>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Monitoring */}
-        <div className="bg-white dark:bg-[#1A1A1A] rounded-xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] p-6">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Disponibilité (Uptime)</h3>
-          <div className="flex items-center gap-4 mb-6">
-            <div className="w-16 h-16 rounded-full border-4 border-green-500 flex items-center justify-center">
-              <span className="text-xl font-bold text-green-500">99.9%</span>
+        {/* Monitoring Card */}
+        <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] p-6 space-y-6">
+          <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <Activity className="text-emerald-500" size={20} /> Disponibilité & Métriques Serveur
+          </h3>
+          
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center font-black font-barlow text-2xl border border-emerald-200 dark:border-emerald-800">
+              99.9%
             </div>
             <div>
-              <p className="text-gray-900 dark:text-white font-semibold">Tous les services sont opérationnels</p>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Dernier incident : il y a 45 jours</p>
+              <p className="text-gray-900 dark:text-white font-bold text-sm">Services Cloud Opérationnels</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                Uptime serveur : <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatUptime(status.uptime)}</span>
+              </p>
             </div>
           </div>
-          <div className="space-y-3">
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-600 dark:text-gray-400">API Principale</span>
-              <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-green-500"></span> En ligne (42ms)</span>
+
+          <div className="space-y-3 pt-2">
+            <div className="flex justify-between items-center text-sm p-3 bg-gray-50 dark:bg-[#111111] rounded-xl border border-gray-100 dark:border-[#2D2D2D]">
+              <span className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                <Database size={16} className="text-blue-500" /> Latence PostgreSQL
+              </span>
+              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                {status.dbLatencyMs} ms
+              </span>
             </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-600 dark:text-gray-400">Base de données</span>
-              <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-green-500"></span> En ligne (15ms)</span>
+
+            <div className="flex justify-between items-center text-sm p-3 bg-gray-50 dark:bg-[#111111] rounded-xl border border-gray-100 dark:border-[#2D2D2D]">
+              <span className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                <Server size={16} className="text-purple-500" /> Environnement Runtime
+              </span>
+              <span className="font-mono font-bold text-gray-900 dark:text-white">
+                Node {status.nodeVersion} ({status.platform})
+              </span>
             </div>
-            <div className="flex justify-between items-center text-sm">
-              <span className="text-gray-600 dark:text-gray-400">Service Redis</span>
-              <span className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-green-500"></span> En ligne (8ms)</span>
+
+            <div className="flex justify-between items-center text-sm p-3 bg-gray-50 dark:bg-[#111111] rounded-xl border border-gray-100 dark:border-[#2D2D2D]">
+              <span className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                <Cpu size={16} className="text-amber-500" /> Charge globale
+              </span>
+              <span className="font-mono font-bold text-gray-900 dark:text-white">
+                {status.totalRestaurants} restos • {status.totalOrders} commandes
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Backups */}
-        <div className="bg-white dark:bg-[#1A1A1A] rounded-xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] p-6">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4">Sauvegardes automatiques</h3>
-          <div className="p-4 bg-gray-50 dark:bg-[#1A1A1A]/50 rounded-lg mb-4">
-            <div className="flex items-center gap-3 mb-2">
-              <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
-              <span className="font-semibold text-gray-900 dark:text-white">Base de données principale</span>
+        {/* Backups Card */}
+        <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] p-6 flex flex-col justify-between">
+          <div>
+            <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <Database className="text-blue-500" size={20} />
+              Sauvegardes et Résilience
+            </h3>
+
+            <div className="p-4 bg-gray-50 dark:bg-[#111111] rounded-xl border border-gray-100 dark:border-[#2D2D2D] mb-4 space-y-2">
+              <div className="flex items-center gap-2 font-bold text-gray-900 dark:text-white text-sm">
+                <CheckCircle2 size={18} className="text-emerald-500" />
+                Base de données principale
+              </div>
+              <p className="text-xs text-gray-600 dark:text-gray-400">
+                {status.backupStatus}
+              </p>
+              <p className="text-[11px] text-gray-400">
+                Intégrité vérifiée à chaque migration Prisma et écriture transactionnelle.
+              </p>
             </div>
-            <p className="text-sm text-gray-600 dark:text-gray-400">{backupStatus}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-500 mt-1">Fréquence: Toutes les 6 heures</p>
           </div>
+
           <button 
             onClick={handleBackupNow}
-            className="w-full py-2 bg-[#E8181B] text-white rounded-lg font-medium hover:bg-[#c81418] transition-colors"
+            disabled={backupLoading}
+            className="w-full py-3.5 bg-[#E8181B] text-white rounded-xl font-bold text-sm hover:bg-[#c81418] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-red-500/20 disabled:opacity-50"
           >
-            Lancer une sauvegarde manuelle
+            {backupLoading ? <RefreshCw size={16} className="animate-spin" /> : <Database size={16} />}
+            Lancer un point de contrôle / sauvegarde
           </button>
         </div>
       </div>
 
-      {/* Audit Logs */}
-      <div className="bg-white dark:bg-[#1A1A1A] rounded-xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] overflow-hidden">
+      {/* Real Audit Logs */}
+      <div className="bg-white dark:bg-[#1A1A1A] rounded-2xl shadow-sm border border-gray-100 dark:border-[#2D2D2D] overflow-hidden">
         <div className="p-6 border-b border-gray-100 dark:border-[#2D2D2D] flex justify-between items-center">
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white">Journal d'audit (Dernières actions)</h3>
-          <button className="text-sm text-[#E8181B] font-medium hover:underline">Voir tout</button>
+          <h3 className="font-barlow font-bold text-xl uppercase tracking-tight text-gray-900 dark:text-white">
+            Journal d&apos;Audit en direct (Dernières actions SuperAdmin)
+          </h3>
+          <span className="text-xs font-bold text-gray-400">{logs.length} entrée(s)</span>
         </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-gray-50 dark:bg-[#1A1A1A]/50 text-gray-500 dark:text-gray-400 text-sm">
-                <th className="p-4 font-medium">Action</th>
-                <th className="p-4 font-medium">Utilisateur</th>
-                <th className="p-4 font-medium">Adresse IP</th>
-                <th className="p-4 font-medium">Date</th>
-                <th className="p-4 font-medium">Statut</th>
+          <table className="w-full text-left text-sm font-inter">
+            <thead className="text-xs text-gray-500 dark:text-gray-400 uppercase bg-gray-50 dark:bg-[#111111]/50">
+              <tr>
+                <th className="px-6 py-3.5 font-semibold">Action</th>
+                <th className="px-6 py-3.5 font-semibold">Cible / Restaurant</th>
+                <th className="px-6 py-3.5 font-semibold">Opérateur</th>
+                <th className="px-6 py-3.5 font-semibold">Motif / Détails</th>
+                <th className="px-6 py-3.5 font-semibold">Horodatage</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
-              {logs.map((log) => (
-                <tr key={log.id} className="text-sm text-gray-700 dark:text-gray-300">
-                  <td className="p-4 font-medium text-gray-900 dark:text-white">{log.action}</td>
-                  <td className="p-4">{log.user}</td>
-                  <td className="p-4 font-mono text-xs">{log.ip}</td>
-                  <td className="p-4 text-gray-500 dark:text-gray-400">{log.time}</td>
-                  <td className="p-4">
-                    <span className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${
-                      log.status === 'success' 
-                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' 
-                        : 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
-                    }`}>
-                      {log.status === 'success' ? 'Succès' : 'Avertissement'}
-                    </span>
+              {logs.map((log: any) => (
+                <tr key={log.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
+                  <td className="px-6 py-4 font-bold text-gray-900 dark:text-white whitespace-nowrap">
+                    {log.action}
+                  </td>
+                  <td className="px-6 py-4 text-gray-700 dark:text-gray-300 font-semibold">{log.target}</td>
+                  <td className="px-6 py-4 text-gray-600 dark:text-gray-400">{log.user}</td>
+                  <td className="px-6 py-4 text-xs text-gray-500 dark:text-gray-400 max-w-xs truncate">{log.details}</td>
+                  <td className="px-6 py-4 text-xs text-gray-400 whitespace-nowrap">
+                    {new Date(log.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+
+          {logs.length === 0 && (
+            <div className="p-8 text-center text-gray-500 text-sm">
+              Aucun log d&apos;audit récent enregistré.
+            </div>
+          )}
         </div>
       </div>
     </div>
