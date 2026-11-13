@@ -9,19 +9,23 @@ export interface HeroContent {
   headlineLine1Key: string;
   headlineLine2Key: string;
   headlineLine3Key: string;
+  headlineLine4Key: string;
   descriptionKey: string;
   ctaOrderKey: string;
-  ctaStoryKey: string;
+  ctaRestoKey: string;
+  paymentLabelKey: string;
   pillDeliveryKey: string;
-  pillWhatsappKey: string;
+  waTitleKey: string;
+  waSubtitleKey: string;
   receipt: {
     titleKey: string;
     numberKey: string;
-    timeKey: string;
-    statusKey: string;
+    tableKey: string;
+    items: Array<{ nameKey: string; priceKey: string }>;
     totalLabelKey: string;
     totalAmount: number;
-    items: Array<{ nameKey: string; priceKey: string }>;
+    paymentBadgeKey: string;
+    statusKey: string;
   };
 }
 
@@ -205,33 +209,37 @@ export const HERO_CONTENT: HeroContent = {
   headlineLine1Key: "hero.headlineLine1",
   headlineLine2Key: "hero.headlineLine2",
   headlineLine3Key: "hero.headlineLine3",
+  headlineLine4Key: "hero.headlineLine4",
   descriptionKey: "hero.description",
   ctaOrderKey: "hero.ctaOrder",
-  ctaStoryKey: "hero.ctaStory",
+  ctaRestoKey: "hero.ctaResto",
+  paymentLabelKey: "hero.paymentLabel",
   pillDeliveryKey: "hero.pillDelivery",
-  pillWhatsappKey: "hero.pillWhatsapp",
+  waTitleKey: "hero.waTitle",
+  waSubtitleKey: "hero.waSubtitle",
   receipt: {
-    titleKey: "hero.receiptTitle",
-    numberKey: "hero.receiptNumber",
-    timeKey: "hero.receiptTime",
-    statusKey: "hero.receiptStatus",
-    totalLabelKey: "hero.receiptTotalLabel",
-    totalAmount: 7000,
+    titleKey: "hero.receipt.title",
+    numberKey: "hero.receipt.number",
+    tableKey: "hero.receipt.table",
     items: [
-      { nameKey: "hero.receiptItem1", priceKey: "hero.receiptPrice1" },
-      { nameKey: "hero.receiptItem2", priceKey: "hero.receiptPrice2" },
-      { nameKey: "hero.receiptItem3", priceKey: "hero.receiptPrice3" },
+      { nameKey: "hero.receipt.item1", priceKey: "hero.receipt.price1" },
+      { nameKey: "hero.receipt.item2", priceKey: "hero.receipt.price2" },
+      { nameKey: "hero.receipt.item3", priceKey: "hero.receipt.price3" },
+      { nameKey: "hero.receipt.item4", priceKey: "hero.receipt.price4" },
     ],
+    totalLabelKey: "hero.receipt.totalLabel",
+    totalAmount: 7000,
+    paymentBadgeKey: "hero.receipt.paymentBadge",
+    statusKey: "hero.receipt.status",
   },
 };
 
 export const MARQUEE_ITEMS: MarqueeItem[] = [
-  { id: "1", labelKey: "marquee.item1" },
-  { id: "2", labelKey: "marquee.item2" },
-  { id: "3", labelKey: "marquee.item3" },
-  { id: "4", labelKey: "marquee.item4" },
-  { id: "5", labelKey: "marquee.item5" },
-  { id: "6", labelKey: "marquee.item6" },
+  { id: "1", labelKey: "COMMANDE PAR QR" },
+  { id: "2", labelKey: "MOBILE MONEY NATIF" },
+  { id: "3", labelKey: "BOT WHATSAPP" },
+  { id: "4", labelKey: "2G / 3G OK" },
+  { id: "5", labelKey: "FR • EN • PT" },
 ];
 
 export const HOW_IT_WORKS_CONTENT: HowItWorksContent = {
