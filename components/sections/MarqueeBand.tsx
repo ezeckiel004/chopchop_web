@@ -59,7 +59,7 @@ export default function MarqueeBand() {
         {repeatedItems.map((item, index) => (
           <div key={`${item.id}-${index}`} className="flex items-center mx-4 sm:mx-6 shrink-0">
             <span className="font-display-condensed text-2xl sm:text-3xl font-black tracking-wider uppercase">
-              {item.labelKey}
+              {t(item.labelKey)}
             </span>
             <span className="ml-4 sm:ml-6 text-white text-base">★</span>
           </div>

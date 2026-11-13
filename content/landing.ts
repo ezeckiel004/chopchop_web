@@ -235,11 +235,11 @@ export const HERO_CONTENT: HeroContent = {
 };
 
 export const MARQUEE_ITEMS: MarqueeItem[] = [
-  { id: "1", labelKey: "COMMANDE PAR QR" },
-  { id: "2", labelKey: "MOBILE MONEY NATIF" },
-  { id: "3", labelKey: "BOT WHATSAPP" },
-  { id: "4", labelKey: "2G / 3G OK" },
-  { id: "5", labelKey: "FR • EN • PT" },
+  { id: "1", labelKey: "marquee.item1" },
+  { id: "2", labelKey: "marquee.item2" },
+  { id: "3", labelKey: "marquee.item3" },
+  { id: "4", labelKey: "marquee.item4" },
+  { id: "5", labelKey: "marquee.item5" },
 ];
 
 export const HOW_IT_WORKS_CONTENT: HowItWorksContent = {

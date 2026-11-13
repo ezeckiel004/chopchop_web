@@ -416,11 +416,11 @@
       }
     },
     "marquee": {
-      "item1": "SAVEURS AUTHENTIQUES",
-      "item2": "LIVRAISON ULTRA RAPIDE",
-      "item3": "PAIEMENT MOBILE MONEY",
-      "item4": "PLUS DE 500 RESTAURANTS PARTENAIRES",
-      "item5": "COMMANDE SANS ATTENTE SUR PLACE",
+      "item1": "COMMANDE PAR QR",
+      "item2": "MOBILE MONEY NATIF",
+      "item3": "BOT WHATSAPP",
+      "item4": "2G / 3G OK",
+      "item5": "FR • EN • PT",
       "item6": "INGRÉDIENTS FRAIS LOCAUX"
     },
     "howItWorks": {

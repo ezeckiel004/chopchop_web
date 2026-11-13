@@ -64,11 +64,11 @@
       }
     },
     "marquee": {
-      "item1": "SABORES AUTÊNTICOS",
-      "item2": "ENTREGA ULTRA RÁPIDA",
-      "item3": "PAGAMENTO MOBILE MONEY",
-      "item4": "MAIS DE 500 RESTAURANTES PARCEIROS",
-      "item5": "PEDIDO NA MESA SEM ESPERA",
+      "item1": "PEDIDO POR QR",
+      "item2": "MOBILE MONEY NATIVO",
+      "item3": "BOT WHATSAPP",
+      "item4": "2G / 3G OK",
+      "item5": "FR • EN • PT",
       "item6": "INGREDIENTES FRESCOS LOCAIS"
     },
     "howItWorks": {

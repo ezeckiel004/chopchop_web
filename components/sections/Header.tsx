@@ -164,7 +164,7 @@ export default function Header() {
               </svg>
             ) : (
               // Moon icon
-              <svg className="w-4 h-4 text-[#DEDEE4]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-4 h-4 text-current" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"

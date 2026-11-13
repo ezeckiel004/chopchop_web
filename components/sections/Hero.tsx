@@ -276,17 +276,20 @@ export default function Hero() {
           <div className="lg:col-span-7 flex flex-col items-start space-y-6">
             {/* 1. TOP BADGE: NOUVEAU · COMMANDE PAR QR, WHATSAPP & MOBILE MONEY */}
             <div
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E8181B] text-[11px] font-mono-receipt font-bold tracking-wider uppercase select-none shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E8181B] text-[11px] font-mono-receipt font-bold tracking-wider uppercase select-none shadow-sm transition-colors"
               style={{
-                backgroundColor: "#18181B",
-                color: "#FFFFFF",
+                backgroundColor: "var(--card)",
+                color: "var(--text)",
               }}
             >
               <span>{t(HERO_CONTENT.badgeKey)}</span>
             </div>
 
             {/* 2. MAIN HEADLINE WITH 4 MASKED LINES */}
-            <h1 className="font-display-condensed text-5xl sm:text-7xl lg:text-[5.75rem] tracking-tight text-left select-none leading-[0.90] uppercase">
+            <h1
+              className="font-display-condensed text-5xl sm:text-7xl lg:text-[5.75rem] tracking-tight text-left select-none leading-[0.90] uppercase"
+              style={{ color: "var(--text)" }}
+            >
               <span className="block overflow-hidden hero-headline-line">
                 <span className="inline-block transform">{t(HERO_CONTENT.headlineLine1Key)}</span>
               </span>
@@ -322,8 +325,8 @@ export default function Hero() {
 
             {/* 3. PARAGRAPH / SUBTITLE */}
             <p
-              className="text-base sm:text-lg max-w-xl font-normal leading-relaxed text-left"
-              style={{ color: "#DEDEE4" }}
+              className="text-base sm:text-lg max-w-xl font-normal leading-relaxed text-left transition-colors"
+              style={{ color: "var(--text-soft)" }}
             >
               {t(HERO_CONTENT.descriptionKey)}
             </p>
@@ -340,7 +343,12 @@ export default function Hero() {
 
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-semibold text-base border border-white/25 text-white transition-colors hover:border-white hover:bg-white/5"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-semibold text-base transition-all duration-200 hover:border-[#E8181B] hover:scale-[1.02]"
+                style={{
+                  border: "1px solid var(--line)",
+                  backgroundColor: "var(--card)",
+                  color: "var(--text)",
+                }}
               >
                 <span>{t(HERO_CONTENT.ctaRestoKey)}</span>
               </Link>
@@ -348,13 +356,21 @@ export default function Hero() {
 
             {/* 5. PAYMENT TRUST BADGES ROW */}
             <div className="flex flex-wrap items-center gap-2.5 pt-4 text-xs font-mono-receipt">
-              <span className="uppercase tracking-wider font-bold text-[#9E9EA6]">
+              <span
+                className="uppercase tracking-wider font-bold transition-colors"
+                style={{ color: "var(--muted)" }}
+              >
                 {t(HERO_CONTENT.paymentLabelKey)}
               </span>
               {["MTN MoMo", "Moov Money", "Orange Money", "Wave"].map((pName) => (
                 <span
                   key={pName}
-                  className="px-3.5 py-1 rounded-full border border-white/15 bg-white/5 text-[#DEDEE4] text-[11px] font-semibold"
+                  className="px-3.5 py-1 rounded-full text-[11px] font-semibold transition-colors shadow-2xs"
+                  style={{
+                    border: "1px solid var(--line)",
+                    backgroundColor: "var(--card)",
+                    color: "var(--text-soft)",
+                  }}
                 >
                   {pName}
                 </span>
