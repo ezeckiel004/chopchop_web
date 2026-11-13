@@ -161,15 +161,41 @@ export interface DashboardMetric {
   suffix?: string;
   decimals?: number;
   labelKey: string;
+  subKey: string;
+  subPositive?: boolean;
+}
+
+export interface DashboardOrderItem {
+  id: string;
+  channel: string;
+  items: string;
+  price: string;
+  status: "received" | "preparing" | "ready";
+  btnKey: string;
+  hasRedBorder?: boolean;
 }
 
 export interface DashboardContent {
-  badgeKey: string;
+  tagKey: string;
   titleKey: string;
   subtitleKey: string;
+  alert: {
+    titleKey: string;
+    subKey: string;
+  };
+  brandKey: string;
+  restaurantKey: string;
+  statusOpenKey: string;
+  newOrderBtnKey: string;
+  navItems: Array<{ id: string; labelKey: string; active?: boolean }>;
   metrics: DashboardMetric[];
-  hourlyActivity: Array<{ hour: string; heightPercent: number }>;
-  columns: Array<{ id: string; labelKey: string }>;
+  orders: {
+    received: DashboardOrderItem[];
+    preparing: DashboardOrderItem[];
+    ready: DashboardOrderItem[];
+  };
+  chartTitleKey: string;
+  hourlyBars: Array<{ label?: string; heightPercent: number; isPeak?: boolean }>;
 }
 
 export interface PricingPlan {
@@ -402,30 +428,133 @@ export const AFRICA_BENTO_CONTENT: AfricaBentoContent = {
 };
 
 export const DASHBOARD_CONTENT: DashboardContent = {
-  badgeKey: "dashboard.badge",
+  tagKey: "dashboard.tag",
   titleKey: "dashboard.title",
   subtitleKey: "dashboard.subtitle",
+  alert: {
+    titleKey: "dashboard.alertTitle",
+    subKey: "dashboard.alertSub",
+  },
+  brandKey: "dashboard.brand",
+  restaurantKey: "dashboard.restaurant",
+  statusOpenKey: "dashboard.statusOpen",
+  newOrderBtnKey: "dashboard.newOrderBtn",
+  navItems: [
+    { id: "orders", labelKey: "dashboard.navOrders", active: true },
+    { id: "menu", labelKey: "dashboard.navMenu" },
+    { id: "team", labelKey: "dashboard.navTeam" },
+    { id: "stats", labelKey: "dashboard.navStats" },
+    { id: "settings", labelKey: "dashboard.navSettings" },
+  ],
   metrics: [
-    { id: "ca", valueKey: "dashboard.metricCa", numericTarget: 184500, suffix: " F", labelKey: "dashboard.metricCaLabel" },
-    { id: "orders", valueKey: "dashboard.metricOrders", numericTarget: 37, labelKey: "dashboard.metricOrdersLabel" },
-    { id: "basket", valueKey: "dashboard.metricBasket", numericTarget: 4980, suffix: " F", labelKey: "dashboard.metricBasketLabel" },
-    { id: "cancel", valueKey: "dashboard.metricCancel", numericTarget: 2.1, decimals: 1, suffix: " %", labelKey: "dashboard.metricCancelLabel" },
+    {
+      id: "ca",
+      valueKey: "dashboard.metricCa",
+      numericTarget: 184500,
+      suffix: " F",
+      labelKey: "dashboard.metricCaLabel",
+      subKey: "dashboard.metricCaSub",
+      subPositive: true,
+    },
+    {
+      id: "orders",
+      valueKey: "dashboard.metricOrders",
+      numericTarget: 37,
+      labelKey: "dashboard.metricOrdersLabel",
+      subKey: "dashboard.metricOrdersSub",
+    },
+    {
+      id: "basket",
+      valueKey: "dashboard.metricBasket",
+      numericTarget: 4980,
+      suffix: " F",
+      labelKey: "dashboard.metricBasketLabel",
+      subKey: "dashboard.metricBasketSub",
+      subPositive: true,
+    },
+    {
+      id: "cancel",
+      valueKey: "dashboard.metricCancel",
+      numericTarget: 2.1,
+      decimals: 1,
+      suffix: "%",
+      labelKey: "dashboard.metricCancelLabel",
+      subKey: "dashboard.metricCancelSub",
+      subPositive: true,
+    },
   ],
-  hourlyActivity: [
-    { hour: "11h", heightPercent: 35 },
-    { hour: "12h", heightPercent: 80 },
-    { hour: "13h", heightPercent: 100 },
-    { hour: "14h", heightPercent: 65 },
-    { hour: "19h", heightPercent: 45 },
-    { hour: "20h", heightPercent: 90 },
-    { hour: "21h", heightPercent: 75 },
-    { hour: "22h", heightPercent: 40 },
-  ],
-  columns: [
-    { id: "col-1", labelKey: "dashboard.colReceived" },
-    { id: "col-2", labelKey: "dashboard.colKitchen" },
-    { id: "col-3", labelKey: "dashboard.colReady" },
-    { id: "col-4", labelKey: "dashboard.colDelivered" },
+  orders: {
+    received: [
+      {
+        id: "#0485",
+        channel: "Table 7 · QR",
+        items: "2 plats · 6 500 F",
+        price: "6 500 F",
+        status: "received",
+        btnKey: "dashboard.btnAccept",
+        hasRedBorder: true,
+      },
+      {
+        id: "#0484",
+        channel: "WhatsApp",
+        items: "1 plat · 3 500 F",
+        price: "3 500 F",
+        status: "received",
+        btnKey: "dashboard.btnAccept",
+      },
+    ],
+    preparing: [
+      {
+        id: "#0483",
+        channel: "Livraison",
+        items: "3 plats · 11 000 F",
+        price: "11 000 F",
+        status: "preparing",
+        btnKey: "dashboard.btnReady",
+      },
+      {
+        id: "#0482",
+        channel: "Table 12",
+        items: "4 plats · 7 000 F",
+        price: "7 000 F",
+        status: "preparing",
+        btnKey: "dashboard.btnReady",
+      },
+    ],
+    ready: [
+      {
+        id: "#0481",
+        channel: "À emporter",
+        items: "2 plats · 5 000 F",
+        price: "5 000 F",
+        status: "ready",
+        btnKey: "dashboard.btnDelivered",
+      },
+      {
+        id: "#0480",
+        channel: "Table 3 · QR",
+        items: "1 plat · 2 500 F",
+        price: "2 500 F",
+        status: "ready",
+        btnKey: "dashboard.btnDelivered",
+      },
+    ],
+  },
+  chartTitleKey: "dashboard.chartTitle",
+  hourlyBars: [
+    { label: "11H", heightPercent: 18, isPeak: false },
+    { heightPercent: 24, isPeak: false },
+    { label: "13H", heightPercent: 32, isPeak: false },
+    { heightPercent: 82, isPeak: true },
+    { heightPercent: 70, isPeak: true },
+    { label: "15H", heightPercent: 30, isPeak: false },
+    { heightPercent: 46, isPeak: false },
+    { heightPercent: 20, isPeak: false },
+    { label: "19H", heightPercent: 42, isPeak: false },
+    { heightPercent: 76, isPeak: true },
+    { label: "21H", heightPercent: 92, isPeak: true },
+    { heightPercent: 64, isPeak: true },
+    { heightPercent: 34, isPeak: false },
   ],
 };
 
