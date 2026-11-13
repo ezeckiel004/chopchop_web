@@ -89,14 +89,21 @@ export interface QrTableFeature {
 export interface QrTableContent {
   badgeKey: string;
   titleKey: string;
+  line1Key: string;
+  line2Key: string;
   subtitleKey: string;
+  bannerNoteKey: string;
   features: QrTableFeature[];
   phone: {
+    headerKey: string;
     tableKey: string;
+    tableSubtitleKey: string;
     scanningKey: string;
     validatedKey: string;
-    itemNameKey: string;
-    itemPriceKey: string;
+    item1NameKey: string;
+    item1PriceKey: string;
+    item2NameKey: string;
+    item2PriceKey: string;
     sentBadgeKey: string;
   };
 }
@@ -297,17 +304,24 @@ export const ABOUT_CONTENT: AboutContent = {
 export const QR_TABLE_CONTENT: QrTableContent = {
   badgeKey: "qrTable.badge",
   titleKey: "qrTable.title",
+  line1Key: "qrTable.line1",
+  line2Key: "qrTable.line2",
   subtitleKey: "qrTable.subtitle",
+  bannerNoteKey: "qrTable.bannerNote",
   features: [
     { icon: "smartphone", titleKey: "qrTable.feature1Title", descKey: "qrTable.feature1Desc" },
     { icon: "bolt", titleKey: "qrTable.feature2Title", descKey: "qrTable.feature2Desc" },
   ],
   phone: {
+    headerKey: "qrTable.phoneHeader",
     tableKey: "qrTable.phoneTable",
+    tableSubtitleKey: "qrTable.phoneTableSubtitle",
     scanningKey: "qrTable.phoneScanning",
     validatedKey: "qrTable.phoneTableValidated",
-    itemNameKey: "qrTable.phoneItemName",
-    itemPriceKey: "qrTable.phoneItemPrice",
+    item1NameKey: "qrTable.item1Name",
+    item1PriceKey: "qrTable.item1Price",
+    item2NameKey: "qrTable.item2Name",
+    item2PriceKey: "qrTable.item2Price",
     sentBadgeKey: "qrTable.phoneSentBadge",
   },
 };
