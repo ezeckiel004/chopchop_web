@@ -198,16 +198,20 @@ export default function Hero() {
       className="relative min-h-[92vh] pt-28 pb-20 flex items-center overflow-hidden"
       style={{
         backgroundColor: "var(--bg)",
-        backgroundImage: "radial-gradient(rgba(255, 255, 255, 0.12) 1.2px, transparent 1.2px)",
-        backgroundSize: "32px 32px",
         color: "var(--text)",
       }}
     >
-      {/* AMBIENT WARM RADIAL GLOW */}
+      {/* AMBIENT WARM RADIAL GLOWS (CLEAN SOLID BACKGROUND WITHOUT DOTS) */}
       <div
-        className="absolute top-1/3 right-1/4 w-[600px] h-[600px] rounded-full blur-[140px] opacity-20 pointer-events-none"
+        className="absolute top-1/3 right-1/4 w-[550px] h-[550px] rounded-full blur-[140px] opacity-15 pointer-events-none"
         style={{
           background: "radial-gradient(circle, #E8181B 0%, #FF5A2B 65%, transparent 100%)",
+        }}
+      />
+      <div
+        className="absolute bottom-1/4 left-10 w-[350px] h-[350px] rounded-full blur-[120px] opacity-10 pointer-events-none"
+        style={{
+          background: "radial-gradient(circle, #E8181B 0%, transparent 70%)",
         }}
       />
 
@@ -219,17 +223,17 @@ export default function Hero() {
           <div className="lg:col-span-7 flex flex-col items-start space-y-6">
             {/* 1. TOP BADGE: NOUVEAU · COMMANDE PAR QR, WHATSAPP & MOBILE MONEY */}
             <div
-              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E8181B] text-xs font-mono-receipt tracking-wider uppercase shadow-sm select-none"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#E8181B] text-[11px] font-mono-receipt font-bold tracking-wider uppercase select-none shadow-sm"
               style={{
-                backgroundColor: "color-mix(in srgb, var(--card) 90%, transparent)",
-                color: "var(--text)",
+                backgroundColor: "#18181B",
+                color: "#FFFFFF",
               }}
             >
               <span>{t(HERO_CONTENT.badgeKey)}</span>
             </div>
 
             {/* 2. MAIN HEADLINE WITH 4 MASKED LINES */}
-            <h1 className="font-display-condensed text-5xl sm:text-7xl lg:text-[5.8rem] tracking-tight text-left select-none leading-[0.90]">
+            <h1 className="font-display-condensed text-5xl sm:text-7xl lg:text-[5.75rem] tracking-tight text-left select-none leading-[0.90] uppercase">
               <span className="block overflow-hidden hero-headline-line">
                 <span className="inline-block transform">{t(HERO_CONTENT.headlineLine1Key)}</span>
               </span>
@@ -245,7 +249,7 @@ export default function Hero() {
             </h1>
 
             {/* HAND-DRAWN DYNAMIC UNDERLINE SVG UNDER LIVRÉE VITE. */}
-            <div className="w-full max-w-[340px] sm:max-w-[420px] -mt-4">
+            <div className="w-full max-w-[340px] sm:max-w-[420px] -mt-3.5 sm:-mt-4">
               <svg
                 ref={underlineSvgRef}
                 className="w-full h-3.5 text-[#FF5A2B] overflow-visible pointer-events-none"
@@ -266,7 +270,7 @@ export default function Hero() {
             {/* 3. PARAGRAPH / SUBTITLE */}
             <p
               className="text-base sm:text-lg max-w-xl font-normal leading-relaxed text-left"
-              style={{ color: "var(--text-soft)" }}
+              style={{ color: "#DEDEE4" }}
             >
               {t(HERO_CONTENT.descriptionKey)}
             </p>
@@ -275,20 +279,15 @@ export default function Hero() {
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <Link
                 href="/restaurants"
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-base text-white tracking-wide shadow-xl shadow-[#E8181B]/30 transition-all duration-200 transform hover:scale-[1.03] active:scale-[0.98] bg-[#E8181B]"
+                className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full font-bold text-base text-white tracking-wide shadow-lg shadow-[#E8181B]/30 transition-transform duration-200 hover:scale-[1.03] active:scale-[0.98] bg-[#E8181B]"
               >
                 <span>{t(HERO_CONTENT.ctaOrderKey)}</span>
-                <span className="text-lg">→</span>
+                <span className="text-lg leading-none">→</span>
               </Link>
 
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-semibold text-base border transition-colors hover:border-white"
-                style={{
-                  borderColor: "rgba(255, 255, 255, 0.25)",
-                  backgroundColor: "transparent",
-                  color: "var(--text)",
-                }}
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full font-semibold text-base border border-white/25 text-white transition-colors hover:border-white hover:bg-white/5"
               >
                 <span>{t(HERO_CONTENT.ctaRestoKey)}</span>
               </Link>
@@ -296,18 +295,13 @@ export default function Hero() {
 
             {/* 5. PAYMENT TRUST BADGES ROW */}
             <div className="flex flex-wrap items-center gap-2.5 pt-4 text-xs font-mono-receipt">
-              <span className="uppercase tracking-wider font-semibold" style={{ color: "var(--muted)" }}>
+              <span className="uppercase tracking-wider font-bold text-[#9E9EA6]">
                 {t(HERO_CONTENT.paymentLabelKey)}
               </span>
               {["MTN MoMo", "Moov Money", "Orange Money", "Wave"].map((pName) => (
                 <span
                   key={pName}
-                  className="px-3.5 py-1 rounded-full border text-[11px] font-semibold"
-                  style={{
-                    borderColor: "rgba(255, 255, 255, 0.15)",
-                    backgroundColor: "rgba(255, 255, 255, 0.05)",
-                    color: "var(--text-soft)",
-                  }}
+                  className="px-3.5 py-1 rounded-full border border-white/15 bg-white/5 text-[#DEDEE4] text-[11px] font-semibold"
                 >
                   {pName}
                 </span>
@@ -355,7 +349,7 @@ export default function Hero() {
                 alt="ChopChop Gourmet Sandwich"
                 fill
                 priority
-                className="object-cover object-center"
+                className="object-cover object-top"
                 sizes="(max-width: 768px) 280px, 350px"
               />
             </div>
