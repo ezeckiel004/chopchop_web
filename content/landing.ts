@@ -108,19 +108,49 @@ export interface QrTableContent {
   };
 }
 
-export interface BentoTile {
-  id: string;
-  size: "large" | "medium" | "small";
-  titleKey: string;
-  descKey: string;
-  type: "momo" | "whatsapp" | "offline" | "gps";
-}
-
 export interface AfricaBentoContent {
   badgeKey: string;
   titleKey: string;
-  subtitleKey: string;
-  tiles: BentoTile[];
+  line1Key: string;
+  line2Key: string;
+  tile1: {
+    tagKey: string;
+    titleKey: string;
+    descKey: string;
+    ticketConfirmKey: string;
+    ticketAmountKey: string;
+    ticketMetaKey: string;
+    chat1Key: string;
+    chat2Key: string;
+    chat3Key: string;
+  };
+  tile2: {
+    tagKey: string;
+    titleKey: string;
+    descKey: string;
+  };
+  tile3: {
+    tagKey: string;
+    titleKey: string;
+    descKey: string;
+  };
+  tile4: {
+    tagKey: string;
+    titleKey: string;
+    descKey: string;
+  };
+  tile5: {
+    tagKey: string;
+    titleKey: string;
+    descKey: string;
+  };
+  tile6: {
+    tagKey: string;
+    titleKey: string;
+    descKey: string;
+    restoKey: string;
+    clientKey: string;
+  };
 }
 
 export interface DashboardMetric {
@@ -329,13 +359,46 @@ export const QR_TABLE_CONTENT: QrTableContent = {
 export const AFRICA_BENTO_CONTENT: AfricaBentoContent = {
   badgeKey: "africaBento.badge",
   titleKey: "africaBento.title",
-  subtitleKey: "africaBento.subtitle",
-  tiles: [
-    { id: "momo", size: "large", titleKey: "africaBento.momoTitle", descKey: "africaBento.momoDesc", type: "momo" },
-    { id: "whatsapp", size: "small", titleKey: "africaBento.waTitle", descKey: "africaBento.waDesc", type: "whatsapp" },
-    { id: "offline", size: "small", titleKey: "africaBento.offlineTitle", descKey: "africaBento.offlineDesc", type: "offline" },
-    { id: "gps", size: "medium", titleKey: "africaBento.gpsTitle", descKey: "africaBento.gpsDesc", type: "gps" },
-  ],
+  line1Key: "africaBento.line1",
+  line2Key: "africaBento.line2",
+  tile1: {
+    tagKey: "africaBento.tile1Tag",
+    titleKey: "africaBento.tile1Title",
+    descKey: "africaBento.tile1Desc",
+    ticketConfirmKey: "africaBento.tile1TicketConfirm",
+    ticketAmountKey: "africaBento.tile1TicketAmount",
+    ticketMetaKey: "africaBento.tile1TicketMeta",
+    chat1Key: "africaBento.tile1Chat1",
+    chat2Key: "africaBento.tile1Chat2",
+    chat3Key: "africaBento.tile1Chat3",
+  },
+  tile2: {
+    tagKey: "africaBento.tile2Tag",
+    titleKey: "africaBento.tile2Title",
+    descKey: "africaBento.tile2Desc",
+  },
+  tile3: {
+    tagKey: "africaBento.tile3Tag",
+    titleKey: "africaBento.tile3Title",
+    descKey: "africaBento.tile3Desc",
+  },
+  tile4: {
+    tagKey: "africaBento.tile4Tag",
+    titleKey: "africaBento.tile4Title",
+    descKey: "africaBento.tile4Desc",
+  },
+  tile5: {
+    tagKey: "africaBento.tile5Tag",
+    titleKey: "africaBento.tile5Title",
+    descKey: "africaBento.tile5Desc",
+  },
+  tile6: {
+    tagKey: "africaBento.tile6Tag",
+    titleKey: "africaBento.tile6Title",
+    descKey: "africaBento.tile6Desc",
+    restoKey: "africaBento.tile6Resto",
+    clientKey: "africaBento.tile6Client",
+  },
 };
 
 export const DASHBOARD_CONTENT: DashboardContent = {
