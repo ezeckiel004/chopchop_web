@@ -366,7 +366,23 @@
       "themeDark": "Dark mode",
       "themeLight": "Light mode",
       "menuOpen": "Open menu",
-      "menuClose": "Close menu"
+      "menuClose": "Close menu",
+      "header": {
+        "nav": {
+          "home": "Home",
+          "restaurants": "Restaurants",
+          "becomePartner": "Become a partner",
+          "about": "About",
+          "contact": "Contact"
+        },
+        "login": "Login",
+        "order": "Order",
+        "cartAria": "Shopping Cart",
+        "themeDark": "Dark mode",
+        "themeLight": "Light mode",
+        "menuOpen": "Open menu",
+        "menuClose": "Close menu"
+      }
     },
     "hero": {
       "badge": "Ready to order from 500+ locations",

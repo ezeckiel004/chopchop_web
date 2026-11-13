@@ -366,7 +366,23 @@
       "themeDark": "Mode sombre",
       "themeLight": "Mode clair",
       "menuOpen": "Ouvrir le menu",
-      "menuClose": "Fermer le menu"
+      "menuClose": "Fermer le menu",
+      "header": {
+        "nav": {
+          "home": "Accueil",
+          "restaurants": "Restaurants",
+          "becomePartner": "Devenir partenaire",
+          "about": "À propos",
+          "contact": "Contact"
+        },
+        "login": "Connexion",
+        "order": "Commander",
+        "cartAria": "Panier d'achats",
+        "themeDark": "Mode sombre",
+        "themeLight": "Mode clair",
+        "menuOpen": "Ouvrir le menu",
+        "menuClose": "Fermer le menu"
+      }
     },
     "hero": {
       "badge": "Prêt à commander dans +500 lieux",

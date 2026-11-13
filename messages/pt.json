@@ -14,7 +14,23 @@
       "themeDark": "Modo escuro",
       "themeLight": "Modo claro",
       "menuOpen": "Abrir menu",
-      "menuClose": "Fechar menu"
+      "menuClose": "Fechar menu",
+      "header": {
+        "nav": {
+          "home": "Início",
+          "restaurants": "Restaurantes",
+          "becomePartner": "Tornar-se parceiro",
+          "about": "Sobre nós",
+          "contact": "Contato"
+        },
+        "login": "Entrar",
+        "order": "Pedir",
+        "cartAria": "Carrinho de compras",
+        "themeDark": "Modo escuro",
+        "themeLight": "Modo claro",
+        "menuOpen": "Abrir menu",
+        "menuClose": "Fechar menu"
+      }
     },
     "hero": {
       "badge": "Pronto para pedir em +500 locais",

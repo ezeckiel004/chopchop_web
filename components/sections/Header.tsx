@@ -19,6 +19,19 @@ export default function Header() {
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
 
+  const getNavLabel = (key: string) => {
+    const cleanKey = key.replace(/^(landing\.)?(header\.)?/, "");
+    const val = t(cleanKey);
+    if (!val || val === `landing.header.${cleanKey}` || val.includes("landing.")) {
+      if (cleanKey.includes("home")) return locale === "en" ? "Home" : locale === "pt" ? "Início" : "Accueil";
+      if (cleanKey.includes("restaurants")) return locale === "pt" ? "Restaurantes" : "Restaurants";
+      if (cleanKey.includes("becomePartner")) return locale === "en" ? "Become a partner" : locale === "pt" ? "Tornar-se parceiro" : "Devenir partenaire";
+      if (cleanKey.includes("about")) return locale === "en" ? "About" : locale === "pt" ? "Sobre nós" : "À propos";
+      if (cleanKey.includes("contact")) return locale === "pt" ? "Contato" : "Contact";
+    }
+    return val;
+  };
+
   useEffect(() => {
     setMounted(true);
     const handleScroll = () => {
@@ -113,7 +126,7 @@ export default function Header() {
                 e.currentTarget.style.color = "var(--text-soft)";
               }}
             >
-              {t(item.labelKey)}
+              {getNavLabel(item.labelKey)}
               <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#E8181B] transition-all duration-200 hover:w-full group-hover:w-full" />
             </Link>
           ))}
@@ -266,7 +279,7 @@ export default function Header() {
                   borderColor: "var(--line)",
                 }}
               >
-                {t(item.labelKey)}
+                {getNavLabel(item.labelKey)}
               </Link>
             ))}
           </div>
