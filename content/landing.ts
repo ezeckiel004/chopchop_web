@@ -221,6 +221,7 @@ export interface PricingContent {
 
 export interface TestimonialItem {
   id: string;
+  initials: string;
   nameKey: string;
   roleKey: string;
   quoteKey: string;
@@ -231,7 +232,6 @@ export interface TestimonialItem {
 export interface TestimonialsContent {
   badgeKey: string;
   titleKey: string;
-  subtitleKey: string;
   items: TestimonialItem[];
 }
 
@@ -621,31 +621,33 @@ export const PRICING_CONTENT: PricingContent = {
 export const TESTIMONIALS_CONTENT: TestimonialsContent = {
   badgeKey: "testimonials.badge",
   titleKey: "testimonials.title",
-  subtitleKey: "testimonials.subtitle",
   items: [
     {
       id: "t1",
+      initials: "AK",
       nameKey: "testimonials.t1Name",
       roleKey: "testimonials.t1Role",
       quoteKey: "testimonials.t1Quote",
       rating: 5,
-      tiltDeg: -1.5,
+      tiltDeg: -0.6,
     },
     {
       id: "t2",
+      initials: "KM",
       nameKey: "testimonials.t2Name",
       roleKey: "testimonials.t2Role",
       quoteKey: "testimonials.t2Quote",
       rating: 5,
-      tiltDeg: 1.2,
+      tiltDeg: 0,
     },
     {
       id: "t3",
+      initials: "FD",
       nameKey: "testimonials.t3Name",
       roleKey: "testimonials.t3Role",
       quoteKey: "testimonials.t3Quote",
       rating: 5,
-      tiltDeg: -0.8,
+      tiltDeg: 0.6,
     },
   ],
 };

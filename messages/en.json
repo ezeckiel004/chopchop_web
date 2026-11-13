@@ -587,18 +587,17 @@
       "businessCta": "Talk to the team"
     },
     "testimonials": {
-      "badge": "STORIES FROM THE FIELD",
-      "title": "LOVED BY CHEFS & FOODIES",
-      "subtitle": "Discover how ChopChop powers everyday meals across the continent.",
-      "t1Name": "Aïcha Diallo",
-      "t1Role": "Founder, Le Maquis Moderne (Abidjan)",
-      "t1Quote": "« Since adopting ChopChop, our peak hour ticket turnaround has doubled. Diners love having the QR code right on the table! »",
-      "t2Name": "Kofi Mensah",
-      "t2Role": "General Manager, Urban Grill (Accra)",
-      "t2Quote": "« The ultra-low commission and direct Mobile Money payouts transformed our unit economics. We could not run without it. »",
-      "t3Name": "Fatou Sow",
-      "t3Role": "Dedicated Foodie (Dakar)",
-      "t3Quote": "« Delivery in under 25 minutes flat, meals arrive piping hot and impeccably packaged. I don't order from anywhere else! »"
+      "badge": "TESTIMONIALS",
+      "title": "WHAT OUR CLIENTS SAY",
+      "t1Name": "Aminata Koné",
+      "t1Role": "Loyal customer since 2023",
+      "t1Quote": "\"ChopChop revolutionized the way I order. Ultra fast delivery, meals always arrive piping hot. I recommend it to all my friends!\"",
+      "t2Name": "Kwame Mensah",
+      "t2Role": "Manager at TechHub Accra",
+      "t2Quote": "\"We order for our entire team via ChopChop. The restaurant dashboard is incredibly well thought out. Top-tier customer support!\"",
+      "t3Name": "Fatou Diallo",
+      "t3Role": "Restaurant Owner — Lagos",
+      "t3Quote": "\"Since joining ChopChop, my orders grew by 40%. The platform is simple, effective and my customers love it.\""
     },
     "gallery": {
       "badge": "VISUAL EXPERIENCE",

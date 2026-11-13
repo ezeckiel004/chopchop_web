@@ -236,17 +236,16 @@
     },
     "testimonials": {
       "badge": "DEPOIMENTOS",
-      "title": "O QUE DIZEM OS NOSSOS PARCEIROS",
-      "subtitle": "Restaurantes e clientes contam seu dia a dia com o ChopChop.",
-      "t1Name": "Aïcha Diallo",
-      "t1Role": "Fundadora, Le Maquis Moderne (Abidjan)",
-      "t1Quote": "« Desde que começamos a usar o ChopChop, nossos pedidos nos horários de pico saem duas vezes mais rápido. Os clientes adoram o QR Code na mesa! »",
-      "t2Name": "Kofi Mensah",
-      "t2Role": "Gerente, Urban Grill (Accra)",
-      "t2Quote": "« A comissão ultrabaixa e o repasse direto via Mobile Money transformaram nossa rentabilidade. Uma ferramenta essencial. »",
-      "t3Name": "Fatou Sow",
-      "t3Role": "Cliente apaixonada por gastronomia (Dakar)",
-      "t3Quote": "« Entrega em menos de 25 minutos cronometrados, comida sempre fumegante e embalagem impecável. Não peço em outro lugar! »"
+      "title": "O QUE DIZEM NOSSOS CLIENTES",
+      "t1Name": "Aminata Koné",
+      "t1Role": "Cliente fiel desde 2023",
+      "t1Quote": "\"O ChopChop revolucionou a forma como faço pedidos. Entrega ultrarrápida, os pratos sempre chegam bem quentes. Recomendo a todos!\"",
+      "t2Name": "Kwame Mensah",
+      "t2Role": "Gerente no TechHub Accra",
+      "t2Quote": "\"Pedimos para toda a nossa equipe pelo ChopChop. O painel do restaurante é incrivelmente bem pensado. Suporte impecável!\"",
+      "t3Name": "Fatou Diallo",
+      "t3Role": "Proprietária de restaurante — Lagos",
+      "t3Quote": "\"Desde que entrei no ChopChop, meus pedidos aumentaram 40%. A plataforma é simples, eficaz e meus clientes adoram.\""
     },
     "gallery": {
       "badge": "GALERIA",

@@ -587,18 +587,17 @@
       "businessCta": "Parler à l'équipe"
     },
     "testimonials": {
-      "badge": "RETOURS DU TERRAIN",
-      "title": "CE QUE DISENT CEUX QUI L'UTILISENT",
-      "subtitle": "Restaurateurs et clients partagent leur quotidien avec ChopChop.",
-      "t1Name": "Aïcha Diallo",
-      "t1Role": "Fondatrice, Le Maquis Moderne (Abidjan)",
-      "t1Quote": "« Depuis que nous utilisons ChopChop, nos commandes aux heures de pointe sortent deux fois plus vite. Les clients adorent le QR Code à table ! »",
-      "t2Name": "Kofi Mensah",
-      "t2Role": "Manager, Urban Grill (Accra)",
-      "t2Quote": "« La commission ultra-basse et l'encaissement direct Mobile Money ont transformé notre rentabilité. Un outil indispensable au quotidien. »",
-      "t3Name": "Fatou Sow",
-      "t3Role": "Gourmande passionnée (Dakar)",
-      "t3Quote": "« Livraison en moins de 25 minutes chrono, nourriture toujours brûlante et emballage soigné. Je ne commande plus ailleurs ! »"
+      "badge": "TÉMOIGNAGES",
+      "title": "CE QUE NOS CLIENTS EN DISENT",
+      "t1Name": "Aminata Koné",
+      "t1Role": "Fidèle cliente depuis 2023",
+      "t1Quote": "\"ChopChop a révolutionné ma façon de commander. Livraison ultra rapide, les plats arrivent toujours bien chauds. Je recommande à tous mes amis !\"",
+      "t2Name": "Kwame Mensah",
+      "t2Role": "Manager chez TechHub Accra",
+      "t2Quote": "\"On commande pour toute notre équipe via ChopChop. Le tableau de bord restaurant est incroyablement bien pensé. Service client au top !\"",
+      "t3Name": "Fatou Diallo",
+      "t3Role": "Restauratrice — Lagos",
+      "t3Quote": "\"Depuis que j'ai rejoint ChopChop, mes commandes ont augmenté de 40 %. La plateforme est simple, efficace et mes clients l'adorent.\""
     },
     "gallery": {
       "badge": "L'EXPÉRIENCE EN IMAGES",
