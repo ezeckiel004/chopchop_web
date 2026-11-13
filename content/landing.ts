@@ -193,11 +193,11 @@ export interface FooterContent {
 }
 
 export const HEADER_NAV_ITEMS: NavItem[] = [
-  { id: "home", href: "#accueil", labelKey: "nav.home" },
+  { id: "home", href: "/", labelKey: "nav.home" },
   { id: "restaurants", href: "/restaurants", labelKey: "nav.restaurants" },
   { id: "partner", href: "/register", labelKey: "nav.becomePartner" },
-  { id: "about", href: "#a-propos", labelKey: "nav.about" },
-  { id: "contact", href: "#contact", labelKey: "nav.contact" },
+  { id: "about", href: "/a-propos", labelKey: "nav.about" },
+  { id: "contact", href: "/contact", labelKey: "nav.contact" },
 ];
 
 export const HERO_CONTENT: HeroContent = {

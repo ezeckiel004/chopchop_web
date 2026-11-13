@@ -8,6 +8,8 @@ import { animate, createScope, stagger } from "animejs";
 import { useTranslations, useLocale, Locale } from "@/lib/i18n";
 import { HEADER_NAV_ITEMS } from "@/content/landing";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { useCartStore } from "@/store/cart";
+import { useAuthStore } from "@/store/auth";
 
 export default function Header() {
   const t = useTranslations("landing.header");
@@ -18,6 +20,10 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const prefersReduced = usePrefersReducedMotion();
+
+  const cartItems = useCartStore((s) => s.items);
+  const cartCount = mounted ? cartItems.reduce((acc, i) => acc + (i.qty || 1), 0) : 0;
+  const { isAuthenticated, user } = useAuthStore();
 
   const getNavLabel = (key: string) => {
     const cleanKey = key.replace(/^(landing\.)?(header\.)?/, "");
@@ -193,9 +199,36 @@ export default function Header() {
             ))}
           </div>
 
-          {/* CART BUTTON WITH BADGE */}
+          {/* USER / AUTH LINK */}
+          {mounted && isAuthenticated ? (
+            <Link
+              href={user?.role === "MANAGER" || user?.role === "SUPERADMIN" ? "/dashboard" : "/compte"}
+              aria-label="Mon compte"
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-mono-receipt transition-colors hover:border-[#E8181B]"
+              style={{
+                borderColor: "var(--line)",
+                backgroundColor: "var(--card)",
+                color: "var(--text)",
+              }}
+            >
+              <svg className="w-3.5 h-3.5 text-[#E8181B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
+              <span className="font-semibold truncate max-w-[85px]">{user?.firstName || "Compte"}</span>
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="hidden lg:inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-full transition-colors hover:text-[#E8181B]"
+              style={{ color: "var(--text-soft)" }}
+            >
+              {t("login") || "Connexion"}
+            </Link>
+          )}
+
+          {/* CART BUTTON WITH REAL STORE BADGE */}
           <Link
-            href="/cart"
+            href="/panier"
             aria-label={t("cartAria")}
             className="relative p-2 rounded-full border transition-colors flex items-center justify-center cursor-pointer"
             style={{
@@ -212,9 +245,11 @@ export default function Header() {
                 d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"
               />
             </svg>
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#E8181B] text-white text-[10px] font-bold flex items-center justify-center font-mono-receipt">
-              2
-            </span>
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-[#E8181B] text-white text-[10px] font-bold flex items-center justify-center font-mono-receipt">
+                {cartCount}
+              </span>
+            )}
           </Link>
 
           {/* ORDER CTA */}
