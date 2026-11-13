@@ -47,11 +47,15 @@ export interface HowItWorksContent {
   clients: {
     tabKey: string;
     ticketTagKey: string;
+    ctaKey: string;
+    ctaHref: string;
     steps: StepItem[];
   };
   restaurants: {
     tabKey: string;
     ticketTagKey: string;
+    ctaKey: string;
+    ctaHref: string;
     steps: StepItem[];
   };
 }
@@ -249,6 +253,8 @@ export const HOW_IT_WORKS_CONTENT: HowItWorksContent = {
   clients: {
     tabKey: "howItWorks.tabClients",
     ticketTagKey: "howItWorks.ticketClientsTag",
+    ctaKey: "howItWorks.ctaOrder",
+    ctaHref: "/restaurants",
     steps: [
       { number: "01", titleKey: "howItWorks.stepClient1Title", descKey: "howItWorks.stepClient1Desc" },
       { number: "02", titleKey: "howItWorks.stepClient2Title", descKey: "howItWorks.stepClient2Desc" },
@@ -258,6 +264,8 @@ export const HOW_IT_WORKS_CONTENT: HowItWorksContent = {
   restaurants: {
     tabKey: "howItWorks.tabRestaurants",
     ticketTagKey: "howItWorks.ticketRestaurantsTag",
+    ctaKey: "howItWorks.ctaResto",
+    ctaHref: "/register",
     steps: [
       { number: "01", titleKey: "howItWorks.stepResto1Title", descKey: "howItWorks.stepResto1Desc" },
       { number: "02", titleKey: "howItWorks.stepResto2Title", descKey: "howItWorks.stepResto2Desc" },
