@@ -51,7 +51,7 @@ export default function MarqueeBand() {
 
   return (
     <div
-      className="relative z-20 py-4 bg-[#E8181B] text-white shadow-xl overflow-hidden transform -rotate-1 select-none my-6 sm:my-10"
+      className="relative z-20 py-4.5 bg-[#E8181B] text-white shadow-md overflow-hidden select-none m-0 border-y border-[#C41114]"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >

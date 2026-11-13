@@ -193,25 +193,80 @@ export default function Hero() {
     <section
       ref={rootRef}
       id="accueil"
-      className="relative min-h-[92vh] pt-28 pb-20 flex items-center overflow-hidden"
+      className="relative pt-24 sm:pt-28 pb-8 sm:pb-10 flex items-center overflow-hidden"
       style={{
         backgroundColor: "var(--bg)",
         color: "var(--text)",
       }}
     >
-      {/* AMBIENT WARM RADIAL GLOWS (CLEAN SOLID BACKGROUND WITHOUT DOTS) */}
-      <div
-        className="absolute top-1/3 right-1/4 w-[550px] h-[550px] rounded-full blur-[140px] opacity-15 pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, #E8181B 0%, #FF5A2B 65%, transparent 100%)",
-        }}
-      />
-      <div
-        className="absolute bottom-1/4 left-10 w-[350px] h-[350px] rounded-full blur-[120px] opacity-10 pointer-events-none"
-        style={{
-          background: "radial-gradient(circle, #E8181B 0%, transparent 70%)",
-        }}
-      />
+      {/* BACKGROUND FLOATING FOOD ICONS & BOTTLES (MATCHING OTHER PUBLIC PAGES, SUBTLE OPACITY 0.04-0.08) */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden select-none" aria-hidden="true">
+        {/* Bouteille haut droite */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/6201/6201416.png"
+          alt=""
+          className="absolute top-[8%] right-[30%] w-[36px] sm:w-[42px] opacity-[0.08] animate-float-medium -rotate-[20deg]"
+          style={{ animationDelay: "1.5s" }}
+        />
+
+        {/* Tomate haut gauche */}
+        <div
+          className="absolute top-[14%] left-[6%] text-[50px] sm:text-[60px] opacity-[0.06] animate-float-slow -rotate-12 grayscale-[0.2]"
+          style={{ animationDelay: "0s" }}
+        >
+          🍅
+        </div>
+
+        {/* Piment milieu gauche */}
+        <div
+          className="absolute top-[42%] left-[4%] text-[40px] sm:text-[46px] opacity-[0.06] animate-float-medium rotate-12 grayscale-[0.2]"
+          style={{ animationDelay: "2s" }}
+        >
+          🌶️
+        </div>
+
+        {/* Citron bas gauche */}
+        <div
+          className="absolute bottom-[16%] left-[10%] text-[48px] sm:text-[54px] opacity-[0.05] animate-float-slow rotate-45 grayscale-[0.2]"
+          style={{ animationDelay: "1s" }}
+        >
+          🍋
+        </div>
+
+        {/* Bouteille bas gauche */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://cdn-icons-png.flaticon.com/512/6201/6201416.png"
+          alt=""
+          className="absolute bottom-[10%] left-[24%] w-[30px] sm:w-[35px] opacity-[0.08] animate-float-slow rotate-12"
+          style={{ animationDelay: "2.2s" }}
+        />
+
+        {/* Pastèque bas centre */}
+        <div
+          className="absolute bottom-[8%] right-[42%] text-[54px] sm:text-[64px] opacity-[0.04] animate-float-slow rotate-[15deg] grayscale-[0.2]"
+          style={{ animationDelay: "0.5s" }}
+        >
+          🍉
+        </div>
+
+        {/* Avocat milieu droite */}
+        <div
+          className="absolute top-[68%] right-[10%] text-[44px] sm:text-[50px] opacity-[0.06] animate-float-fast -rotate-6 grayscale-[0.2]"
+          style={{ animationDelay: "3s" }}
+        >
+          🥑
+        </div>
+
+        {/* Petite tomate haut droite */}
+        <div
+          className="absolute top-[26%] right-[5%] text-[36px] sm:text-[42px] opacity-[0.05] animate-float-fast -rotate-15 grayscale-[0.2]"
+          style={{ animationDelay: "2.5s" }}
+        >
+          🍅
+        </div>
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -310,7 +365,7 @@ export default function Hero() {
           {/* ========================================================= */}
           {/* RIGHT COLUMN: SANDWICH CARD + RECEIPT TICKET + PILLS      */}
           {/* ========================================================= */}
-          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[520px] sm:min-h-[580px]">
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[560px] sm:min-h-[620px]">
             {/* FLOATING PILL 1: LIVRÉ EN < 25 MIN (TOP-LEFT, TILTED -8 DEG) */}
             <div
               ref={pillDeliveryRef}
@@ -352,10 +407,10 @@ export default function Hero() {
               />
             </div>
 
-            {/* THE RECEIPT TICKET ("TICKET DE CAISSE") - ALWAYS 100% VISIBLE */}
+            {/* THE RECEIPT TICKET ("TICKET DE CAISSE") - SHIFTED DOWN AS IN MOCKUP */}
             <div
               ref={ticketRef}
-              className="absolute top-6 -right-2 sm:-right-8 z-20 w-[290px] sm:w-[325px] rounded-t-2xl shadow-2xl overflow-hidden select-none"
+              className="absolute top-24 sm:top-28 lg:top-32 -right-2 sm:-right-8 z-20 w-[290px] sm:w-[325px] rounded-t-2xl shadow-2xl overflow-hidden select-none"
               style={{
                 backgroundColor: "#FFFDF8",
                 borderTop: "1px solid #E5E0D5",
