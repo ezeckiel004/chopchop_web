@@ -72,6 +72,10 @@ export interface AboutStat {
 export interface AboutContent {
   badgeKey: string;
   titleKey: string;
+  line1Key: string;
+  line2Key: string;
+  line3Key: string;
+  line4Key: string;
   paragraphs: string[];
   stats: AboutStat[];
 }
@@ -277,7 +281,11 @@ export const HOW_IT_WORKS_CONTENT: HowItWorksContent = {
 export const ABOUT_CONTENT: AboutContent = {
   badgeKey: "about.badge",
   titleKey: "about.title",
-  paragraphs: ["about.p1", "about.p2", "about.p3"],
+  line1Key: "about.line1",
+  line2Key: "about.line2",
+  line3Key: "about.line3",
+  line4Key: "about.line4",
+  paragraphs: ["about.p1"],
   stats: [
     { id: "stat-1", valueKey: "about.stat1Value", labelKey: "about.stat1Label" },
     { id: "stat-2", valueKey: "about.stat2Value", numericTarget: 15, prefix: "< ", suffix: " min", labelKey: "about.stat2Label" },

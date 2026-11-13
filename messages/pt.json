@@ -95,19 +95,21 @@
       "ctaResto": "Começar agora →"
     },
     "about": {
-      "badge": "NOSSA HISTÓRIA",
-      "title": "NÃO INVENTAMOS A ENTREGA. NÓS A SUBSTITUÍMOS.",
-      "p1": "O ChopChop nasceu de uma missão simples: provar que comer rápido pode significar comer bem.",
-      "p2": "Em 2023, abrimos nossa primeira cozinha com uma convicção: o mundo não precisava de mais uma rede de fast-food. Precisava de uma alternativa melhor.",
-      "p3": "Toda decisão no ChopChop começa com uma pergunta: «Isso é realmente bom para nossos clientes?» Não só saboroso. Realmente benéfico para a saúde, para o cozinheiro local e para a comunidade.",
+      "badge": "SOBRE O CHOPCHOP",
+      "title": "NÃO INVENTÁMOS A ENTREGA. SUBSTITUÍMO-LA.",
+      "line1": "NÃO INVENTÁMOS",
+      "line2": "A ENTREGA.",
+      "line3": "NÓS",
+      "line4": "SUBSTITUÍMO-LA.",
+      "p1": "O ChopChop nasceu de uma missão simples: provar que comer rápido pode rimar com comer bem, e dar aos restaurantes africanos as suas próprias ferramentas digitais, sem intermediários que guardam os seus clientes.",
       "stat1Value": "2-4 %",
-      "stat1Label": "Menor comissão do mercado",
+      "stat1Label": "de comissão, contra 15 a 30% nas plataformas habituais",
       "stat2Value": "< 15 min",
-      "stat2Label": "Tempo médio de preparo na cozinha",
+      "stat2Label": "para criar o seu restaurante online",
       "stat3Value": "0 F",
-      "stat3Label": "Taxa de adesão zero e sem fidelidade",
-      "stat4Value": "2G · 3G",
-      "stat4Label": "Tecnologia otimizada para conexões lentas"
+      "stat3Label": "para começar: o plano Starter é gratuito",
+      "stat4Value": "2G • 3G",
+      "stat4Label": "um site leve, pensado para conexões lentas"
     },
     "qrTable": {
       "badge": "EXPERIÊNCIA NO SALÃO",

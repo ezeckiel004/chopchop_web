@@ -447,19 +447,21 @@
       "ctaResto": "Get started now →"
     },
     "about": {
-      "badge": "OUR STORY",
+      "badge": "ABOUT CHOPCHOP",
       "title": "WE DIDN'T INVENT DELIVERY. WE REPLACED IT.",
-      "p1": "ChopChop was born with a simple mission: proving fast food can mean great food.",
-      "p2": "In 2023, we opened our first kitchen with one conviction: the world didn't need another fast-food chain. It needed a better alternative.",
-      "p3": "Every decision at ChopChop begins with one question: 'Is this truly good for our customers?' Not just tasty. Truly good for health, for local chefs, and for our communities.",
+      "line1": "WE DIDN'T INVENT",
+      "line2": "FOOD DELIVERY.",
+      "line3": "WE JUST",
+      "line4": "REPLACED IT.",
+      "p1": "ChopChop was born from a simple mission: proving that eating fast can rhyme with eating well, and giving African restaurateurs their own digital tools, without middlemen keeping their customers.",
       "stat1Value": "2-4 %",
-      "stat1Label": "Lowest commission in the market",
+      "stat1Label": "commission fee, compared to 15 to 30% on food aggregators",
       "stat2Value": "< 15 min",
-      "stat2Label": "Average kitchen prep time",
+      "stat2Label": "to launch your restaurant online",
       "stat3Value": "0 F",
-      "stat3Label": "Zero setup fee & no lock-in",
-      "stat4Value": "2G · 3G",
-      "stat4Label": "Optimized for low-bandwidth networks"
+      "stat3Label": "to get started: the Starter plan is free",
+      "stat4Value": "2G • 3G",
+      "stat4Label": "a lightweight app built for low-bandwidth connections"
     },
     "qrTable": {
       "badge": "DINE-IN EXPERIENCE",
