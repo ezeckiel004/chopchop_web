@@ -1,25 +1,40 @@
 import type { Metadata } from "next";
-import Header from "@/components/public/Header";
-import HeroSection from "@/components/public/HeroSection";
-import StatsSection from "@/components/public/StatsSection";
-import QrFeatureSection from "@/components/public/QrFeatureSection";
-import HowItWorksSection from "@/components/public/HowItWorksSection";
-import TestimonialsSection from "@/components/public/TestimonialsSection";
-import MomentsGallery from "@/components/public/MomentsGallery";
-import Footer from "@/components/public/Footer";
+import Header from "@/components/sections/Header";
+import Hero from "@/components/sections/Hero";
+import MarqueeBand from "@/components/sections/MarqueeBand";
+import HowItWorks from "@/components/sections/HowItWorks";
+import About from "@/components/sections/About";
+import QrTable from "@/components/sections/QrTable";
+import AfricaBento from "@/components/sections/AfricaBento";
+import Dashboard from "@/components/sections/Dashboard";
+import Pricing from "@/components/sections/Pricing";
+import Testimonials from "@/components/sections/Testimonials";
+import Gallery from "@/components/sections/Gallery";
+import CtaBand from "@/components/sections/CtaBand";
+import Footer from "@/components/sections/Footer";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://chopchopweb.vercel.app";
 
 export const metadata: Metadata = {
-  title: "ChopChop — Commandez vos plats préférés",
-  description: "ChopChop est la plateforme SaaS multi-restaurants pour l'Afrique. Commandez en ligne, sur place ou à emporter depuis vos restaurants préférés.",
-  keywords: ["restaurant", "commande en ligne", "livraison de nourriture", "Afrique", "fast food", "ChopChop", "QR code menu"],
+  title: "ChopChop — La Plateforme Multi-Restaurants pour l'Afrique",
+  description:
+    "Des ingrédients frais. Des saveurs authentiques. Livré en moins de 25 minutes ou commandé à table par QR Code. ChopChop réinvente la restauration en Afrique.",
+  keywords: [
+    "restaurant afrique",
+    "commande en ligne dakar",
+    "livraison abidjan",
+    "qr code menu restaurant",
+    "mobile money restaurant",
+    "fast-food afrique",
+    "saas restaurant afrique",
+    "ChopChop",
+  ],
   alternates: {
     canonical: BASE_URL,
   },
   openGraph: {
-    title: "ChopChop — Commandez vos plats préférés",
-    description: "Découvrez les meilleurs restaurants et commandez en ligne vos plats préférés avec ChopChop.",
+    title: "ChopChop Africa — Commandez vos plats préférés",
+    description: "Des ingrédients frais. Des saveurs authentiques. Livré en moins de 25 minutes.",
     url: BASE_URL,
     siteName: "ChopChop Africa",
     locale: "fr_FR",
@@ -37,22 +52,68 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "ChopChop — Commandez vos plats préférés",
-    description: "Découvrez les meilleurs restaurants et commandez en ligne avec ChopChop.",
+    title: "ChopChop Africa — Commandez vos plats préférés",
+    description: "Plateforme multi-restaurants pour l'Afrique. Commandes QR Code & livraison rapide.",
     images: [`${BASE_URL}/og-image.png`],
   },
 };
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen bg-[#FAFAF8] dark:bg-[#111111] overflow-x-hidden w-full">
+    <main
+      className="relative min-h-screen overflow-x-hidden w-full selection:bg-[#E8181B] selection:text-white"
+      style={{
+        backgroundColor: "var(--bg)",
+        color: "var(--text)",
+      }}
+    >
+      <noscript>
+        <style>
+          {`
+            .opacity-0 { opacity: 1 !important; }
+            .transform { transform: none !important; }
+            .clipPath { clip-path: none !important; }
+          `}
+        </style>
+      </noscript>
+
+      {/* 1. HEADER (sticky) */}
       <Header />
-      <HeroSection />
-      <StatsSection />
-      <QrFeatureSection />
-      <HowItWorksSection />
-      <TestimonialsSection />
-      <MomentsGallery />
+
+      {/* 2. HÉROS */}
+      <Hero />
+
+      {/* 3. BANDEAU ROUGE MARQUEE */}
+      <MarqueeBand />
+
+      {/* 4. COMMENT ÇA MARCHE */}
+      <HowItWorks />
+
+      {/* 5. À PROPOS (BLOC ROUGE) */}
+      <About />
+
+      {/* 6. QR SUR TABLE */}
+      <QrTable />
+
+      {/* 7. PENSÉ POUR L'AFRIQUE (BENTO) */}
+      <AfricaBento />
+
+      {/* 8. TABLEAU DE BORD RESTAURATEURS */}
+      <Dashboard />
+
+      {/* 9. TARIFS TRANSPARENTS */}
+      <Pricing />
+
+      {/* 10. TÉMOIGNAGES */}
+      <Testimonials />
+
+      {/* 11. GALERIE PHOTOS */}
+      <Gallery />
+
+      {/* 12. BANDEAU APPEL À L'ACTION */}
+      <CtaBand />
+
+      {/* 13. PIED DE PAGE */}
       <Footer />
     </main>
   );

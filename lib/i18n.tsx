@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 
-type Locale = "fr" | "en";
+export type Locale = "fr" | "en" | "pt";
 type Messages = Record<string, any>;
 
 interface I18nContextValue {
@@ -21,8 +21,11 @@ export function I18nProvider({ children, initialMessages }: { children: ReactNod
 
   useEffect(() => {
     const stored = document.cookie.match(/CHOPCHOP_LOCALE=(\w+)/)?.[1];
-    if (stored === "en" || stored === "fr") {
-      setLocaleState(stored);
+    if (stored === "en" || stored === "fr" || stored === "pt") {
+      setLocaleState(stored as Locale);
+      if (document.documentElement) {
+        document.documentElement.lang = stored;
+      }
       if (stored !== "fr") {
         import(`@/messages/${stored}.json`).then((mod) => setMessages(mod.default));
       }
@@ -32,6 +35,9 @@ export function I18nProvider({ children, initialMessages }: { children: ReactNod
   const setLocale = useCallback((l: Locale) => {
     setLocaleState(l);
     document.cookie = `CHOPCHOP_LOCALE=${l}; path=/; max-age=31536000`;
+    if (document.documentElement) {
+      document.documentElement.lang = l;
+    }
     import(`@/messages/${l}.json`).then((mod) => setMessages(mod.default));
   }, []);
 
@@ -39,7 +45,6 @@ export function I18nProvider({ children, initialMessages }: { children: ReactNod
     (key: string, params?: Record<string, string | number>): string => {
       let value = getNestedValue(messages, key);
       if (value === undefined) {
-        console.warn(`[i18n] Missing key: ${key}`);
         return key;
       }
       if (params) {

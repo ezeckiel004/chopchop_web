@@ -1,7 +1,51 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,600;0,700;0,800;0,900;1,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @source "../components";
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
+
+/* =============================================
+   CHOPCHOP EXACT PALETTE & DESIGN SYSTEM
+   Sombre (default) / Clair (light)
+   ============================================= */
+
+:root,
+[data-theme="dark"],
+.dark {
+  --bg: #141415;
+  --card: #1E1E21;
+  --line: #383840;
+  --text: #FFFFFF;
+  --text-soft: #DEDEE4;
+  --muted: #9E9EA6;
+  --red: #E8181B;
+  --orange: #FF5A2B;
+  --grad-cta: linear-gradient(135deg, #E8181B 0%, #FF5A2B 100%);
+}
+
+[data-theme="light"],
+.light {
+  --bg: #FFF4E6;
+  --card: #FFFFFF;
+  --line: #D7C8B9;
+  --text: #1A1410;
+  --text-soft: #56463C;
+  --muted: #7A6A5E;
+  --red: #E8181B;
+  --orange: #FF5A2B;
+  --grad-cta: linear-gradient(135deg, #E8181B 0%, #FF5A2B 100%);
+}
+
+.font-mono-receipt {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.font-display-condensed {
+  font-family: 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.92;
+  font-weight: 800;
+}
 
 /* =============================================
    CHOPCHOP DESIGN SYSTEM - Tailwind v4 Theme

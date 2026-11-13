@@ -1,0 +1,482 @@
+export interface NavItem {
+  id: string;
+  href: string;
+  labelKey: string;
+}
+
+export interface HeroContent {
+  badgeKey: string;
+  headlineLine1Key: string;
+  headlineLine2Key: string;
+  headlineLine3Key: string;
+  descriptionKey: string;
+  ctaOrderKey: string;
+  ctaStoryKey: string;
+  pillDeliveryKey: string;
+  pillWhatsappKey: string;
+  receipt: {
+    titleKey: string;
+    numberKey: string;
+    timeKey: string;
+    statusKey: string;
+    totalLabelKey: string;
+    totalAmount: number;
+    items: Array<{ nameKey: string; priceKey: string }>;
+  };
+}
+
+export interface MarqueeItem {
+  id: string;
+  labelKey: string;
+}
+
+export interface StepItem {
+  number: string;
+  titleKey: string;
+  descKey: string;
+}
+
+export interface HowItWorksContent {
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
+  clients: {
+    tabKey: string;
+    ticketTagKey: string;
+    steps: StepItem[];
+  };
+  restaurants: {
+    tabKey: string;
+    ticketTagKey: string;
+    steps: StepItem[];
+  };
+}
+
+export interface AboutStat {
+  id: string;
+  valueKey: string;
+  numericTarget?: number;
+  prefix?: string;
+  suffix?: string;
+  labelKey: string;
+}
+
+export interface AboutContent {
+  badgeKey: string;
+  titleKey: string;
+  paragraphs: string[];
+  stats: AboutStat[];
+}
+
+export interface QrTableFeature {
+  icon: "smartphone" | "bolt";
+  titleKey: string;
+  descKey: string;
+}
+
+export interface QrTableContent {
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
+  features: QrTableFeature[];
+  phone: {
+    tableKey: string;
+    scanningKey: string;
+    validatedKey: string;
+    itemNameKey: string;
+    itemPriceKey: string;
+    sentBadgeKey: string;
+  };
+}
+
+export interface BentoTile {
+  id: string;
+  size: "large" | "medium" | "small";
+  titleKey: string;
+  descKey: string;
+  type: "momo" | "whatsapp" | "offline" | "gps";
+}
+
+export interface AfricaBentoContent {
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
+  tiles: BentoTile[];
+}
+
+export interface DashboardMetric {
+  id: string;
+  valueKey: string;
+  numericTarget: number;
+  prefix?: string;
+  suffix?: string;
+  decimals?: number;
+  labelKey: string;
+}
+
+export interface DashboardContent {
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
+  metrics: DashboardMetric[];
+  hourlyActivity: Array<{ hour: string; heightPercent: number }>;
+  columns: Array<{ id: string; labelKey: string }>;
+}
+
+export interface PricingPlan {
+  id: string;
+  isPopular?: boolean;
+  titleKey: string;
+  priceKey: string;
+  priceNumeric: number;
+  periodKey: string;
+  commissionKey: string;
+  features: string[];
+  ctaKey: string;
+}
+
+export interface PricingContent {
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
+  plans: PricingPlan[];
+}
+
+export interface TestimonialItem {
+  id: string;
+  nameKey: string;
+  roleKey: string;
+  quoteKey: string;
+  rating: number;
+  tiltDeg: number;
+}
+
+export interface TestimonialsContent {
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
+  items: TestimonialItem[];
+}
+
+export interface GalleryPhoto {
+  id: string;
+  src: string;
+  altKey: string;
+  span?: string;
+}
+
+export interface GalleryContent {
+  badgeKey: string;
+  titleKey: string;
+  subtitleKey: string;
+  socialHandleKey: string;
+  photos: GalleryPhoto[];
+}
+
+export interface CtaBandContent {
+  titleKey: string;
+  subtitleKey: string;
+  btnPartnerKey: string;
+  btnOrderKey: string;
+}
+
+export interface FooterColumn {
+  titleKey: string;
+  links: Array<{ labelKey: string; href: string }>;
+}
+
+export interface FooterContent {
+  taglineKey: string;
+  columns: FooterColumn[];
+  copyrightKey: string;
+  backToTopKey: string;
+}
+
+export const HEADER_NAV_ITEMS: NavItem[] = [
+  { id: "home", href: "#accueil", labelKey: "header.nav.home" },
+  { id: "restaurants", href: "/restaurants", labelKey: "header.nav.restaurants" },
+  { id: "partner", href: "/register", labelKey: "header.nav.becomePartner" },
+  { id: "about", href: "#a-propos", labelKey: "header.nav.about" },
+  { id: "contact", href: "#contact", labelKey: "header.nav.contact" },
+];
+
+export const HERO_CONTENT: HeroContent = {
+  badgeKey: "hero.badge",
+  headlineLine1Key: "hero.headlineLine1",
+  headlineLine2Key: "hero.headlineLine2",
+  headlineLine3Key: "hero.headlineLine3",
+  descriptionKey: "hero.description",
+  ctaOrderKey: "hero.ctaOrder",
+  ctaStoryKey: "hero.ctaStory",
+  pillDeliveryKey: "hero.pillDelivery",
+  pillWhatsappKey: "hero.pillWhatsapp",
+  receipt: {
+    titleKey: "hero.receiptTitle",
+    numberKey: "hero.receiptNumber",
+    timeKey: "hero.receiptTime",
+    statusKey: "hero.receiptStatus",
+    totalLabelKey: "hero.receiptTotalLabel",
+    totalAmount: 7000,
+    items: [
+      { nameKey: "hero.receiptItem1", priceKey: "hero.receiptPrice1" },
+      { nameKey: "hero.receiptItem2", priceKey: "hero.receiptPrice2" },
+      { nameKey: "hero.receiptItem3", priceKey: "hero.receiptPrice3" },
+    ],
+  },
+};
+
+export const MARQUEE_ITEMS: MarqueeItem[] = [
+  { id: "1", labelKey: "marquee.item1" },
+  { id: "2", labelKey: "marquee.item2" },
+  { id: "3", labelKey: "marquee.item3" },
+  { id: "4", labelKey: "marquee.item4" },
+  { id: "5", labelKey: "marquee.item5" },
+  { id: "6", labelKey: "marquee.item6" },
+];
+
+export const HOW_IT_WORKS_CONTENT: HowItWorksContent = {
+  badgeKey: "howItWorks.badge",
+  titleKey: "howItWorks.title",
+  subtitleKey: "howItWorks.subtitle",
+  clients: {
+    tabKey: "howItWorks.tabClients",
+    ticketTagKey: "howItWorks.ticketClientsTag",
+    steps: [
+      { number: "01", titleKey: "howItWorks.stepClient1Title", descKey: "howItWorks.stepClient1Desc" },
+      { number: "02", titleKey: "howItWorks.stepClient2Title", descKey: "howItWorks.stepClient2Desc" },
+      { number: "03", titleKey: "howItWorks.stepClient3Title", descKey: "howItWorks.stepClient3Desc" },
+    ],
+  },
+  restaurants: {
+    tabKey: "howItWorks.tabRestaurants",
+    ticketTagKey: "howItWorks.ticketRestaurantsTag",
+    steps: [
+      { number: "01", titleKey: "howItWorks.stepResto1Title", descKey: "howItWorks.stepResto1Desc" },
+      { number: "02", titleKey: "howItWorks.stepResto2Title", descKey: "howItWorks.stepResto2Desc" },
+      { number: "03", titleKey: "howItWorks.stepResto3Title", descKey: "howItWorks.stepResto3Desc" },
+    ],
+  },
+};
+
+export const ABOUT_CONTENT: AboutContent = {
+  badgeKey: "about.badge",
+  titleKey: "about.title",
+  paragraphs: ["about.p1", "about.p2", "about.p3"],
+  stats: [
+    { id: "stat-1", valueKey: "about.stat1Value", labelKey: "about.stat1Label" },
+    { id: "stat-2", valueKey: "about.stat2Value", numericTarget: 15, prefix: "< ", suffix: " min", labelKey: "about.stat2Label" },
+    { id: "stat-3", valueKey: "about.stat3Value", numericTarget: 0, suffix: " F", labelKey: "about.stat3Label" },
+    { id: "stat-4", valueKey: "about.stat4Value", labelKey: "about.stat4Label" },
+  ],
+};
+
+export const QR_TABLE_CONTENT: QrTableContent = {
+  badgeKey: "qrTable.badge",
+  titleKey: "qrTable.title",
+  subtitleKey: "qrTable.subtitle",
+  features: [
+    { icon: "smartphone", titleKey: "qrTable.feature1Title", descKey: "qrTable.feature1Desc" },
+    { icon: "bolt", titleKey: "qrTable.feature2Title", descKey: "qrTable.feature2Desc" },
+  ],
+  phone: {
+    tableKey: "qrTable.phoneTable",
+    scanningKey: "qrTable.phoneScanning",
+    validatedKey: "qrTable.phoneTableValidated",
+    itemNameKey: "qrTable.phoneItemName",
+    itemPriceKey: "qrTable.phoneItemPrice",
+    sentBadgeKey: "qrTable.phoneSentBadge",
+  },
+};
+
+export const AFRICA_BENTO_CONTENT: AfricaBentoContent = {
+  badgeKey: "africaBento.badge",
+  titleKey: "africaBento.title",
+  subtitleKey: "africaBento.subtitle",
+  tiles: [
+    { id: "momo", size: "large", titleKey: "africaBento.momoTitle", descKey: "africaBento.momoDesc", type: "momo" },
+    { id: "whatsapp", size: "small", titleKey: "africaBento.waTitle", descKey: "africaBento.waDesc", type: "whatsapp" },
+    { id: "offline", size: "small", titleKey: "africaBento.offlineTitle", descKey: "africaBento.offlineDesc", type: "offline" },
+    { id: "gps", size: "medium", titleKey: "africaBento.gpsTitle", descKey: "africaBento.gpsDesc", type: "gps" },
+  ],
+};
+
+export const DASHBOARD_CONTENT: DashboardContent = {
+  badgeKey: "dashboard.badge",
+  titleKey: "dashboard.title",
+  subtitleKey: "dashboard.subtitle",
+  metrics: [
+    { id: "ca", valueKey: "dashboard.metricCa", numericTarget: 184500, suffix: " F", labelKey: "dashboard.metricCaLabel" },
+    { id: "orders", valueKey: "dashboard.metricOrders", numericTarget: 37, labelKey: "dashboard.metricOrdersLabel" },
+    { id: "basket", valueKey: "dashboard.metricBasket", numericTarget: 4980, suffix: " F", labelKey: "dashboard.metricBasketLabel" },
+    { id: "cancel", valueKey: "dashboard.metricCancel", numericTarget: 2.1, decimals: 1, suffix: " %", labelKey: "dashboard.metricCancelLabel" },
+  ],
+  hourlyActivity: [
+    { hour: "11h", heightPercent: 35 },
+    { hour: "12h", heightPercent: 80 },
+    { hour: "13h", heightPercent: 100 },
+    { hour: "14h", heightPercent: 65 },
+    { hour: "19h", heightPercent: 45 },
+    { hour: "20h", heightPercent: 90 },
+    { hour: "21h", heightPercent: 75 },
+    { hour: "22h", heightPercent: 40 },
+  ],
+  columns: [
+    { id: "col-1", labelKey: "dashboard.colReceived" },
+    { id: "col-2", labelKey: "dashboard.colKitchen" },
+    { id: "col-3", labelKey: "dashboard.colReady" },
+    { id: "col-4", labelKey: "dashboard.colDelivered" },
+  ],
+};
+
+export const PRICING_CONTENT: PricingContent = {
+  badgeKey: "pricing.badge",
+  titleKey: "pricing.title",
+  subtitleKey: "pricing.subtitle",
+  plans: [
+    {
+      id: "starter",
+      isPopular: false,
+      titleKey: "pricing.starterTitle",
+      priceKey: "pricing.starterPrice",
+      priceNumeric: 0,
+      periodKey: "pricing.starterPeriod",
+      commissionKey: "pricing.starterCommission",
+      features: [
+        "pricing.starterFeature1",
+        "pricing.starterFeature2",
+        "pricing.starterFeature3",
+      ],
+      ctaKey: "pricing.starterCta",
+    },
+    {
+      id: "growth",
+      isPopular: true,
+      titleKey: "pricing.growthTitle",
+      priceKey: "pricing.growthPrice",
+      priceNumeric: 15000,
+      periodKey: "pricing.growthPeriod",
+      commissionKey: "pricing.growthCommission",
+      features: [
+        "pricing.growthFeature1",
+        "pricing.growthFeature2",
+        "pricing.growthFeature3",
+        "pricing.growthFeature4",
+      ],
+      ctaKey: "pricing.growthCta",
+    },
+    {
+      id: "business",
+      isPopular: false,
+      titleKey: "pricing.businessTitle",
+      priceKey: "pricing.businessPrice",
+      priceNumeric: 75000,
+      periodKey: "pricing.businessPeriod",
+      commissionKey: "pricing.businessCommission",
+      features: [
+        "pricing.businessFeature1",
+        "pricing.businessFeature2",
+        "pricing.businessFeature3",
+        "pricing.businessFeature4",
+      ],
+      ctaKey: "pricing.businessCta",
+    },
+  ],
+};
+
+export const TESTIMONIALS_CONTENT: TestimonialsContent = {
+  badgeKey: "testimonials.badge",
+  titleKey: "testimonials.title",
+  subtitleKey: "testimonials.subtitle",
+  items: [
+    {
+      id: "t1",
+      nameKey: "testimonials.t1Name",
+      roleKey: "testimonials.t1Role",
+      quoteKey: "testimonials.t1Quote",
+      rating: 5,
+      tiltDeg: -1.5,
+    },
+    {
+      id: "t2",
+      nameKey: "testimonials.t2Name",
+      roleKey: "testimonials.t2Role",
+      quoteKey: "testimonials.t2Quote",
+      rating: 5,
+      tiltDeg: 1.2,
+    },
+    {
+      id: "t3",
+      nameKey: "testimonials.t3Name",
+      roleKey: "testimonials.t3Role",
+      quoteKey: "testimonials.t3Quote",
+      rating: 5,
+      tiltDeg: -0.8,
+    },
+  ],
+};
+
+export const GALLERY_CONTENT: GalleryContent = {
+  badgeKey: "gallery.badge",
+  titleKey: "gallery.title",
+  subtitleKey: "gallery.subtitle",
+  socialHandleKey: "gallery.socialHandle",
+  photos: [
+    { id: "p1", src: "/hero_tall_sandwich.jpg", altKey: "gallery.item1Alt", span: "row-span-2 col-span-1" },
+    { id: "p2", src: "/food_plate2.jpg", altKey: "gallery.item2Alt" },
+    { id: "p3", src: "/food_plate1.jpg", altKey: "gallery.item3Alt" },
+    { id: "p4", src: "/food_plate5.jpg", altKey: "gallery.item4Alt" },
+    { id: "p5", src: "/restaurant_moments.jpg", altKey: "gallery.item5Alt", span: "col-span-2" },
+    { id: "p6", src: "/food_plate4.jpg", altKey: "gallery.item6Alt" },
+  ],
+};
+
+export const CTA_BAND_CONTENT: CtaBandContent = {
+  titleKey: "ctaBand.title",
+  subtitleKey: "ctaBand.subtitle",
+  btnPartnerKey: "ctaBand.btnPartner",
+  btnOrderKey: "ctaBand.btnOrder",
+};
+
+export const FOOTER_CONTENT: FooterContent = {
+  taglineKey: "footer.tagline",
+  columns: [
+    {
+      titleKey: "footer.col1Title",
+      links: [
+        { labelKey: "footer.col1Link1", href: "#accueil" },
+        { labelKey: "footer.col1Link2", href: "#comment-ca-marche" },
+        { labelKey: "footer.col1Link3", href: "#tarifs" },
+        { labelKey: "footer.col1Link4", href: "#a-propos" },
+      ],
+    },
+    {
+      titleKey: "footer.col2Title",
+      links: [
+        { labelKey: "footer.col2Link1", href: "/register" },
+        { labelKey: "footer.col2Link2", href: "/dashboard" },
+        { labelKey: "footer.col2Link3", href: "#qr-table" },
+        { labelKey: "footer.col2Link4", href: "/guide" },
+      ],
+    },
+    {
+      titleKey: "footer.col3Title",
+      links: [
+        { labelKey: "footer.col3Link1", href: "/restaurants" },
+        { labelKey: "footer.col3Link2", href: "/orders" },
+        { labelKey: "footer.col3Link3", href: "#temoignages" },
+        { labelKey: "footer.col3Link4", href: "/faq" },
+      ],
+    },
+    {
+      titleKey: "footer.col4Title",
+      links: [
+        { labelKey: "footer.col4Link1", href: "/legal" },
+        { labelKey: "footer.col4Link2", href: "/privacy" },
+        { labelKey: "footer.col4Link3", href: "/terms" },
+        { labelKey: "footer.col4Link4", href: "/cookies" },
+      ],
+    },
+  ],
+  copyrightKey: "footer.copyright",
+  backToTopKey: "footer.backToTop",
+};
