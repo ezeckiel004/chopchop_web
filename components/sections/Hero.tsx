@@ -67,8 +67,8 @@ export default function Hero() {
         const sandwichEl = sandwichCardRef.current;
         animate(sandwichEl, {
           opacity: [0, 1],
-          translateY: [40, 0],
-          duration: 900,
+          translateY: [30, 0],
+          duration: 800,
           ease: "outExpo",
           onComplete: () => {
             animate(sandwichEl, {
@@ -87,17 +87,16 @@ export default function Hero() {
         const ticketEl = ticketRef.current;
         animate(ticketEl, {
           clipPath: ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"],
-          duration: 1100,
+          duration: 1000,
           ease: "outQuart",
-          delay: 350,
+          delay: 300,
           onComplete: () => {
             // Elastic rubber stamp
             if (stampRef.current) {
               const stampEl = stampRef.current;
               animate(stampEl, {
                 scale: [1.6, 1],
-                opacity: [0, 1],
-                duration: 800,
+                duration: 750,
                 ease: "outElastic(1, .6)",
               });
             }
@@ -106,7 +105,7 @@ export default function Hero() {
             const counter = { val: 0 };
             animate(counter, {
               val: HERO_CONTENT.receipt.totalAmount,
-              duration: 1200,
+              duration: 1000,
               ease: "outExpo",
               onUpdate: () => {
                 if (totalAmountRef.current) {
@@ -126,10 +125,9 @@ export default function Hero() {
         const pillWhatsappEl = pillWhatsappRef.current;
         animate([pillDeliveryEl, pillWhatsappEl], {
           scale: [0.75, 1],
-          opacity: [0, 1],
           duration: 600,
           ease: "outBack(1.4)",
-          delay: stagger(180, { start: 850 }),
+          delay: stagger(180, { start: 800 }),
           onComplete: () => {
             animate(pillDeliveryEl, {
               translateY: [-5, 5],
@@ -168,10 +166,10 @@ export default function Hero() {
       currentY += (targetY - currentY) * 0.04;
 
       if (sandwichCardRef.current) {
-        sandwichCardRef.current.style.transform = `translate3d(${currentX * 14}px, ${currentY * 14}px, 0)`;
+        sandwichCardRef.current.style.transform = `translate3d(${currentX * 12}px, ${currentY * 12}px, 0)`;
       }
       if (ticketRef.current) {
-        ticketRef.current.style.transform = `rotate(4deg) translate3d(${currentX * -12}px, ${currentY * -12}px, 0)`;
+        ticketRef.current.style.transform = `rotate(3.5deg) translate3d(${currentX * -10}px, ${currentY * -10}px, 0)`;
       }
 
       animationFrameId = requestAnimationFrame(updateParallax);
@@ -312,11 +310,11 @@ export default function Hero() {
           {/* ========================================================= */}
           {/* RIGHT COLUMN: SANDWICH CARD + RECEIPT TICKET + PILLS      */}
           {/* ========================================================= */}
-          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[500px] sm:min-h-[560px]">
+          <div className="lg:col-span-5 relative flex items-center justify-center min-h-[520px] sm:min-h-[580px]">
             {/* FLOATING PILL 1: LIVRÉ EN < 25 MIN (TOP-LEFT, TILTED -8 DEG) */}
             <div
               ref={pillDeliveryRef}
-              className="absolute top-2 -left-4 sm:-left-8 z-30 px-5 py-2 rounded-full bg-[#E8181B] text-white shadow-2xl font-mono-receipt text-xs font-bold tracking-wider uppercase transform -rotate-8 select-none"
+              className="absolute -top-3 left-0 sm:-left-6 z-30 px-5 py-2 rounded-full bg-[#E8181B] text-white shadow-2xl font-mono-receipt text-xs font-bold tracking-wider uppercase transform -rotate-8 select-none"
             >
               {t(HERO_CONTENT.pillDeliveryKey)}
             </div>
@@ -342,7 +340,7 @@ export default function Hero() {
             {/* WHITE SANDWICH PHOTO CONTAINER CARD */}
             <div
               ref={sandwichCardRef}
-              className="relative w-[280px] sm:w-[350px] h-[430px] sm:h-[510px] rounded-[36px] bg-white overflow-hidden shadow-2xl z-10 border border-gray-200"
+              className="relative w-[320px] sm:w-[380px] h-[480px] sm:h-[550px] rounded-[36px] bg-white overflow-hidden shadow-2xl z-10 border border-gray-200"
             >
               <Image
                 src="/hero_tall_sandwich.jpg"
@@ -350,25 +348,27 @@ export default function Hero() {
                 fill
                 priority
                 className="object-cover object-top"
-                sizes="(max-width: 768px) 280px, 350px"
+                sizes="(max-width: 768px) 320px, 380px"
               />
             </div>
 
-            {/* THE RECEIPT TICKET ("TICKET DE CAISSE") */}
+            {/* THE RECEIPT TICKET ("TICKET DE CAISSE") - ALWAYS 100% VISIBLE */}
             <div
               ref={ticketRef}
-              className="absolute top-4 -right-2 sm:-right-8 z-20 w-[270px] sm:w-[310px] rounded-t-2xl shadow-2xl overflow-hidden transform rotate-4 select-none opacity-0"
+              className="absolute top-6 -right-2 sm:-right-8 z-20 w-[290px] sm:w-[325px] rounded-t-2xl shadow-2xl overflow-hidden select-none"
               style={{
                 backgroundColor: "#FFFDF8",
                 borderTop: "1px solid #E5E0D5",
                 borderLeft: "1px solid #E5E0D5",
                 borderRight: "1px solid #E5E0D5",
+                transform: "rotate(3.5deg)",
+                boxShadow: "0 25px 60px rgba(0, 0, 0, 0.45)",
               }}
             >
-              <div className="p-5 space-y-2 font-mono-receipt text-xs text-[#1A1410]">
+              <div className="p-5 pb-3 space-y-2 font-mono-receipt text-xs text-[#1A1410]">
                 {/* RECEIPT HEADER */}
                 <div className="flex items-center justify-between">
-                  <span className="font-black text-base tracking-wider text-[#1A1410]">
+                  <span className="font-black text-lg tracking-wider text-[#1A1410]">
                     {t(HERO_CONTENT.receipt.titleKey)}
                   </span>
                   <span className="font-bold text-sm text-[#E8181B]">
@@ -382,20 +382,20 @@ export default function Hero() {
                 </div>
 
                 {/* DOTTED SEPARATOR */}
-                <div className="border-b-2 border-dotted border-gray-300 my-2" />
+                <div className="border-b border-dotted border-gray-400 my-2" />
 
                 {/* 4 ITEMS */}
                 <div className="space-y-1.5 text-[11px]">
                   {HERO_CONTENT.receipt.items.map((item, idx) => (
-                    <div key={idx} className="flex justify-between items-center text-gray-800">
+                    <div key={idx} className="flex justify-between items-center text-gray-900 font-medium">
                       <span>{t(item.nameKey)}</span>
-                      <span className="font-semibold">{t(item.priceKey)}</span>
+                      <span className="font-bold">{t(item.priceKey)}</span>
                     </div>
                   ))}
                 </div>
 
                 {/* DOTTED SEPARATOR */}
-                <div className="border-b-2 border-dotted border-gray-300 my-2" />
+                <div className="border-b border-dotted border-gray-400 my-2" />
 
                 {/* TOTAL */}
                 <div className="flex justify-between items-baseline pt-1">
@@ -406,29 +406,29 @@ export default function Hero() {
                     ref={totalAmountRef}
                     className="font-black text-2xl text-[#1A1410] tracking-tight"
                   >
-                    0 F
+                    7 000 F
                   </span>
                 </div>
 
                 {/* PAYMENT STATUS PILL */}
                 <div className="pt-2">
-                  <div className="bg-[#141415] text-white rounded-xl py-2 px-3 text-center text-[11px] font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-sm">
+                  <div className="bg-[#141415] text-white rounded-xl py-2 px-3 text-center text-xs font-bold tracking-wide flex items-center justify-center gap-1.5 shadow-sm">
                     <span>{t(HERO_CONTENT.receipt.paymentBadgeKey)}</span>
                   </div>
                 </div>
 
                 {/* BOTTOM ROW: RUBBER STAMP + QR CODE */}
-                <div className="pt-3 flex items-center justify-between">
+                <div className="pt-3 pb-1 flex items-center justify-between">
                   {/* RUBBER STAMP: EN PRÉPARATION */}
                   <div
                     ref={stampRef}
-                    className="border-2 border-[#E8181B] text-[#E8181B] px-3 py-1.5 rounded-lg font-display-condensed text-xs font-black tracking-widest uppercase transform -rotate-3 select-none opacity-0"
+                    className="border-2 border-[#E8181B] text-[#E8181B] px-3 py-1.5 rounded-lg font-display-condensed text-xs font-black tracking-widest uppercase transform -rotate-2 select-none"
                   >
                     {t(HERO_CONTENT.receipt.statusKey)}
                   </div>
 
                   {/* QR CODE SVG */}
-                  <div className="w-12 h-12 bg-white border border-gray-200 rounded p-1 flex items-center justify-center">
+                  <div className="w-13 h-13 bg-white border border-gray-300 rounded p-1 flex items-center justify-center shadow-xs">
                     <svg className="w-full h-full text-black" viewBox="0 0 25 25" fill="currentColor">
                       {/* Top-Left Finder */}
                       <rect x="1" y="1" width="7" height="7" rx="1" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -458,7 +458,7 @@ export default function Hero() {
               </div>
 
               {/* TORN RECEIPT ZIGZAG BOTTOM EDGE */}
-              <ZigzagEdge fill="#FFFDF8" position="bottom" toothWidth={14} toothHeight={7} />
+              <ZigzagEdge fill="#FFFDF8" position="bottom" toothWidth={16} toothHeight={9} />
             </div>
           </div>
         </div>
