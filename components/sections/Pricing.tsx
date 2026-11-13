@@ -12,9 +12,7 @@ import ZigzagEdge from "@/components/ui/ZigzagEdge";
 export default function Pricing() {
   const t = useTranslations("landing");
   const sectionRef = useRef<HTMLElement>(null);
-  const haloRef = useRef<HTMLDivElement>(null);
-  const badgeRef = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(sectionRef, { threshold: 0.2, triggerOnce: true });
+  const isInView = useInView(sectionRef, { threshold: 0.15, triggerOnce: true });
   const prefersReduced = usePrefersReducedMotion();
 
   useEffect(() => {
@@ -24,37 +22,27 @@ export default function Pricing() {
     const scope = createScope({ root });
 
     scope.add(() => {
-      // 1. Cascading receipt clipPath print
-      const tickets = root.querySelectorAll(".pricing-ticket");
-      if (tickets.length > 0) {
-        animate(tickets, {
-          clipPath: ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"],
-          duration: 900,
-          delay: stagger(150),
-          ease: "outQuart",
+      // 1. Cards entrance animation
+      const cards = root.querySelectorAll(".pricing-card-ticket");
+      if (cards.length > 0) {
+        animate(cards, {
+          translateY: [40, 0],
+          opacity: [0, 1],
+          duration: 750,
+          delay: stagger(120),
+          ease: "outExpo",
         });
       }
 
-      // 2. Halo breathing animation on popular card
-      if (haloRef.current) {
-        animate(haloRef.current, {
-          scale: [1, 1.04],
-          opacity: [0.3, 0.6],
-          alternate: true,
-          loop: true,
-          duration: 3000,
-          ease: "inOutSine",
-        });
-      }
-
-      // 3. Recommended badge oscillating ±3°
-      if (badgeRef.current) {
-        animate(badgeRef.current, {
-          rotate: [-3, 3],
-          alternate: true,
-          loop: true,
-          duration: 2000,
-          ease: "inOutSine",
+      // 2. Feature checks pop-in
+      const checks = root.querySelectorAll(".pricing-check-icon");
+      if (checks.length > 0) {
+        animate(checks, {
+          scale: [0, 1],
+          opacity: [0, 1],
+          duration: 400,
+          delay: stagger(25, { start: 250 }),
+          ease: "outBack(1.4)",
         });
       }
     });
@@ -68,125 +56,137 @@ export default function Pricing() {
     <section
       ref={sectionRef}
       id="tarifs"
-      className="py-24 relative overflow-hidden"
-      style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
+      className="py-20 lg:py-28 relative overflow-hidden bg-[#FFF4E6] text-[#141415] select-none"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* HEADER */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-mono-receipt tracking-wider uppercase"
-            style={{
-              borderColor: "var(--line)",
-              backgroundColor: "var(--card)",
-              color: "var(--text-soft)",
-            }}
-          >
-            <span className="w-2 h-2 rounded-full bg-[#E8181B]" />
-            <span>{t(PRICING_CONTENT.badgeKey)}</span>
+        {/* ========================================================= */}
+        {/* HEADER SECTION (LEFT-ALIGNED AS IN SECTION 7 MOCKUP)      */}
+        {/* ========================================================= */}
+        <div className="max-w-3xl mb-12 sm:mb-16">
+          <div className="font-mono-receipt text-xs sm:text-sm font-bold tracking-wider text-[#E8181B] uppercase mb-3">
+            {t(PRICING_CONTENT.tagKey)}
           </div>
 
-          <h2 className="font-display-condensed text-4xl sm:text-6xl tracking-tight uppercase">
-            {t(PRICING_CONTENT.titleKey)}
+          <h2 className="font-display-condensed text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight uppercase leading-[0.92] mb-4">
+            <span className="block text-[#141415]">{t(PRICING_CONTENT.titleLine1Key)}</span>
+            <span className="block text-[#E8181B]">{t(PRICING_CONTENT.titleLine2Key)}</span>
           </h2>
 
-          <p className="text-base sm:text-lg font-normal max-w-2xl mx-auto" style={{ color: "var(--text-soft)" }}>
+          <p className="text-sm sm:text-base lg:text-lg font-normal leading-relaxed text-[#56463C] max-w-2xl">
             {t(PRICING_CONTENT.subtitleKey)}
           </p>
         </div>
 
-        {/* 3 TICKETS GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch pt-4">
+        {/* ========================================================= */}
+        {/* 3 TICKETS GRID (IDENTICAL TO MOCKUP WITH SAWTOOTH EDGES)  */}
+        {/* ========================================================= */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch pt-4">
           {PRICING_CONTENT.plans.map((plan) => {
-            return (
-              <div key={plan.id} className="relative flex flex-col">
-                {/* BREATHING HALO ON CROISSANCE PLAN */}
-                {plan.isPopular && (
-                  <div
-                    ref={haloRef}
-                    className="absolute -inset-2 rounded-3xl blur-xl bg-gradient-to-r from-[#E8181B] to-[#FF5A2B] opacity-30 pointer-events-none"
-                  />
-                )}
+            const isPopular = plan.isPopular;
 
-                {/* THE RECEIPT CARD */}
+            return (
+              <div
+                key={plan.id}
+                className="pricing-card-ticket relative flex flex-col filter drop-shadow-[0_12px_28px_rgba(0,0,0,0.06)] opacity-0 transition-transform duration-300 hover:-translate-y-1"
+              >
+                {/* TICKET BODY */}
                 <div
-                  className={`pricing-ticket relative flex-1 flex flex-col justify-between rounded-t-2xl border shadow-xl overflow-hidden ${
-                    plan.isPopular ? "border-[#E8181B]" : ""
+                  className={`p-7 sm:p-8 md:p-9 flex-1 flex flex-col justify-between ${
+                    isPopular ? "bg-[#E8181B] text-white" : "bg-white text-[#141415]"
                   }`}
-                  style={{
-                    backgroundColor: "var(--card)",
-                    borderColor: plan.isPopular ? "#E8181B" : "var(--line)",
-                  }}
                 >
-                  <div className="p-6 sm:p-8 space-y-6">
+                  <div>
                     {/* TICKET TOP HEADER */}
-                    <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: "var(--line)" }}>
-                      <span className="font-mono-receipt text-xs tracking-wider uppercase text-[#FF5A2B] font-bold">
+                    <div className="flex items-center justify-between min-h-[26px]">
+                      <span
+                        className={`font-mono-receipt text-xs font-semibold tracking-wider uppercase ${
+                          isPopular ? "text-white/90" : "text-gray-700"
+                        }`}
+                      >
                         {t(plan.titleKey)}
                       </span>
 
-                      {plan.isPopular && (
-                        <span
-                          ref={badgeRef}
-                          className="px-2.5 py-1 rounded-md bg-[#E8181B] text-white text-[10px] font-bold font-mono-receipt tracking-wider uppercase inline-block shadow-sm"
-                        >
-                          {t("pricing.growthBadge")}
+                      {isPopular && plan.badgeKey && (
+                        <span className="px-3 py-1 rounded-full bg-[#141415] text-white text-[10px] font-mono-receipt font-bold tracking-wider uppercase shadow-xs">
+                          {t(plan.badgeKey)}
                         </span>
                       )}
                     </div>
 
-                    {/* PRICE */}
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-display-condensed text-5xl sm:text-6xl font-black">
-                        {t(plan.priceKey)}
-                      </span>
-                      <span className="font-mono-receipt text-xs" style={{ color: "var(--muted)" }}>
-                        {t(plan.periodKey)}
-                      </span>
+                    {/* PRICE BLOCK */}
+                    <div
+                      className={`font-display-condensed text-5xl sm:text-6xl font-black tracking-tight leading-none mt-5 mb-1 ${
+                        isPopular ? "text-white" : "text-[#141415]"
+                      }`}
+                    >
+                      {t(plan.priceKey)}
                     </div>
 
-                    {/* COMMISSION BADGE */}
-                    <div className="font-mono-receipt text-xs font-semibold px-3 py-1.5 rounded-lg border w-fit" style={{ borderColor: "var(--line)", backgroundColor: "var(--bg)" }}>
-                      {t(plan.commissionKey)}
+                    <div
+                      className={`text-xs font-sans ${
+                        isPopular ? "text-white/80" : "text-gray-500"
+                      }`}
+                    >
+                      {t(plan.periodKey)}
                     </div>
+
+                    <div
+                      className={`text-xs font-medium mt-1 mb-6 ${
+                        isPopular ? "text-white" : "text-[#141415]"
+                      }`}
+                    >
+                      {t(plan.targetKey)}
+                    </div>
+
+                    {/* DOTTED DIVIDER LINE */}
+                    <div
+                      className={`border-b border-dotted ${
+                        isPopular ? "border-white/35" : "border-gray-300"
+                      } mb-6`}
+                    />
 
                     {/* FEATURES LIST */}
-                    <div className="space-y-3 pt-2 font-sans text-sm">
+                    <div className="space-y-3 font-sans text-xs sm:text-sm font-medium mb-8">
                       {plan.features.map((featKey, idx) => (
                         <div key={idx} className="flex items-start gap-2.5">
-                          <svg className="w-4 h-4 text-[#E8181B] shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                          </svg>
-                          <span style={{ color: "var(--text-soft)" }}>{t(featKey)}</span>
+                          <span
+                            className={`pricing-check-icon shrink-0 mt-0.5 text-xs font-bold ${
+                              isPopular ? "text-white" : "text-[#141415]"
+                            }`}
+                          >
+                            ✓
+                          </span>
+                          <span className={isPopular ? "text-white" : "text-[#141415]"}>
+                            {t(featKey)}
+                          </span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* CTA BUTTON */}
-                  <div className="p-6 sm:p-8 pt-0">
+                  {/* BOTTOM PILL BUTTON */}
+                  <div className="pt-2">
                     <Link
-                      href="/register"
-                      className={`w-full py-3.5 rounded-xl font-bold font-sans text-sm tracking-wide text-center flex items-center justify-center gap-2 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.97] shadow-md ${
-                        plan.isPopular
-                          ? "text-white shadow-[#E8181B]/20"
-                          : "border hover:border-[#E8181B]"
+                      href={plan.ctaHref}
+                      className={`w-full py-3.5 px-6 rounded-full font-medium text-xs sm:text-sm text-center transition-all duration-200 transform hover:scale-[1.01] active:scale-[0.98] block ${
+                        isPopular
+                          ? "bg-white hover:bg-gray-100 text-[#141415] font-bold shadow-md"
+                          : "bg-[#141415] hover:bg-black text-white shadow-xs"
                       }`}
-                      style={{
-                        background: plan.isPopular ? "var(--grad-cta)" : "transparent",
-                        borderColor: plan.isPopular ? "transparent" : "var(--line)",
-                        color: plan.isPopular ? "#FFFFFF" : "var(--text)",
-                      }}
                     >
-                      <span>{t(plan.ctaKey)}</span>
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                      </svg>
+                      {t(plan.ctaKey)}
                     </Link>
                   </div>
+                </div>
 
-                  {/* TORN RECEIPT EDGE */}
-                  <ZigzagEdge fill="var(--card)" position="bottom" />
+                {/* TICKET PERFORATED SAWTOOTH EDGE (BOTTOM) */}
+                <div className="-mt-px">
+                  <ZigzagEdge
+                    fill={isPopular ? "#E8181B" : "#FFFFFF"}
+                    position="bottom"
+                    toothWidth={16}
+                    toothHeight={9}
+                  />
                 </div>
               </div>
             );

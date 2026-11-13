@@ -201,18 +201,20 @@ export interface DashboardContent {
 export interface PricingPlan {
   id: string;
   isPopular?: boolean;
+  badgeKey?: string;
   titleKey: string;
   priceKey: string;
-  priceNumeric: number;
   periodKey: string;
-  commissionKey: string;
+  targetKey: string;
   features: string[];
   ctaKey: string;
+  ctaHref: string;
 }
 
 export interface PricingContent {
-  badgeKey: string;
-  titleKey: string;
+  tagKey: string;
+  titleLine1Key: string;
+  titleLine2Key: string;
   subtitleKey: string;
   plans: PricingPlan[];
 }
@@ -559,8 +561,9 @@ export const DASHBOARD_CONTENT: DashboardContent = {
 };
 
 export const PRICING_CONTENT: PricingContent = {
-  badgeKey: "pricing.badge",
-  titleKey: "pricing.title",
+  tagKey: "pricing.tag",
+  titleLine1Key: "pricing.titleLine1",
+  titleLine2Key: "pricing.titleLine2",
   subtitleKey: "pricing.subtitle",
   plans: [
     {
@@ -568,24 +571,25 @@ export const PRICING_CONTENT: PricingContent = {
       isPopular: false,
       titleKey: "pricing.starterTitle",
       priceKey: "pricing.starterPrice",
-      priceNumeric: 0,
       periodKey: "pricing.starterPeriod",
-      commissionKey: "pricing.starterCommission",
+      targetKey: "pricing.starterTarget",
       features: [
         "pricing.starterFeature1",
         "pricing.starterFeature2",
         "pricing.starterFeature3",
+        "pricing.starterFeature4",
       ],
       ctaKey: "pricing.starterCta",
+      ctaHref: "/register",
     },
     {
       id: "growth",
       isPopular: true,
+      badgeKey: "pricing.growthBadge",
       titleKey: "pricing.growthTitle",
       priceKey: "pricing.growthPrice",
-      priceNumeric: 15000,
       periodKey: "pricing.growthPeriod",
-      commissionKey: "pricing.growthCommission",
+      targetKey: "pricing.growthTarget",
       features: [
         "pricing.growthFeature1",
         "pricing.growthFeature2",
@@ -593,15 +597,15 @@ export const PRICING_CONTENT: PricingContent = {
         "pricing.growthFeature4",
       ],
       ctaKey: "pricing.growthCta",
+      ctaHref: "/register",
     },
     {
       id: "business",
       isPopular: false,
       titleKey: "pricing.businessTitle",
       priceKey: "pricing.businessPrice",
-      priceNumeric: 75000,
       periodKey: "pricing.businessPeriod",
-      commissionKey: "pricing.businessCommission",
+      targetKey: "pricing.businessTarget",
       features: [
         "pricing.businessFeature1",
         "pricing.businessFeature2",
@@ -609,6 +613,7 @@ export const PRICING_CONTENT: PricingContent = {
         "pricing.businessFeature4",
       ],
       ctaKey: "pricing.businessCta",
+      ctaHref: "/contact",
     },
   ],
 };
