@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { animate, createScope, stagger } from "animejs";
 import { useTranslations } from "@/lib/i18n";
@@ -11,15 +11,6 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 export default function Gallery() {
   const t = useTranslations("landing");
   const sectionRef = useRef<HTMLElement>(null);
-  const pulseBadgeRef = useRef<HTMLDivElement>(null);
-  const [likes, setLikes] = useState<Record<string, number>>({
-    p1: 142,
-    p2: 89,
-    p3: 215,
-    p4: 76,
-    p5: 320,
-    p6: 94,
-  });
   const isInView = useInView(sectionRef, { threshold: 0.15, triggerOnce: true });
   const prefersReduced = usePrefersReducedMotion();
 
@@ -30,27 +21,16 @@ export default function Gallery() {
     const scope = createScope({ root });
 
     scope.add(() => {
-      // 1. Photo reveal with clipPath + scale down
-      const items = root.querySelectorAll(".gallery-photo-item");
+      // Staggered reveal of all gallery items
+      const items = root.querySelectorAll(".gallery-card-item");
       if (items.length > 0) {
         animate(items, {
-          clipPath: ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"],
-          scale: [1.08, 1],
+          translateY: [35, 0],
           opacity: [0, 1],
-          duration: 800,
-          delay: stagger(60),
-          ease: "outQuart",
-        });
-      }
-
-      // 2. Pulse badge
-      if (pulseBadgeRef.current) {
-        animate(pulseBadgeRef.current, {
-          scale: [1, 1.05],
-          alternate: true,
-          loop: true,
-          duration: 2400,
-          ease: "inOutSine",
+          scale: [0.96, 1],
+          duration: 750,
+          delay: stagger(75),
+          ease: "outExpo",
         });
       }
     });
@@ -60,100 +40,119 @@ export default function Gallery() {
     };
   }, [isInView, prefersReduced]);
 
-  const handleLike = (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setLikes((prev) => ({
-      ...prev,
-      [id]: (prev[id] || 0) + 1,
-    }));
-  };
-
   return (
     <section
       ref={sectionRef}
       id="galerie"
-      className="py-24 relative overflow-hidden"
-      style={{ backgroundColor: "var(--bg)", color: "var(--text)" }}
+      className="py-20 lg:py-28 relative overflow-hidden transition-colors duration-300"
+      style={{
+        backgroundColor: "var(--bg)",
+        color: "var(--text)",
+      }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* HEADER */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-4">
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-mono-receipt tracking-wider uppercase"
-            style={{
-              borderColor: "var(--line)",
-              backgroundColor: "var(--card)",
-              color: "var(--text-soft)",
-            }}
-          >
-            <span className="w-2 h-2 rounded-full bg-[#E8181B]" />
-            <span>{t(GALLERY_CONTENT.badgeKey)}</span>
+        {/* ========================================================= */}
+        {/* HEADER: TAG + TITLE + INSTAGRAM PILL BUTTON (TOP RIGHT)   */}
+        {/* ========================================================= */}
+        <div className="mb-10 sm:mb-14">
+          <div className="font-mono-receipt text-xs sm:text-sm font-bold tracking-wider text-[#E8181B] uppercase mb-3 block">
+            {t(GALLERY_CONTENT.tagKey)}
           </div>
 
-          <h2 className="font-display-condensed text-4xl sm:text-6xl tracking-tight uppercase">
-            {t(GALLERY_CONTENT.titleKey)}
-          </h2>
-
-          <p className="text-base sm:text-lg font-normal max-w-2xl mx-auto" style={{ color: "var(--text-soft)" }}>
-            {t(GALLERY_CONTENT.subtitleKey)}
-          </p>
-
-          {/* SOCIAL HANDLE PULSE BADGE */}
-          <div className="pt-2">
-            <div
-              ref={pulseBadgeRef}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#E8181B]/15 border border-[#E8181B]/30 font-mono-receipt text-xs font-bold text-[#E8181B] tracking-wider uppercase shadow-sm"
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <h2
+              className="font-display-condensed text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight uppercase leading-[0.95] transition-colors"
+              style={{ color: "var(--text)" }}
             >
-              <span>📷</span>
-              <span>{t(GALLERY_CONTENT.socialHandleKey)}</span>
-            </div>
+              {t(GALLERY_CONTENT.titleKey)}
+            </h2>
+
+            <a
+              href={GALLERY_CONTENT.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-white hover:bg-gray-100 text-[#141415] font-sans font-bold text-xs sm:text-sm shadow-md transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98] shrink-0 self-start sm:self-center cursor-pointer border border-black/5"
+            >
+              <span>{t(GALLERY_CONTENT.instagramCtaKey)}</span>
+              <span className="font-mono text-sm">→</span>
+            </a>
           </div>
         </div>
 
-        {/* PHOTO GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-[280px]">
-          {GALLERY_CONTENT.photos.map((photo) => (
-            <div
-              key={photo.id}
-              className={`gallery-photo-item relative rounded-3xl overflow-hidden border group shadow-lg opacity-0 ${
-                photo.span || ""
-              }`}
-              style={{ borderColor: "var(--line)" }}
-            >
-              <Image
-                src={photo.src}
-                alt={t(photo.altKey)}
-                fill
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              />
+        {/* ========================================================= */}
+        {/* 4-COLUMN BENTO GALLERY GRID (EXACTLY AS IN MOCKUP)        */}
+        {/* ========================================================= */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 auto-rows-[260px] sm:auto-rows-[280px]">
+          {/* ITEM 1: TALL VERTICAL FOOD PLATE (JOLLOF + CHICKEN) */}
+          <div className="gallery-card-item relative lg:col-start-1 lg:row-start-1 lg:row-span-2 col-span-1 rounded-[24px] sm:rounded-[28px] overflow-hidden group shadow-lg min-h-[340px] lg:min-h-0 opacity-0 bg-black/10">
+            <Image
+              src={GALLERY_CONTENT.col1Tall.src}
+              alt={t(GALLERY_CONTENT.col1Tall.altKey)}
+              fill
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+              priority
+            />
+          </div>
 
-              {/* DARK VEIL ON HOVER */}
-              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-6">
-                {/* LIKE BUTTON */}
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={(e) => handleLike(photo.id, e)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-white font-mono-receipt text-xs hover:bg-[#E8181B] transition-colors cursor-pointer"
-                  >
-                    <span>♥</span>
-                    <span>{likes[photo.id] || 0}</span>
-                  </button>
-                </div>
+          {/* ITEM 2: SUYA BEEF SKEWERS (COL 2 TOP) */}
+          <div className="gallery-card-item relative lg:col-start-2 lg:row-start-1 col-span-1 rounded-[24px] sm:rounded-[28px] overflow-hidden group shadow-lg opacity-0 bg-black/10">
+            <Image
+              src={GALLERY_CONTENT.col2Top.src}
+              alt={t(GALLERY_CONTENT.col2Top.altKey)}
+              fill
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            />
+          </div>
 
-                {/* PHOTO TITLE */}
-                <div>
-                  <span className="font-mono-receipt text-xs text-[#FF5A2B] tracking-wider uppercase block mb-1">
-                    CHOPCHOP SÉLECTION
-                  </span>
-                  <h4 className="text-white font-sans text-lg font-bold">
-                    {t(photo.altKey)}
-                  </h4>
-                </div>
-              </div>
+          {/* ITEM 3: FRIED PLANTAINS / ALLOCO (COL 3 TOP) */}
+          <div className="gallery-card-item relative lg:col-start-3 lg:row-start-1 col-span-1 rounded-[24px] sm:rounded-[28px] overflow-hidden group shadow-lg opacity-0 bg-black/10">
+            <Image
+              src={GALLERY_CONTENT.col3Top.src}
+              alt={t(GALLERY_CONTENT.col3Top.altKey)}
+              fill
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            />
+          </div>
+
+          {/* ITEM 4: PUFF PUFF BEIGNETS (COL 4 TOP) */}
+          <div className="gallery-card-item relative lg:col-start-4 lg:row-start-1 col-span-1 rounded-[24px] sm:rounded-[28px] overflow-hidden group shadow-lg opacity-0 bg-black/10">
+            <Image
+              src={GALLERY_CONTENT.col4Top.src}
+              alt={t(GALLERY_CONTENT.col4Top.altKey)}
+              fill
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
+            />
+          </div>
+
+          {/* ITEM 5: RESTAURANT MOMENTS COLLAGE (COL 2-3 BOTTOM, SPAN 2 COLS) */}
+          <div className="gallery-card-item relative lg:col-start-2 lg:col-span-2 lg:row-start-2 md:col-span-2 col-span-1 rounded-[24px] sm:rounded-[28px] overflow-hidden group shadow-lg opacity-0 bg-black/10">
+            <Image
+              src={GALLERY_CONTENT.col23Bottom.src}
+              alt={t(GALLERY_CONTENT.col23Bottom.altKey)}
+              fill
+              className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 50vw"
+            />
+          </div>
+
+          {/* ITEM 6: VIBRANT RED INSTAGRAM CARD (COL 4 BOTTOM) */}
+          <div className="gallery-card-item relative lg:col-start-4 lg:row-start-2 col-span-1 rounded-[24px] sm:rounded-[28px] bg-[#E8181B] text-white p-6 sm:p-7 flex flex-col justify-between shadow-lg opacity-0 group transition-all duration-300 hover:shadow-2xl hover:scale-[1.01]">
+            <div>
+              <h3 className="font-display-condensed text-3xl sm:text-4xl lg:text-[42px] font-black text-white leading-[0.88] tracking-tight uppercase">
+                @CHOPCHOP
+                <br />
+                .AFRICA
+              </h3>
             </div>
-          ))}
+
+            <p className="text-white/95 text-xs sm:text-sm font-sans font-medium leading-relaxed mt-4">
+              {t(GALLERY_CONTENT.cardDescKey)}
+            </p>
+          </div>
         </div>
       </div>
     </section>

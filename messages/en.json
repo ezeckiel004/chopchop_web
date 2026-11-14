@@ -600,16 +600,16 @@
       "t3Quote": "\"Since joining ChopChop, my orders grew by 40%. The platform is simple, effective and my customers love it.\""
     },
     "gallery": {
-      "badge": "VISUAL EXPERIENCE",
-      "title": "THE TASTE OF AUTHENTICITY",
-      "subtitle": "Every dish crafted with love by our partner kitchens.",
-      "socialHandle": "@CHOPCHOP.AFRICA",
-      "item1Alt": "Loaded gourmet sub",
-      "item2Alt": "Grilled suya platter",
-      "item3Alt": "Royal chicken jollof rice",
-      "item4Alt": "Tropical fresh bowl",
-      "item5Alt": "Lively dining room ambiance",
-      "item6Alt": "Golden crispy puff-puffs"
+      "tag": "// GALLERY",
+      "title": "OUR DELICIOUS MOMENTS",
+      "instagramCta": "View on Instagram",
+      "cardHandle": "@CHOPCHOP.AFRICA",
+      "cardDesc": "Share your dishes with #ChopChop and get featured.",
+      "item1Alt": "Royal Jollof rice and grilled chicken",
+      "item2Alt": "Spiced beef suya skewers",
+      "item3Alt": "Crisp fried alloco plantains and pepper sauce",
+      "item4Alt": "Golden puff puff beignets",
+      "item5Alt": "Bustling restaurant moments"
     },
     "ctaBand": {
       "title": "READY TO JOIN THE CHOPCHOP REVOLUTION?",

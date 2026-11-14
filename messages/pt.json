@@ -248,16 +248,16 @@
       "t3Quote": "\"Desde que entrei no ChopChop, meus pedidos aumentaram 40%. A plataforma é simples, eficaz e meus clientes adoram.\""
     },
     "gallery": {
-      "badge": "GALERIA",
-      "title": "O SABOR DA AUTENTICIDADE",
-      "subtitle": "Cada prato preparado com cuidado pelos nossos parceiros.",
-      "socialHandle": "@CHOPCHOP.AFRICA",
-      "item1Alt": "Sanduíche gigante recheado",
-      "item2Alt": "Prato de suya grelhada",
-      "item3Alt": "Arroz Jollof real com frango",
-      "item4Alt": "Tigela tropical fresca",
-      "item5Alt": "Ambiente do salão do restaurante",
-      "item6Alt": "Puff-puffs dourados e crocantes"
+      "tag": "// GALERIA",
+      "title": "NOSSOS MOMENTOS DELICIOSOS",
+      "instagramCta": "Ver no Instagram",
+      "cardHandle": "@CHOPCHOP.AFRICA",
+      "cardDesc": "Compartilhe seus pratos com #ChopChop e seja destaque.",
+      "item1Alt": "Arroz Jollof real com frango grelhado",
+      "item2Alt": "Espetinhos de suya de carne bovina",
+      "item3Alt": "Alloco frito com molho picante",
+      "item4Alt": "Bolinhos puff puff dourados",
+      "item5Alt": "Momentos vibrantes no restaurante"
     },
     "ctaBand": {
       "title": "PRONTO PARA FAZER PARTE DA REVOLUÇÃO CHOPCHOP?",

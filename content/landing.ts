@@ -239,15 +239,20 @@ export interface GalleryPhoto {
   id: string;
   src: string;
   altKey: string;
-  span?: string;
 }
 
 export interface GalleryContent {
-  badgeKey: string;
+  tagKey: string;
   titleKey: string;
-  subtitleKey: string;
-  socialHandleKey: string;
-  photos: GalleryPhoto[];
+  instagramCtaKey: string;
+  instagramUrl: string;
+  cardHandleKey: string;
+  cardDescKey: string;
+  col1Tall: GalleryPhoto;
+  col2Top: GalleryPhoto;
+  col3Top: GalleryPhoto;
+  col4Top: GalleryPhoto;
+  col23Bottom: GalleryPhoto;
 }
 
 export interface CtaBandContent {
@@ -653,18 +658,37 @@ export const TESTIMONIALS_CONTENT: TestimonialsContent = {
 };
 
 export const GALLERY_CONTENT: GalleryContent = {
-  badgeKey: "gallery.badge",
+  tagKey: "gallery.tag",
   titleKey: "gallery.title",
-  subtitleKey: "gallery.subtitle",
-  socialHandleKey: "gallery.socialHandle",
-  photos: [
-    { id: "p1", src: "/hero_tall_sandwich.jpg", altKey: "gallery.item1Alt", span: "row-span-2 col-span-1" },
-    { id: "p2", src: "/food_plate2.jpg", altKey: "gallery.item2Alt" },
-    { id: "p3", src: "/food_plate1.jpg", altKey: "gallery.item3Alt" },
-    { id: "p4", src: "/food_plate5.jpg", altKey: "gallery.item4Alt" },
-    { id: "p5", src: "/restaurant_moments.jpg", altKey: "gallery.item5Alt", span: "col-span-2" },
-    { id: "p6", src: "/food_plate4.jpg", altKey: "gallery.item6Alt" },
-  ],
+  instagramCtaKey: "gallery.instagramCta",
+  instagramUrl: "https://instagram.com/chopchop.africa",
+  cardHandleKey: "gallery.cardHandle",
+  cardDescKey: "gallery.cardDesc",
+  col1Tall: {
+    id: "col1-tall",
+    src: "/food_plate1_1783116969107.jpg",
+    altKey: "gallery.item1Alt",
+  },
+  col2Top: {
+    id: "col2-top",
+    src: "/food_plate3_1783117052655.jpg",
+    altKey: "gallery.item2Alt",
+  },
+  col3Top: {
+    id: "col3-top",
+    src: "/food_plate2_1783117008418.jpg",
+    altKey: "gallery.item3Alt",
+  },
+  col4Top: {
+    id: "col4-top",
+    src: "/food_plate4_1783117192682.jpg",
+    altKey: "gallery.item4Alt",
+  },
+  col23Bottom: {
+    id: "col23-bottom",
+    src: "/restaurant_moments_1783117423032.jpg",
+    altKey: "gallery.item5Alt",
+  },
 };
 
 export const CTA_BAND_CONTENT: CtaBandContent = {
