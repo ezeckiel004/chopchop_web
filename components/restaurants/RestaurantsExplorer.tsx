@@ -277,7 +277,7 @@ export default function RestaurantsExplorer({
   }, []);
 
   return (
-    <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12 space-y-8 md:space-y-12">
+    <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 md:pt-4 pb-8 md:pb-12 space-y-6 md:space-y-8">
       {/* 1. HERO SECTION */}
       <RestaurantsHero />
 

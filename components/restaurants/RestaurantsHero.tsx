@@ -77,7 +77,7 @@ export default function RestaurantsHero() {
   }, [isInView, prefersReduced]);
 
   return (
-    <section ref={rootRef} className="pt-28 sm:pt-32 pb-8 sm:pb-12 text-center relative z-10">
+    <section ref={rootRef} className="pt-2 sm:pt-4 pb-4 sm:pb-6 text-center relative z-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
         {/* PASTILLE RÉSEAU */}
         <div className="inline-block mb-4">

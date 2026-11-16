@@ -99,7 +99,7 @@ export default async function RestaurantsPage() {
         <Header />
 
         {/* Interactive Restaurants Explorer */}
-        <main className="relative z-10 pt-20 md:pt-24 pb-16">
+        <main className="relative z-10 pt-20 pb-16">
           <RestaurantsExplorer initialRestaurants={restaurants} />
         </main>
 
