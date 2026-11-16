@@ -12,26 +12,40 @@
 [data-theme="dark"],
 .dark {
   --bg: #141415;
+  --nav: #161618;
   --card: #1E1E21;
+  --card-2: #26262A;
   --line: #383840;
   --text: #FFFFFF;
   --text-soft: #DEDEE4;
   --muted: #9E9EA6;
+  --map-bg: #18181B;
+  --map-line: #303036;
+  --icon-color: rgba(255, 255, 255, 0.045);
   --red: #E8181B;
   --orange: #FF5A2B;
+  --green: #22C55E;
+  --amber: #FFB800;
   --grad-cta: linear-gradient(135deg, #E8181B 0%, #FF5A2B 100%);
 }
 
 [data-theme="light"],
 .light {
   --bg: #FFF4E6;
+  --nav: #FFF8EE;
   --card: #FFFFFF;
+  --card-2: #FCECD8;
   --line: #D7C8B9;
   --text: #1A1410;
   --text-soft: #56463C;
   --muted: #7A6A5E;
+  --map-bg: #FAECDA;
+  --map-line: #E8D7C4;
+  --icon-color: rgba(232, 24, 27, 0.07);
   --red: #E8181B;
   --orange: #FF5A2B;
+  --green: #22C55E;
+  --amber: #FFB800;
   --grad-cta: linear-gradient(135deg, #E8181B 0%, #FF5A2B 100%);
 }
 

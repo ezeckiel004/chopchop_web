@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { animate, createScope, stagger } from "animejs";
 import { useTranslations, useLocale, Locale } from "@/lib/i18n";
@@ -12,6 +13,7 @@ import { useCartStore } from "@/store/cart";
 import { useAuthStore } from "@/store/auth";
 
 export default function Header() {
+  const pathname = usePathname();
   const t = useTranslations("landing.header");
   const locale = useLocale();
   const { theme, setTheme, resolvedTheme } = useTheme();
@@ -119,23 +121,35 @@ export default function Header() {
 
         {/* DESKTOP NAV */}
         <nav className="hidden md:flex items-center gap-8" aria-label="Navigation principale">
-          {HEADER_NAV_ITEMS.map((item) => (
-            <Link
-              key={item.id}
-              href={item.href}
-              className="relative text-sm font-medium tracking-wide transition-colors duration-150 py-1"
-              style={{ color: "var(--text-soft)" }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.color = "var(--text)";
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.color = "var(--text-soft)";
-              }}
-            >
-              {getNavLabel(item.labelKey)}
-              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-[#E8181B] transition-all duration-200 hover:w-full group-hover:w-full" />
-            </Link>
-          ))}
+          {HEADER_NAV_ITEMS.map((item) => {
+            const isActive =
+              pathname === item.href ||
+              (item.href === "/restaurants" && pathname?.startsWith("/restaurants"));
+
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="relative text-sm font-medium tracking-wide transition-colors duration-150 py-1 group"
+                style={{
+                  color: isActive ? "#E8181B" : "var(--text-soft)",
+                }}
+                onMouseEnter={(e) => {
+                  if (!isActive) e.currentTarget.style.color = "var(--text)";
+                }}
+                onMouseLeave={(e) => {
+                  if (!isActive) e.currentTarget.style.color = "var(--text-soft)";
+                }}
+              >
+                {getNavLabel(item.labelKey)}
+                <span
+                  className={`absolute bottom-0 left-0 h-[2px] bg-[#E8181B] transition-all duration-300 rounded-full ${
+                    isActive ? "w-full" : "w-0 group-hover:w-full"
+                  }`}
+                />
+              </Link>
+            );
+          })}
         </nav>
 
         {/* RIGHT CONTROLS: THEME + LANG + CART + CTA */}
@@ -303,20 +317,25 @@ export default function Header() {
           }}
         >
           <div className="flex flex-col gap-5 pt-4">
-            {HEADER_NAV_ITEMS.map((item) => (
-              <Link
-                key={item.id}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="mobile-nav-link text-2xl font-display-condensed tracking-wider py-2 border-b transition-colors"
-                style={{
-                  color: "var(--text)",
-                  borderColor: "var(--line)",
-                }}
-              >
-                {getNavLabel(item.labelKey)}
-              </Link>
-            ))}
+            {HEADER_NAV_ITEMS.map((item) => {
+              const isActive =
+                pathname === item.href ||
+                (item.href === "/restaurants" && pathname?.startsWith("/restaurants"));
+              return (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="mobile-nav-link text-2xl font-display-condensed tracking-wider py-2 border-b transition-colors"
+                  style={{
+                    color: isActive ? "#E8181B" : "var(--text)",
+                    borderColor: "var(--line)",
+                  }}
+                >
+                  {getNavLabel(item.labelKey)}
+                </Link>
+              );
+            })}
           </div>
 
           <div className="flex flex-col gap-4 pb-8">
