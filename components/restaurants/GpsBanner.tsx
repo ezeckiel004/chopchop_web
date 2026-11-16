@@ -133,7 +133,9 @@ export default function GpsBanner({
             <div className="text-sm font-bold flex flex-wrap items-center gap-2 text-[#1A1410] dark:text-white">
               <span>
                 {isGranted
-                  ? t("gpsActiveTitle") || `Rayon de ${radiusKm} km activé autour de vous`
+                  ? is15KmFilterActive
+                    ? t("gpsActiveTitle") || `Rayon de ${radiusKm} km activé autour de vous`
+                    : "Tous les restaurants partenaires"
                   : isDenied
                   ? t("gpsInactiveTitle") || "GPS inactif · Position non disponible"
                   : t("gpsLocatingTitle") || "Détection de votre position en cours..."}
@@ -152,11 +154,13 @@ export default function GpsBanner({
 
             <p className="text-xs mt-1 text-[#7A6A5E] dark:text-[#9E9EA6] transition-colors">
               {isGranted
-                ? `${animatedCount} ${
-                    animatedCount > 1
-                      ? t("restaurantsInRadiusPlural") || "restaurants dans un rayon de"
-                      : t("restaurantsInRadiusSingular") || "restaurant dans un rayon de"
-                  } ${radiusKm} km. ${t("sortedNearest") || "Triés du plus proche au plus lointain."}`
+                ? is15KmFilterActive
+                  ? `${animatedCount} ${
+                      animatedCount > 1
+                        ? t("restaurantsInRadiusPlural") || "restaurants dans un rayon de"
+                        : t("restaurantsInRadiusSingular") || "restaurant dans un rayon de"
+                    } ${radiusKm} km. ${t("sortedNearest") || "Triés du plus proche au plus lointain."}`
+                  : "Affichage de tous les restaurants sans restriction de rayon. Triés du plus proche au plus lointain."
                 : isDenied
                 ? t("gpsDeniedMessage") ||
                   "Activez la position pour afficher en priorité les restaurants les plus proches."
@@ -165,60 +169,60 @@ export default function GpsBanner({
           </div>
         </div>
 
-        {/* RIGHT: TOGGLE OR ACTIVATE BUTTON */}
-        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto">
-          {isGranted ? (
-            /* RADIUS TOGGLE CONTAINER */
-            <div
-              ref={toggleTrackRef}
-              className="relative p-1 rounded-full border flex items-center select-none"
-              style={{
-                backgroundColor: "var(--card-2)",
-                borderColor: "var(--line)",
-              }}
-            >
-              {/* SLIDING RED ACTIVE PILL */}
-              <div
-                ref={toggleActivePillRef}
-                className="absolute top-1 bottom-1 rounded-full bg-[#E8181B] shadow-sm pointer-events-none"
-                style={{ width: "80px" }}
-              />
-
-              <button
-                ref={btn15KmRef}
-                type="button"
-                onClick={() => handleToggleClick(true, btn15KmRef.current)}
-                className={`relative z-10 px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  is15KmFilterActive ? "text-white" : "text-[#7A6A5E] dark:text-gray-300"
-                }`}
-                aria-pressed={is15KmFilterActive}
-              >
-                ≤ {radiusKm} km {is15KmFilterActive ? "✓" : ""}
-              </button>
-
-              <button
-                ref={btnAllRef}
-                type="button"
-                onClick={() => handleToggleClick(false, btnAllRef.current)}
-                className={`relative z-10 px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
-                  !is15KmFilterActive ? "text-white" : "text-[#7A6A5E] dark:text-gray-300"
-                }`}
-                aria-pressed={!is15KmFilterActive}
-              >
-                {t("filterAll") || "Tous"}
-              </button>
-            </div>
-          ) : (
+        {/* RIGHT: TOGGLE & ACTIVATE BUTTON */}
+        <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-auto">
+          {!isGranted && (
             <button
               type="button"
               onClick={onRequestLocation}
               disabled={geoStatus === "locating"}
-              className="px-5 py-2.5 rounded-full bg-[#E8181B] hover:bg-[#C41114] text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-transform active:scale-95 cursor-pointer"
+              className="px-4 py-1.5 rounded-full border border-[#E8181B] text-[#E8181B] hover:bg-[#E8181B] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-white animate-ping" />
-              <span>{t("activateGps") || "Activer ma position"}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#E8181B] animate-ping" />
+              <span>{t("activateGps") || "Activer GPS"}</span>
             </button>
           )}
+
+          {/* RADIUS TOGGLE CONTAINER */}
+          <div
+            ref={toggleTrackRef}
+            className="relative p-1 rounded-full border flex items-center select-none"
+            style={{
+              backgroundColor: "var(--card-2)",
+              borderColor: "var(--line)",
+            }}
+          >
+            {/* SLIDING RED ACTIVE PILL */}
+            <div
+              ref={toggleActivePillRef}
+              className="absolute top-1 bottom-1 rounded-full bg-[#E8181B] shadow-sm pointer-events-none"
+              style={{ width: "80px" }}
+            />
+
+            <button
+              ref={btn15KmRef}
+              type="button"
+              onClick={() => handleToggleClick(true, btn15KmRef.current)}
+              className={`relative z-10 px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                is15KmFilterActive ? "text-white" : "text-[#7A6A5E] dark:text-gray-300"
+              }`}
+              aria-pressed={is15KmFilterActive}
+            >
+              ≤ {radiusKm} km {is15KmFilterActive ? "✓" : ""}
+            </button>
+
+            <button
+              ref={btnAllRef}
+              type="button"
+              onClick={() => handleToggleClick(false, btnAllRef.current)}
+              className={`relative z-10 px-4 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                !is15KmFilterActive ? "text-white" : "text-[#7A6A5E] dark:text-gray-300"
+              }`}
+              aria-pressed={!is15KmFilterActive}
+            >
+              {t("filterAll") || "Tous"}
+            </button>
+          </div>
         </div>
       </div>
     </div>

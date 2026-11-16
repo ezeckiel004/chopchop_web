@@ -186,11 +186,7 @@ export default function RestaurantsExplorer({
 
     // C. Radius filter
     if (is15KmFilterActive) {
-      const inRadius = list.filter((r) => r.distanceKm != null && r.distanceKm <= radiusKm);
-      // If there are restaurants within radius, use them. If tester is far away, keep list to show restaurants.
-      if (inRadius.length > 0) {
-        list = inRadius;
-      }
+      list = list.filter((r) => r.distanceKm != null && r.distanceKm <= radiusKm);
     }
 
     // D. Sort ascending by distance (nearest to furthest)
@@ -238,6 +234,30 @@ export default function RestaurantsExplorer({
     previousFilterRef.current = filterKey;
   }, [filterKey, prefersReduced]);
 
+  // Handle country selection
+  const handleSelectCountry = useCallback(
+    (countryId: string) => {
+      setSelectedCountry(countryId);
+
+      // If user chooses "Tous les pays", display all restaurants
+      if (countryId === "all") {
+        setIs15KmFilterActive(false);
+        return;
+      }
+
+      // Check if user has restaurants within 15 km in that country
+      const hasCloseInTarget = allRestaurantsWithDistance.some(
+        (r) => matchesCountry(r, countryId) && r.distanceKm != null && r.distanceKm <= radiusKm
+      );
+
+      // If no restaurants <= 15 km in that country, automatically display all restaurants of that country
+      if (!hasCloseInTarget) {
+        setIs15KmFilterActive(false);
+      }
+    },
+    [allRestaurantsWithDistance, matchesCountry, radiusKm]
+  );
+
   // Toggle radius filter
   const handleToggleRadiusFilter = useCallback((active: boolean) => {
     setIs15KmFilterActive(active);
@@ -276,7 +296,7 @@ export default function RestaurantsExplorer({
         <div className="w-full lg:flex-1 overflow-x-auto pb-1 lg:pb-0 scrollbar-none">
           <CountryTabs
             selectedCountry={selectedCountry}
-            onSelectCountry={setSelectedCountry}
+            onSelectCountry={handleSelectCountry}
           />
         </div>
 
