@@ -4,9 +4,15 @@ import Footer from "@/components/sections/Footer";
 import BackgroundIcons from "@/components/restaurants/BackgroundIcons";
 import RestaurantsExplorer from "@/components/restaurants/RestaurantsExplorer";
 import { BreadcrumbSchema } from "@/components/seo/SchemaMarkup";
-import { FALLBACK_RESTAURANTS, type RestaurantData } from "@/content/restaurants";
+import {
+  FALLBACK_RESTAURANTS,
+  normalizeRestaurant,
+  type RestaurantData,
+} from "@/content/restaurants";
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://chopchopweb.vercel.app";
+const BACKEND_API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "https://chopchop-api-t158.onrender.com";
 
 export const metadata: Metadata = {
   title: "Nos Restaurants Partenaires | ChopChop Africa",
@@ -41,57 +47,32 @@ export const metadata: Metadata = {
 };
 
 /**
- * Server Component data fetcher with fallback
+ * Server Component: fetch all restaurants directly from live backend
  */
 async function getRestaurants(): Promise<RestaurantData[]> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://api.chopchop.africa";
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const timeoutId = setTimeout(() => controller.abort(), 9000);
 
-    const res = await fetch(`${apiUrl}/restaurants`, {
-      next: { revalidate: 60 },
+    const res = await fetch(`${BACKEND_API_URL}/restaurants`, {
+      cache: "no-store",
       signal: controller.signal,
     });
     clearTimeout(timeoutId);
 
     if (!res.ok) {
+      console.warn("Backend restaurants response not ok:", res.status);
       return FALLBACK_RESTAURANTS;
     }
+
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) {
       return FALLBACK_RESTAURANTS;
     }
 
-    return data.map((item: any, idx: number) => {
-      const isBenin =
-        item.country?.toLowerCase().includes("bénin") ||
-        item.country?.toLowerCase().includes("benin");
-
-      return {
-        id: item.id || `rest-${idx + 1}`,
-        name: item.name || "Restaurant Partenaire",
-        slug: item.slug || item.id || `resto-${idx + 1}`,
-        description:
-          item.description ||
-          "Bienvenue dans notre restaurant partenaire ChopChop. Découvrez nos saveurs authentiques.",
-        city: item.city || "Cotonou",
-        country: item.country || "Bénin",
-        countryCode: item.countryCode || (isBenin ? "BJ" : "BJ"),
-        address: item.address || "Centre-ville, Cotonou",
-        latitude: item.latitude ?? 6.3552,
-        longitude: item.longitude ?? 2.4154,
-        logoUrl: item.logoUrl || item.logo || null,
-        coverUrl: item.coverUrl || item.cover || null,
-        speciality: item.speciality || "Grillades",
-        averageRating: Number(item.averageRating || item.rating || 4.8),
-        tags: item.tags || [item.speciality || "Grillades", "Street-food", "Saveurs locales"],
-        ticketNumber: `N° ${String(idx + 1).padStart(3, "0")} · ${item.city?.toUpperCase() || "COTONOU"}, ${item.country?.toUpperCase() || "BÉNIN"}`,
-        hasDelivery: item.hasDelivery ?? true,
-        hasTakeaway: item.hasTakeaway ?? true,
-      };
-    });
-  } catch {
+    return data.map((item: any, idx: number) => normalizeRestaurant(item, idx));
+  } catch (err) {
+    console.warn("Could not reach backend on SSR, using reliable fallback:", err);
     return FALLBACK_RESTAURANTS;
   }
 }
@@ -114,7 +95,7 @@ export default async function RestaurantsPage() {
         {/* Floating food icons in background */}
         <BackgroundIcons />
 
-        {/* Global ChopChop Header */}
+        {/* Global ChopChop Header with active red Restaurants link */}
         <Header />
 
         {/* Interactive Restaurants Explorer */}

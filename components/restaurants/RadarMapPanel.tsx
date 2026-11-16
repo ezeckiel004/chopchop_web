@@ -375,7 +375,10 @@ export default function RadarMapPanel({
                           fontSize="6"
                           fontFamily="sans-serif"
                         >
-                          5,4 km · ★ 4,8
+                          {resto.distanceKm
+                            ? `${resto.distanceKm.toFixed(1).replace(".", ",")} km`
+                            : "5,4 km"}{" "}
+                          · ★ {resto.averageRating.toFixed(1).replace(".", ",")}
                         </text>
                       </g>
                     )}

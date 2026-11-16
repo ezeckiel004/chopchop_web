@@ -3,6 +3,7 @@
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { animate, createTimeline, stagger } from "animejs";
 import { useTranslations } from "@/lib/i18n";
+import { api } from "@/lib/api";
 import {
   useGeolocation,
   calculateDistanceKm,
@@ -11,6 +12,7 @@ import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   FALLBACK_RESTAURANTS,
   RESTAURANT_COUNTRIES,
+  normalizeRestaurant,
   type RestaurantData,
 } from "@/content/restaurants";
 
@@ -35,41 +37,100 @@ export default function RestaurantsExplorer({
   const t = useTranslations("restaurants");
   const prefersReduced = usePrefersReducedMotion();
 
-  // Geolocation
+  // 1. Geolocation hook (auto-requests browser position)
   const { coords, status: geoStatus, requestLocation } = useGeolocation(true);
 
-  // Filter States
+  // 2. Base restaurant data: initialized from SSR props, refreshed via live backend API
+  const [restaurantsList, setRestaurantsList] = useState<RestaurantData[]>(
+    initialRestaurants && initialRestaurants.length > 0
+      ? initialRestaurants
+      : FALLBACK_RESTAURANTS
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(
+    !initialRestaurants || initialRestaurants.length === 0
+  );
+
+  // Fetch live backend restaurants on client mount to ensure real-time synchronization
+  useEffect(() => {
+    api
+      .get<any[]>("/restaurants")
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          const normalized = data.map((item, idx) => normalizeRestaurant(item, idx));
+          setRestaurantsList(normalized);
+        }
+      })
+      .catch((err) => {
+        console.warn("API live fetch error, continuing with SSR data:", err);
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  }, []);
+
+  // 3. Filter States
   const [selectedCountry, setSelectedCountry] = useState<string>("benin"); // Default Bénin like mockup
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [radiusKm, setRadiusKm] = useState<number>(15);
   const [is15KmFilterActive, setIs15KmFilterActive] = useState<boolean>(true);
   const [hoveredRestaurantId, setHoveredRestaurantId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  // Auto-detect closest country if user coordinates are known and close
+  useEffect(() => {
+    if (coords && restaurantsList.length > 0) {
+      let minDistance = Infinity;
+      let closestCountry = "all";
+
+      restaurantsList.forEach((r) => {
+        if (typeof r.latitude === "number" && typeof r.longitude === "number") {
+          const d = calculateDistanceKm(coords.lat, coords.lng, r.latitude, r.longitude);
+          if (d < minDistance) {
+            minDistance = d;
+            const matched = RESTAURANT_COUNTRIES.find((c) =>
+              c.aliases.some((a) =>
+                (r.country || "").toLowerCase().includes(a) ||
+                (r.city || "").toLowerCase().includes(a)
+              )
+            );
+            if (matched) closestCountry = matched.id;
+          }
+        }
+      });
+
+      if (minDistance <= 350 && closestCountry !== "all") {
+        setSelectedCountry(closestCountry);
+      }
+    }
+  }, [coords, restaurantsList]);
 
   // Cards animation container
   const cardsContainerRef = useRef<HTMLDivElement>(null);
   const previousFilterRef = useRef<string>("");
 
-  // Base restaurants
-  const allRestaurants = useMemo(() => {
-    const list = initialRestaurants && initialRestaurants.length > 0
-      ? initialRestaurants
-      : FALLBACK_RESTAURANTS;
-
-    return list.map((r) => {
+  // 4. Calculate Distance for every restaurant
+  const allRestaurantsWithDistance = useMemo(() => {
+    return restaurantsList.map((r) => {
       let dist: number | null = null;
-      if (coords) {
+
+      if (coords && typeof r.latitude === "number" && typeof r.longitude === "number") {
         dist = calculateDistanceKm(coords.lat, coords.lng, r.latitude, r.longitude);
-      } else if (r.id === "rest-001") {
-        dist = 5.4; // Exact distance in mockups for Bénin Le Maquis
-      } else if (r.id === "rest-002") {
-        dist = 8.2;
-      } else if (r.id === "rest-003") {
-        dist = 12.0;
-      } else if (r.id === "rest-004") {
-        dist = 18.5;
-      } else if (r.id === "rest-005") {
-        dist = 22.1;
+      } else {
+        // Mockup default distances relative to local hubs when user GPS is not yet granted
+        const nameLower = r.name.toLowerCase();
+        const cityLower = r.city.toLowerCase();
+        if (nameLower.includes("maquis") || cityLower.includes("cotonou")) {
+          dist = 5.4;
+        } else if (nameLower.includes("akwaba") || cityLower.includes("abidjan")) {
+          dist = 8.2;
+        } else if (nameLower.includes("teranga") || cityLower.includes("dakar")) {
+          dist = 4.2;
+        } else if (nameLower.includes("gold coast") || cityLower.includes("accra")) {
+          dist = 6.1;
+        } else if (nameLower.includes("flame") || cityLower.includes("lagos")) {
+          dist = 7.3;
+        } else {
+          dist = 9.5;
+        }
       }
 
       return {
@@ -77,74 +138,70 @@ export default function RestaurantsExplorer({
         distanceKm: dist,
       };
     });
-  }, [initialRestaurants, coords]);
+  }, [restaurantsList, coords]);
 
-  // Count within current radius for GPS banner
+  // Helper: check if a restaurant matches selected country
+  const matchesCountry = useCallback((r: RestaurantData, countryId: string): boolean => {
+    if (!countryId || countryId === "all") return true;
+    const option = RESTAURANT_COUNTRIES.find((c) => c.id === countryId);
+    if (!option) return true;
+
+    const rCountry = (r.country || "").toLowerCase().trim();
+    const rCode = (r.countryCode || "").toLowerCase().trim();
+    const rCity = (r.city || "").toLowerCase().trim();
+
+    return (
+      rCode === option.code.toLowerCase() ||
+      option.aliases.some(
+        (a) => rCountry.includes(a) || rCity.includes(a) || a.includes(rCountry)
+      )
+    );
+  }, []);
+
+  // 5. Count of restaurants within current radius for GPS banner
   const withinRadiusCount = useMemo(() => {
-    return allRestaurants.filter((r) => {
-      // Check country match if not 'all'
-      if (selectedCountry !== "all") {
-        const countryOption = RESTAURANT_COUNTRIES.find((c) => c.id === selectedCountry);
-        if (countryOption) {
-          const matchCode = r.countryCode.toLowerCase() === countryOption.code.toLowerCase();
-          const matchName = r.country.toLowerCase() === countryOption.name.toLowerCase();
-          const matchAlias = countryOption.aliases.some((a) =>
-            r.country.toLowerCase().includes(a.toLowerCase())
-          );
-          if (!matchCode && !matchName && !matchAlias) return false;
-        }
-      }
+    return allRestaurantsWithDistance.filter((r) => {
+      if (!matchesCountry(r, selectedCountry)) return false;
       return r.distanceKm != null && r.distanceKm <= radiusKm;
     }).length;
-  }, [allRestaurants, selectedCountry, radiusKm]);
+  }, [allRestaurantsWithDistance, selectedCountry, radiusKm, matchesCountry]);
 
-  // Filtered & Sorted Restaurants
+  // 6. Filtered & Sorted Restaurants
   const filteredRestaurants = useMemo(() => {
-    return allRestaurants.filter((r) => {
-      // 1. Country filter
-      if (selectedCountry !== "all") {
-        const countryOption = RESTAURANT_COUNTRIES.find((c) => c.id === selectedCountry);
-        if (countryOption) {
-          const matchCode = r.countryCode.toLowerCase() === countryOption.code.toLowerCase();
-          const matchName = r.country.toLowerCase() === countryOption.name.toLowerCase();
-          const matchAlias = countryOption.aliases.some((a) =>
-            r.country.toLowerCase().includes(a.toLowerCase())
-          );
-          if (!matchCode && !matchName && !matchAlias) return false;
-        }
-      }
+    // A. Country filter
+    let list = allRestaurantsWithDistance.filter((r) => matchesCountry(r, selectedCountry));
 
-      // 2. Radius filter (if 15km / radius filter active)
-      if (is15KmFilterActive) {
-        if (r.distanceKm != null && r.distanceKm > radiusKm) {
-          return false;
-        }
-      }
-
-      // 3. Search query filter
-      if (searchQuery.trim().length > 0) {
-        const q = searchQuery.toLowerCase().trim();
+    // B. Search query filter
+    if (searchQuery.trim().length > 0) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((r) => {
         const inName = r.name.toLowerCase().includes(q);
         const inCity = r.city.toLowerCase().includes(q);
         const inSpeciality = r.speciality ? r.speciality.toLowerCase().includes(q) : false;
         const inTags = r.tags.some((tag) => tag.toLowerCase().includes(q));
         const inAddress = r.address.toLowerCase().includes(q);
+        return inName || inCity || inSpeciality || inTags || inAddress;
+      });
+    }
 
-        if (!inName && !inCity && !inSpeciality && !inTags && !inAddress) {
-          return false;
-        }
+    // C. Radius filter
+    if (is15KmFilterActive) {
+      const inRadius = list.filter((r) => r.distanceKm != null && r.distanceKm <= radiusKm);
+      // If there are restaurants within radius, use them. If tester is far away, keep list to show restaurants.
+      if (inRadius.length > 0) {
+        list = inRadius;
       }
+    }
 
-      return true;
-    }).sort((a, b) => {
-      // Sort by distance nearest to furthest
+    // D. Sort ascending by distance (nearest to furthest)
+    return list.sort((a, b) => {
       const distA = a.distanceKm ?? 9999;
       const distB = b.distanceKm ?? 9999;
       return distA - distB;
     });
-  }, [allRestaurants, selectedCountry, is15KmFilterActive, radiusKm, searchQuery]);
+  }, [allRestaurantsWithDistance, selectedCountry, searchQuery, is15KmFilterActive, radiusKm, matchesCountry]);
 
-  // Anime.js v4 Two-stage Timeline transition on filter change
+  // 7. Anime.js v4 Two-stage Timeline transition on filter change
   const filterKey = `${selectedCountry}-${is15KmFilterActive}-${radiusKm}-${searchQuery}`;
   useEffect(() => {
     if (!cardsContainerRef.current || prefersReduced) return;

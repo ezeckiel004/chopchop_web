@@ -66,6 +66,14 @@ export default function CountryTabs({
     });
   };
 
+  const getCountryLabel = (c: (typeof RESTAURANT_COUNTRIES)[0]) => {
+    const val = t(`country_${c.id}`);
+    if (!val || val === `country_${c.id}` || val.includes("country_")) {
+      return c.name;
+    }
+    return val;
+  };
+
   return (
     <div
       ref={trackRef}
@@ -115,7 +123,7 @@ export default function CountryTabs({
                 {c.code}
               </span>
             )}
-            <span>{t(`country_${c.id}`) || c.name}</span>
+            <span>{getCountryLabel(c)}</span>
           </button>
         );
       })}

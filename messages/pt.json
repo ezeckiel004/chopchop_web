@@ -334,6 +334,12 @@
     "noDescription": "Nenhuma descrição disponível.",
     "visitRestaurant": "Visitar restaurante",
     "noResults": "Nenhum restaurante encontrado",
-    "noResultsSuggestion": "Tente modificar seus critérios de busca."
+    "noResultsSuggestion": "Tente modificar seus critérios de busca.",
+    "country_all": "Todos os países",
+    "country_benin": "Benin",
+    "country_cote-divoire": "Costa do Marfim",
+    "country_senegal": "Senegal",
+    "country_ghana": "Gana",
+    "country_nigeria": "Nigéria"
   }
 }

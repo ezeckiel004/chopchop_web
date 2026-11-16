@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { animate, createAnimatable, createScope } from "animejs";
@@ -201,35 +202,51 @@ export default function RestaurantCard({
           </div>
 
           {/* RESTAURANT EMBLEMATIC LOGO & TITLE */}
-          <div className="text-center p-2 flex flex-col items-center justify-center group-hover:scale-105 transition-transform duration-500 ease-out">
-            {/* Chef Hat & Fork Emblem */}
-            <div className="w-16 h-16 mb-2 text-[#D4AF37]">
-              <svg viewBox="0 0 100 100" fill="none" className="w-full h-full drop-shadow-sm">
-                <path
-                  d="M25 60 L75 60 L75 75 L25 75 Z"
-                  stroke="#D4AF37"
-                  strokeWidth="3.5"
-                  fill="#D4AF37"
-                  fillOpacity="0.15"
+          {restaurant.logoUrl ? (
+            <div className="relative w-full h-full p-2 flex flex-col items-center justify-center">
+              <div className="relative w-36 h-28 group-hover:scale-105 transition-transform duration-500 ease-out">
+                <Image
+                  src={restaurant.logoUrl}
+                  alt={restaurant.name}
+                  fill
+                  className="object-contain"
                 />
-                <path
-                  d="M25 60 C10 48, 18 25, 34 32 C38 12, 62 12, 66 32 C82 25, 90 48, 75 60 Z"
-                  stroke="#D4AF37"
-                  strokeWidth="3.5"
-                  fill="#D4AF37"
-                  fillOpacity="0.1"
-                />
-                <path d="M40 70 L60 70" stroke="#D4AF37" strokeWidth="3" strokeLinecap="round" />
-              </svg>
+              </div>
+              <div className="font-mono-receipt text-[9px] tracking-widest uppercase text-white/60 mt-1">
+                RESTAURANT · {restaurant.city}
+              </div>
             </div>
+          ) : (
+            <div className="text-center p-2 flex flex-col items-center justify-center group-hover:scale-105 transition-transform duration-500 ease-out">
+              {/* Chef Hat & Fork Emblem */}
+              <div className="w-16 h-16 mb-2 text-[#D4AF37]">
+                <svg viewBox="0 0 100 100" fill="none" className="w-full h-full drop-shadow-sm">
+                  <path
+                    d="M25 60 L75 60 L75 75 L25 75 Z"
+                    stroke="#D4AF37"
+                    strokeWidth="3.5"
+                    fill="#D4AF37"
+                    fillOpacity="0.15"
+                  />
+                  <path
+                    d="M25 60 C10 48, 18 25, 34 32 C38 12, 62 12, 66 32 C82 25, 90 48, 75 60 Z"
+                    stroke="#D4AF37"
+                    strokeWidth="3.5"
+                    fill="#D4AF37"
+                    fillOpacity="0.1"
+                  />
+                  <path d="M40 70 L60 70" stroke="#D4AF37" strokeWidth="3" strokeLinecap="round" />
+                </svg>
+              </div>
 
-            <div className="font-display-condensed text-xl sm:text-2xl font-black tracking-wider uppercase text-white leading-tight">
-              {restaurant.name}
+              <div className="font-display-condensed text-xl sm:text-2xl font-black tracking-wider uppercase text-white leading-tight">
+                {restaurant.name}
+              </div>
+              <div className="font-mono-receipt text-[9px] tracking-widest uppercase text-white/60 mt-0.5">
+                RESTAURANT · {restaurant.city}
+              </div>
             </div>
-            <div className="font-mono-receipt text-[9px] tracking-widest uppercase text-white/60 mt-0.5">
-              RESTAURANT · {restaurant.city}
-            </div>
-          </div>
+          )}
         </div>
 
         {/* RIGHT CONTAINER: TITLE, TAGS, ADDRESS, DESCRIPTION & SERVICES */}

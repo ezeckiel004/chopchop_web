@@ -214,7 +214,13 @@
     "noDescription": "Aucune description disponible.",
     "visitRestaurant": "Visiter le restaurant",
     "noResults": "Aucun restaurant trouvé",
-    "noResultsSuggestion": "Essayez de modifier vos critères de recherche."
+    "noResultsSuggestion": "Essayez de modifier vos critères de recherche.",
+    "country_all": "Tous les pays",
+    "country_benin": "Bénin",
+    "country_cote-divoire": "Côte d'Ivoire",
+    "country_senegal": "Sénégal",
+    "country_ghana": "Ghana",
+    "country_nigeria": "Nigeria"
   },
   "menu": {
     "loadingRestaurants": "Chargement des restaurants...",
