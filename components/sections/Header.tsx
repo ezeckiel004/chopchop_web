@@ -124,7 +124,8 @@ export default function Header() {
           {HEADER_NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href ||
-              (item.href === "/restaurants" && pathname?.startsWith("/restaurants"));
+              (item.href === "/restaurants" && pathname?.startsWith("/restaurants")) ||
+              (item.href === "/register" && (pathname?.startsWith("/register") || pathname?.startsWith("/devenir-partenaire")));
 
             return (
               <Link
@@ -320,7 +321,8 @@ export default function Header() {
             {HEADER_NAV_ITEMS.map((item) => {
               const isActive =
                 pathname === item.href ||
-                (item.href === "/restaurants" && pathname?.startsWith("/restaurants"));
+                (item.href === "/restaurants" && pathname?.startsWith("/restaurants")) ||
+                (item.href === "/register" && (pathname?.startsWith("/register") || pathname?.startsWith("/devenir-partenaire")));
               return (
                 <Link
                   key={item.id}
