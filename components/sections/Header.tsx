@@ -25,7 +25,7 @@ export default function Header() {
 
   const cartItems = useCartStore((s) => s.items);
   const cartCount = mounted ? cartItems.reduce((acc, i) => acc + (i.qty || 1), 0) : 0;
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, logout } = useAuthStore();
 
   const getNavLabel = (key: string) => {
     const cleanKey = key.replace(/^(landing\.)?(header\.)?/, "");
@@ -48,6 +48,18 @@ export default function Header() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Lock body scroll when mobile menu is open to prevent page bleed through
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen]);
 
   // Mobile menu animation with anime.js v4
   useEffect(() => {
@@ -94,15 +106,15 @@ export default function Header() {
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 border-b ${
-        isScrolled
-          ? "h-16 bg-[#141415]/90 dark:bg-[#141415]/90 light:bg-[#FFF4E6]/90 backdrop-blur-md border-[#383840]/60 light:border-[#D7C8B9]/60 shadow-md"
+        isScrolled || mobileMenuOpen
+          ? "h-16 bg-[#FFF4E6] dark:bg-[#141415] border-[#D7C8B9] dark:border-[#383840] shadow-md"
           : "h-20 bg-transparent border-transparent"
       }`}
       style={{
-        backgroundColor: isScrolled
-          ? "color-mix(in srgb, var(--bg) 92%, transparent)"
+        backgroundColor: (isScrolled || mobileMenuOpen)
+          ? "var(--bg)"
           : "transparent",
-        borderColor: isScrolled ? "var(--line)" : "transparent",
+        borderColor: (isScrolled || mobileMenuOpen) ? "var(--line)" : "transparent",
       }}
     >
       <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -311,15 +323,13 @@ export default function Header() {
       {mobileMenuOpen && (
         <div
           ref={mobileMenuRef}
-          className={`md:hidden fixed left-0 right-0 bottom-0 z-40 p-6 flex flex-col justify-between backdrop-blur-2xl border-t ${
-            isScrolled ? "top-16" : "top-20"
-          }`}
+          className="md:hidden fixed top-16 left-0 right-0 bottom-0 z-40 p-6 flex flex-col justify-between overflow-y-auto bg-[#FFF4E6] dark:bg-[#141415] border-t shadow-2xl"
           style={{
-            backgroundColor: "color-mix(in srgb, var(--bg) 98%, transparent)",
+            backgroundColor: "var(--bg)",
             borderColor: "var(--line)",
           }}
         >
-          <div className="flex flex-col gap-5 pt-4">
+          <div className="flex flex-col gap-4 pt-2">
             {HEADER_NAV_ITEMS.map((item) => {
               const isActive =
                 pathname === item.href ||
@@ -330,26 +340,95 @@ export default function Header() {
                   key={item.id}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="mobile-nav-link text-2xl font-display-condensed tracking-wider py-2 border-b transition-colors"
+                  className="mobile-nav-link text-2xl font-display-condensed tracking-wider py-2.5 border-b transition-colors flex items-center justify-between"
                   style={{
                     color: isActive ? "#E8181B" : "var(--text)",
                     borderColor: "var(--line)",
                   }}
                 >
-                  {getNavLabel(item.labelKey)}
+                  <span>{getNavLabel(item.labelKey)}</span>
+                  {isActive && (
+                    <span className="w-2 h-2 rounded-full bg-[#E8181B]" />
+                  )}
                 </Link>
               );
             })}
           </div>
 
-          <div className="flex flex-col gap-4 pb-8">
+          <div className="flex flex-col gap-3 pt-6 pb-6 mt-auto">
+            {/* USER / AUTH BUTTON */}
+            {mounted && isAuthenticated ? (
+              <div className="space-y-2">
+                <Link
+                  href={user?.role === "MANAGER" || user?.role === "SUPERADMIN" ? "/dashboard" : "/compte"}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full p-3.5 rounded-2xl border transition-all flex items-center justify-between shadow-xs hover:border-[#E8181B]"
+                  style={{
+                    backgroundColor: "var(--card)",
+                    borderColor: "var(--line)",
+                    color: "var(--text)",
+                  }}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#E8181B]/10 text-[#E8181B] flex items-center justify-center shrink-0">
+                      <svg className="w-5 h-5 text-[#E8181B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                      </svg>
+                    </div>
+                    <div className="text-left">
+                      <span className="text-[11px] font-mono-receipt font-semibold text-[var(--text-soft)] uppercase block">
+                        {user?.role === "MANAGER" || user?.role === "SUPERADMIN" ? "Tableau de bord" : "Mon compte"}
+                      </span>
+                      <span className="font-bold text-sm text-[var(--text)] truncate max-w-[180px] block">
+                        {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : "Profil client"}
+                      </span>
+                    </div>
+                  </div>
+                  <span className="text-xs font-mono-receipt font-bold text-[#E8181B] shrink-0">
+                    Accéder →
+                  </span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    logout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full py-2 text-xs font-mono-receipt text-[var(--text-soft)] hover:text-[#E8181B] transition-colors text-center cursor-pointer"
+                >
+                  Se déconnecter
+                </button>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full py-3.5 px-4 rounded-xl text-center font-bold text-sm tracking-wide border transition-all flex items-center justify-center gap-2 hover:border-[#E8181B]"
+                style={{
+                  backgroundColor: "var(--card)",
+                  borderColor: "var(--line)",
+                  color: "var(--text)",
+                }}
+              >
+                <svg className="w-4 h-4 text-[#E8181B]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span>{t("login") || "Connexion"}</span>
+              </Link>
+            )}
+
+            {/* ORDER CTA */}
             <Link
               href="/restaurants"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-4 rounded-xl text-center font-bold text-white tracking-wide font-display-condensed text-lg shadow-lg"
+              className="w-full py-3.5 rounded-xl text-center font-bold text-white tracking-wide font-display-condensed text-lg shadow-lg flex items-center justify-center gap-2 active:scale-[0.99] transition-transform"
               style={{ background: "var(--grad-cta)" }}
             >
-              {t("order")}
+              <span>{t("order")}</span>
+              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
             </Link>
           </div>
         </div>
