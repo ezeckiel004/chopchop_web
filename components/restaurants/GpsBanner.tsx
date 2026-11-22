@@ -64,29 +64,35 @@ export default function GpsBanner({
 
   // Sliding red pill inside RadiusToggle
   useEffect(() => {
-    if (!toggleTrackRef.current || !toggleActivePillRef.current) return;
+    const updatePill = () => {
+      if (!toggleTrackRef.current || !toggleActivePillRef.current) return;
 
-    const targetBtn = is15KmFilterActive ? btn15KmRef.current : btnAllRef.current;
-    const track = toggleTrackRef.current;
+      const targetBtn = is15KmFilterActive ? btn15KmRef.current : btnAllRef.current;
+      const track = toggleTrackRef.current;
 
-    if (targetBtn && track) {
-      const trackRect = track.getBoundingClientRect();
-      const btnRect = targetBtn.getBoundingClientRect();
-      const targetLeft = btnRect.left - trackRect.left;
-      const targetWidth = btnRect.width;
+      if (targetBtn && track) {
+        const trackRect = track.getBoundingClientRect();
+        const btnRect = targetBtn.getBoundingClientRect();
+        const targetLeft = btnRect.left - trackRect.left;
+        const targetWidth = btnRect.width;
 
-      if (prefersReduced) {
-        toggleActivePillRef.current.style.transform = `translateX(${targetLeft}px)`;
-        toggleActivePillRef.current.style.width = `${targetWidth}px`;
-      } else {
-        animate(toggleActivePillRef.current, {
-          translateX: targetLeft,
-          width: targetWidth,
-          duration: 350,
-          ease: "outExpo",
-        });
+        if (prefersReduced) {
+          toggleActivePillRef.current.style.transform = `translateX(${targetLeft}px)`;
+          toggleActivePillRef.current.style.width = `${targetWidth}px`;
+        } else {
+          animate(toggleActivePillRef.current, {
+            translateX: targetLeft,
+            width: targetWidth,
+            duration: 350,
+            ease: "outExpo",
+          });
+        }
       }
-    }
+    };
+
+    updatePill();
+    window.addEventListener("resize", updatePill);
+    return () => window.removeEventListener("resize", updatePill);
   }, [is15KmFilterActive, prefersReduced]);
 
   const handleToggleClick = (active: boolean, btnEl: HTMLButtonElement | null) => {
@@ -186,7 +192,7 @@ export default function GpsBanner({
           {/* RADIUS TOGGLE CONTAINER */}
           <div
             ref={toggleTrackRef}
-            className="relative p-1 rounded-full border flex items-center select-none"
+            className="relative p-1 rounded-full border flex items-center select-none overflow-hidden"
             style={{
               backgroundColor: "var(--card-2)",
               borderColor: "var(--line)",

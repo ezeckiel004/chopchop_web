@@ -471,5 +471,71 @@
     "faq_a2": "Mobile Money (MTN MoMo, Moov Money, Orange Money, Wave) e cartões bancários.",
     "faq_q3": "Em quanto tempo recebo uma resposta?",
     "faq_a3": "Menos de 24 h, e ainda mais rápido pelo WhatsApp durante nosso horário de atendimento."
+  },
+  "dashboard": {
+    "status": {
+      "pending": "Recebida",
+      "received": "Recebida",
+      "preparing": "Em preparação",
+      "ready": "Pronta",
+      "delivered": "Entregue",
+      "cancelled": "Cancelada"
+    },
+    "mode": {
+      "dine_in": "No local",
+      "dineIn": "No local",
+      "takeaway": "Para viagem",
+      "delivery": "Entrega"
+    },
+    "ticket": {
+      "unknownCustomer": "Cliente Desconhecido",
+      "orderLabel": "Pedido :",
+      "customerLabel": "Cliente :",
+      "modeLabel": "Modo :",
+      "paymentLabel": "Pagamento :",
+      "itemsLabel": "Itens :",
+      "total": "TOTAL",
+      "thankYou": "Obrigado pelo seu pedido!"
+    },
+    "newOrderAlert": "🎉 {count} novo(s) pedido(s)!",
+    "title": "Acompanhamento de pedidos",
+    "online": "Online",
+    "offline": "Offline",
+    "pending": "pendente",
+    "lastUpdated": "Atualizado",
+    "syncButton": "Sincronizar ({count})",
+    "soundOffTitle": "Desativar alerta sonoro",
+    "soundOnTitle": "Ativar alerta sonoro",
+    "filtersButton": "Filtros",
+    "refreshTitle": "Atualizar",
+    "filter": {
+      "statusLabel": "Status",
+      "allStatuses": "Todos os status",
+      "modeLabel": "Modo",
+      "allModes": "Todos os modos",
+      "minAmount": "Valor mín. (FCFA)",
+      "maxAmount": "Valor máx. (FCFA)",
+      "reset": "Redefinir",
+      "apply": "Aplicar"
+    },
+    "totalCount": "total",
+    "offlineWarningTitle": "Modo offline ativo",
+    "offlineWarningDesc": "Os pedidos exibidos estão em cache local. As alterações de status serão sincronizadas assim que a conexão retornar.",
+    "emptyTitle": "Nenhum pedido",
+    "emptyDescription": "Os novos pedidos aparecerão aqui em tempo real",
+    "viewDetailsTitle": "Ver detalhes",
+    "printTicketTitle": "Imprimir comprovante",
+    "unknownCustomerFallback": "Cliente Desconhecido",
+    "moreItems": "outro(s)…",
+    "orderNumber": "Pedido #",
+    "modal": {
+      "statusLabel": "Status",
+      "modeLabel": "Modo",
+      "paymentLabel": "Pagamento",
+      "customerLabel": "Cliente",
+      "itemsLabel": "Itens",
+      "total": "Total"
+    },
+    "ticketButton": "Comprovante"
   }
 }

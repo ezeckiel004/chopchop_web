@@ -421,6 +421,7 @@
   },
   "dashboard": {
     "status": {
+      "pending": "Reçue",
       "received": "Reçue",
       "preparing": "En préparation",
       "ready": "Prête",
@@ -428,6 +429,7 @@
       "cancelled": "Annulée"
     },
     "mode": {
+      "dine_in": "Sur place",
       "dineIn": "Sur place",
       "takeaway": "À emporter",
       "delivery": "Livraison"

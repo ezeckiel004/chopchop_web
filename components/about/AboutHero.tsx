@@ -85,71 +85,73 @@ export default function AboutHero() {
   }, [prefersReduced]);
 
   return (
-    <div
-      ref={rootRef}
-      className="relative w-full bg-[#E8181B] text-white pt-24 sm:pt-28 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden rounded-b-[40px] md:rounded-b-[56px] shadow-xl"
-    >
-      {/* Background Filigree Concentric Circles */}
+    <section className="pt-24 sm:pt-28 pb-4 sm:pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
       <div
-        ref={ringsRef}
-        className="pointer-events-none absolute right-[-100px] sm:right-[-40px] top-[-80px] w-[500px] h-[500px] sm:w-[650px] sm:h-[650px] flex items-center justify-center overflow-visible select-none"
-        aria-hidden="true"
+        ref={rootRef}
+        className="relative w-full bg-[#E8181B] text-white pt-10 sm:pt-14 pb-12 sm:pb-16 px-6 sm:px-10 lg:px-12 overflow-hidden rounded-[28px] sm:rounded-[36px] md:rounded-[44px] shadow-2xl"
       >
-        {[0, 1, 2, 3].map((idx) => (
-          <div
-            key={idx}
-            className="hero-filigree-circle absolute rounded-full border border-white/20"
-            style={{
-              width: `${(idx + 1) * 25}%`,
-              height: `${(idx + 1) * 25}%`,
-            }}
-          />
-        ))}
-      </div>
+        {/* Background Filigree Concentric Circles */}
+        <div
+          ref={ringsRef}
+          className="pointer-events-none absolute right-[-100px] sm:right-[-40px] top-[-80px] w-[500px] h-[500px] sm:w-[650px] sm:h-[650px] flex items-center justify-center overflow-visible select-none"
+          aria-hidden="true"
+        >
+          {[0, 1, 2, 3].map((idx) => (
+            <div
+              key={idx}
+              className="hero-filigree-circle absolute rounded-full border border-white/20"
+              style={{
+                width: `${(idx + 1) * 25}%`,
+                height: `${(idx + 1) * 25}%`,
+              }}
+            />
+          ))}
+        </div>
 
-      <div className="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row md:items-end justify-between gap-8">
-        {/* Left Column: Breadcrumb, Title, Subtitle */}
-        <div className="max-w-2xl space-y-4 sm:space-y-6">
-          {/* Breadcrumb */}
-          <div
-            ref={breadcrumbRef}
-            className="flex items-center gap-2 text-[11px] sm:text-xs font-mono-receipt font-semibold tracking-widest uppercase text-white/70"
-          >
-            <Link href="/" className="hover:text-white transition-colors">
-              {t("breadcrumb_home") || "ACCUEIL"}
-            </Link>
-            <span className="opacity-50">/</span>
-            <span className="text-white">{t("breadcrumb_about") || "À PROPOS"}</span>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-8">
+          {/* Left Column: Breadcrumb, Title, Subtitle */}
+          <div className="max-w-2xl space-y-4 sm:space-y-6">
+            {/* Breadcrumb */}
+            <div
+              ref={breadcrumbRef}
+              className="flex items-center gap-2 text-[11px] sm:text-xs font-mono-receipt font-semibold tracking-widest uppercase text-white/70"
+            >
+              <Link href="/" className="hover:text-white transition-colors">
+                {t("breadcrumb_home") || "ACCUEIL"}
+              </Link>
+              <span className="opacity-50">/</span>
+              <span className="text-white">{t("breadcrumb_about") || "À PROPOS"}</span>
+            </div>
+
+            {/* Masked Headline: NOTRE HISTOIRE */}
+            <h1
+              ref={titleRef}
+              className="font-display-condensed text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight text-white leading-[0.92] will-change-transform"
+            >
+              <span className="inline-block overflow-hidden mr-3">
+                <span className="title-word-inner inline-block">NOTRE</span>
+              </span>
+              <span className="inline-block overflow-hidden">
+                <span className="title-word-inner inline-block">HISTOIRE</span>
+              </span>
+            </h1>
+
+            {/* Subtitle */}
+            <p
+              ref={subtitleRef}
+              className="text-base sm:text-lg md:text-xl text-white/90 font-medium leading-relaxed max-w-xl"
+            >
+              {t("heroDescription") ||
+                "ChopChop est né d'une simple conviction : la cuisine africaine mérite une technologie à la hauteur de sa richesse."}
+            </p>
           </div>
 
-          {/* Masked Headline: NOTRE HISTOIRE */}
-          <h1
-            ref={titleRef}
-            className="font-display-condensed text-5xl sm:text-7xl lg:text-8xl font-black uppercase tracking-tight text-white leading-[0.92] will-change-transform"
-          >
-            <span className="inline-block overflow-hidden mr-3">
-              <span className="title-word-inner inline-block">NOTRE</span>
-            </span>
-            <span className="inline-block overflow-hidden">
-              <span className="title-word-inner inline-block">HISTOIRE</span>
-            </span>
-          </h1>
-
-          {/* Subtitle */}
-          <p
-            ref={subtitleRef}
-            className="text-base sm:text-lg md:text-xl text-white/90 font-medium leading-relaxed max-w-xl"
-          >
-            {t("heroDescription") ||
-              "ChopChop est né d'une simple conviction : la cuisine africaine mérite une technologie à la hauteur de sa richesse."}
-          </p>
-        </div>
-
-        {/* Right Column: Circular Rotating Stamp */}
-        <div className="shrink-0 flex items-center justify-start md:justify-end pr-2 md:pr-6 pb-2">
-          <RingStamp />
+          {/* Right Column: Circular Rotating Stamp */}
+          <div className="shrink-0 flex items-center justify-start md:justify-end pr-2 md:pr-4 pb-2">
+            <RingStamp />
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

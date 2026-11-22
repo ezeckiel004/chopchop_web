@@ -407,8 +407,26 @@ export default function SuiviCommandesContent() {
   const counts: Record<string, number> = { ALL: allOrders.length };
   ALL_STATUSES.forEach((s) => { if (s !== "ALL") counts[s] = allOrders.filter((o) => o.status === s).length; });
 
-  const statusLabel = (s: OrderStatus) => t(`status.${s.toLowerCase()}`) || STATUS_CONFIG[s].label;
-  const modeLabel = (m: OrderMode) => t(`mode.${m.toLowerCase()}`) || MODE_CONFIG[m].label;
+  const statusLabel = (s: OrderStatus) => {
+    const raw = t(`status.${s.toLowerCase()}`);
+    if (!raw || raw.startsWith("dashboard.status.") || raw === `status.${s.toLowerCase()}`) {
+      return STATUS_CONFIG[s]?.label || s;
+    }
+    return raw;
+  };
+
+  const modeLabel = (m: OrderMode) => {
+    const key = m.toLowerCase();
+    const camel = m === "DINE_IN" ? "dineIn" : key;
+    let raw = t(`mode.${key}`);
+    if (!raw || raw.startsWith("dashboard.mode.") || raw === `mode.${key}`) {
+      raw = t(`mode.${camel}`);
+    }
+    if (!raw || raw.startsWith("dashboard.mode.") || raw === `mode.${camel}`) {
+      return MODE_CONFIG[m]?.label || m;
+    }
+    return raw;
+  };
 
   // ─── Render ───────────────────────────────────────────────────────────────────
   return (

@@ -311,7 +311,9 @@ export default function Header() {
       {mobileMenuOpen && (
         <div
           ref={mobileMenuRef}
-          className="md:hidden fixed top-16 left-0 right-0 bottom-0 z-40 p-6 flex flex-col justify-between backdrop-blur-2xl border-t"
+          className={`md:hidden fixed left-0 right-0 bottom-0 z-40 p-6 flex flex-col justify-between backdrop-blur-2xl border-t ${
+            isScrolled ? "top-16" : "top-20"
+          }`}
           style={{
             backgroundColor: "color-mix(in srgb, var(--bg) 98%, transparent)",
             borderColor: "var(--line)",
