@@ -687,8 +687,8 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                       {!isAuthenticated
                         ? "Se connecter pour commander"
                         : selectedPaymentMethod === "CASH"
-                        ? "Valider la commande (Paiement à la livraison 💵)"
-                        : "Valider et Payer en ligne (50 F Test 📱)"}
+                        ? `Valider la commande (${finalTotal.toLocaleString("fr-FR")} FCFA 💵)`
+                        : `Valider et Payer en ligne (${finalTotal.toLocaleString("fr-FR")} FCFA 💳)`}
                       <ArrowRight size={16} />
                     </>
                   )}

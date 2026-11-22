@@ -13,7 +13,7 @@ export interface PaymentCountry {
 }
 
 export const PAYMENT_COUNTRIES: PaymentCountry[] = [
-  { code: "BJ", dialCode: "+229", name: "Bénin", flag: "🇧🇯", digits: 8, placeholder: "97 00 00 00" },
+  { code: "BJ", dialCode: "+229", name: "Bénin", flag: "🇧🇯", digits: 10, placeholder: "01 97 00 00 00" },
   { code: "CI", dialCode: "+225", name: "Côte d'Ivoire", flag: "🇨🇮", digits: 10, placeholder: "07 08 09 10 11" },
   { code: "SN", dialCode: "+221", name: "Sénégal", flag: "🇸🇳", digits: 9, placeholder: "77 000 00 00" },
   { code: "TG", dialCode: "+228", name: "Togo", flag: "🇹🇬", digits: 8, placeholder: "90 00 00 00" },
@@ -52,15 +52,17 @@ export function detectOperatorFromNumber(countryCode: string, localNum: string) 
   if (!clean || clean.length < 2) return undefined;
 
   if (countryCode === "BJ") {
-    const p2 = clean.slice(0, 2);
-    if (["97", "96", "61", "62", "66", "67", "51", "52", "53", "54"].includes(p2)) {
-      return { id: "MTN_MONEY", label: "MTN MoMo", badgeBg: "bg-yellow-100 text-yellow-900 border-yellow-300", badgeText: "MTN" };
+    // Benin national numbering plan: 10 digits prefixed with 01
+    // e.g. 01 97 XX XX XX, 01 95 XX XX XX, 01 40 XX XX XX
+    const p2 = clean.startsWith("01") ? clean.slice(2, 4) : clean.slice(0, 2);
+    if (["97", "96", "61", "62", "66", "67", "51", "52", "53", "54", "50"].includes(p2)) {
+      return { id: "MTN_MONEY", label: "MTN MoMo", badgeBg: "bg-yellow-100 text-yellow-900 border-yellow-300", badgeText: "MTN Bénin" };
     }
-    if (["95", "94", "64", "65", "55", "56"].includes(p2)) {
-      return { id: "MOOV_MONEY", label: "Moov Money", badgeBg: "bg-blue-100 text-blue-900 border-blue-300", badgeText: "Moov" };
+    if (["95", "94", "64", "65", "55", "56", "57", "58", "59"].includes(p2)) {
+      return { id: "MOOV_MONEY", label: "Moov Money", badgeBg: "bg-blue-100 text-blue-900 border-blue-300", badgeText: "Moov Bénin" };
     }
     if (["40", "41", "42", "43", "44"].includes(p2)) {
-      return { id: "CELTIIS_MONEY", label: "Celtiis Cash", badgeBg: "bg-emerald-100 text-emerald-900 border-emerald-300", badgeText: "Celtiis" };
+      return { id: "CELTIIS_MONEY", label: "Celtiis Cash", badgeBg: "bg-emerald-100 text-emerald-900 border-emerald-300", badgeText: "Celtiis Bénin" };
     }
   } else if (countryCode === "CI") {
     const p2 = clean.slice(0, 2);
@@ -95,13 +97,8 @@ export function detectOperatorFromNumber(countryCode: string, localNum: string) 
 
 export function formatLocalNumber(digitsOnly: string, countryCode: string): string {
   if (!digitsOnly) return "";
-  // Benin or 8 digits: XX XX XX XX
-  if (countryCode === "BJ" || countryCode === "TG" || countryCode === "BF" || countryCode === "ML" || countryCode === "NE") {
-    const parts = digitsOnly.match(/.{1,2}/g) || [];
-    return parts.slice(0, 4).join(" ");
-  }
-  // Ivory Coast (10 digits): 07 08 09 10 11
-  if (countryCode === "CI") {
+  // Benin & Ivory Coast & Nigeria: 10 digits (XX XX XX XX XX)
+  if (countryCode === "BJ" || countryCode === "CI" || countryCode === "NG") {
     const parts = digitsOnly.match(/.{1,2}/g) || [];
     return parts.slice(0, 5).join(" ");
   }
@@ -111,6 +108,11 @@ export function formatLocalNumber(digitsOnly: string, countryCode: string): stri
     if (digitsOnly.length <= 5) return `${digitsOnly.slice(0, 2)} ${digitsOnly.slice(2)}`;
     if (digitsOnly.length <= 7) return `${digitsOnly.slice(0, 2)} ${digitsOnly.slice(2, 5)} ${digitsOnly.slice(5)}`;
     return `${digitsOnly.slice(0, 2)} ${digitsOnly.slice(2, 5)} ${digitsOnly.slice(5, 7)} ${digitsOnly.slice(7, 9)}`;
+  }
+  // Togo, Burkina Faso, Mali, Niger (8 digits): XX XX XX XX
+  if (countryCode === "TG" || countryCode === "BF" || countryCode === "ML" || countryCode === "NE") {
+    const parts = digitsOnly.match(/.{1,2}/g) || [];
+    return parts.slice(0, 4).join(" ");
   }
   // Generic 2-by-2
   const parts = digitsOnly.match(/.{1,2}/g) || [];
@@ -143,13 +145,20 @@ export default function PaymentPhoneInput({
       const dialDigits = c.dialCode.replace("+", "");
       if (clean.startsWith(dialDigits) && clean.length > dialDigits.length) {
         setSelectedCountry(c);
-        const local = clean.slice(dialDigits.length);
+        let local = clean.slice(dialDigits.length);
+        if (c.code === "BJ" && local.length === 8 && !local.startsWith("01")) {
+          local = `01${local}`;
+        }
         setLocalInput(formatLocalNumber(local, c.code));
         return;
       }
     }
     // Otherwise treat as local number
-    setLocalInput(formatLocalNumber(clean, selectedCountry.code));
+    let local = clean;
+    if (selectedCountry.code === "BJ" && local.length === 8 && !local.startsWith("01")) {
+      local = `01${local}`;
+    }
+    setLocalInput(formatLocalNumber(local, selectedCountry.code));
   }, []); // Run on mount
 
   // Close dropdown on outside click
@@ -186,14 +195,22 @@ export default function PaymentPhoneInput({
 
     // 2. Local-pattern heuristics if no explicit dial code
     if (!detectedCountry) {
-      // If starts with 01/05/07 and length >= 9 -> Ivory Coast
-      if ((localDigits.startsWith("01") || localDigits.startsWith("05") || localDigits.startsWith("07")) && localDigits.length >= 9) {
+      if (localDigits.startsWith("01")) {
+        // In Benin, 01 followed by 97/96/95/94/66/40 is Benin 10 digits
+        const next2 = localDigits.slice(2, 4);
+        if (["97", "96", "95", "94", "61", "62", "64", "65", "66", "67", "51", "52", "53", "54", "55", "56", "40", "41", "42", "43", "44", "50", "57", "58", "59"].includes(next2)) {
+          detectedCountry = PAYMENT_COUNTRIES.find((c) => c.code === "BJ") || null;
+        } else if (localDigits.length >= 8) {
+          detectedCountry = selectedCountry.code === "BJ" ? selectedCountry : (PAYMENT_COUNTRIES.find((c) => c.code === "CI") || null);
+        }
+      } else if (localDigits.startsWith("05") || localDigits.startsWith("07")) {
+        // Ivory Coast
         detectedCountry = PAYMENT_COUNTRIES.find((c) => c.code === "CI") || null;
       } else if (["77", "78", "76", "70", "75"].some((p) => localDigits.startsWith(p)) && localDigits.length === 9) {
         // Senegal 9 digits
         detectedCountry = PAYMENT_COUNTRIES.find((c) => c.code === "SN") || null;
-      } else if (["97", "96", "95", "94", "66", "67", "40", "41", "42"].some((p) => localDigits.startsWith(p)) && localDigits.length === 8) {
-        // Benin 8 digits
+      } else if (["97", "96", "95", "94", "66", "67", "40", "41", "42", "50", "51", "52", "53", "54", "55"].some((p) => localDigits.startsWith(p))) {
+        // Benin number typed without 01 (8 digits) -> Auto switch to Benin
         detectedCountry = PAYMENT_COUNTRIES.find((c) => c.code === "BJ") || null;
       }
     }
@@ -201,6 +218,11 @@ export default function PaymentPhoneInput({
     const activeCountry = detectedCountry || selectedCountry;
     if (detectedCountry && detectedCountry.code !== selectedCountry.code) {
       setSelectedCountry(detectedCountry);
+    }
+
+    // Auto-prepend 01 for Benin if user types 8 digits without 01
+    if (activeCountry.code === "BJ" && !localDigits.startsWith("01") && localDigits.length === 8) {
+      localDigits = `01${localDigits}`;
     }
 
     // Truncate to country max digits
