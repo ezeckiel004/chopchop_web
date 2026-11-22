@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Upload, FileCheck, X, AlertCircle } from "lucide-react";
+import { ArrowUp, FileCheck, X, AlertCircle } from "lucide-react";
 
 export interface KycDropzoneProps {
   id: string;
@@ -12,6 +12,7 @@ export interface KycDropzoneProps {
   accept?: string;
   maxSizeMb?: number;
   hintText?: string;
+  dropzoneText?: string;
 }
 
 export default function KycDropzone({
@@ -23,6 +24,7 @@ export default function KycDropzone({
   accept = "image/png,image/jpeg,image/webp,application/pdf",
   maxSizeMb = 10,
   hintText = "PNG, JPG, WebP ou PDF · max 10 Mo",
+  dropzoneText = "Cliquez ou glissez votre document",
 }: KycDropzoneProps) {
   const [isDragOver, setIsDragOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,19 +125,19 @@ export default function KycDropzone({
           onDragLeave={() => setIsDragOver(false)}
           onDrop={handleDrop}
           onClick={() => inputRef.current?.click()}
-          className={`p-6 sm:p-7 rounded-2xl border-2 border-dashed text-center transition-all duration-200 cursor-pointer select-none flex flex-col items-center justify-center gap-2 ${
+          className={`p-6 sm:p-7 rounded-2xl border border-dashed text-center transition-all duration-200 cursor-pointer select-none flex flex-col items-center justify-center gap-1.5 ${
             isDragOver
               ? "border-[#E8181B] bg-[rgba(232,24,27,0.06)] scale-[1.01]"
-              : "border-[#E8181B]/40 hover:border-[#E8181B] bg-transparent hover:bg-[rgba(232,24,27,0.02)]"
+              : "border-[#E8181B]/50 hover:border-[#E8181B] bg-transparent hover:bg-[rgba(232,24,27,0.02)]"
           }`}
         >
-          {/* Upload circle icon */}
-          <div className="w-10 h-10 rounded-full bg-[rgba(232,24,27,0.08)] border border-[#E8181B]/20 text-[#E8181B] flex items-center justify-center mb-1">
-            <Upload className="w-4 h-4" />
+          {/* Upload circle icon with ArrowUp */}
+          <div className="w-9 h-9 rounded-full bg-[rgba(232,24,27,0.08)] border border-[#E8181B]/30 text-[#E8181B] flex items-center justify-center mb-1">
+            <ArrowUp className="w-4 h-4 stroke-[2.5]" />
           </div>
 
           <p className="text-xs sm:text-sm font-bold text-[var(--text)]">
-            Cliquez ou glissez votre document
+            {dropzoneText}
           </p>
           <p className="text-[11px] font-mono-receipt text-[var(--muted)]">
             {hintText}

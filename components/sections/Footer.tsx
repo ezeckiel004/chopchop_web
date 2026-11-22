@@ -86,12 +86,12 @@ export default function Footer() {
           {/* BRAND COLUMN */}
           <div className="lg:col-span-4 space-y-6">
             <Link href="/" className="inline-block" aria-label="ChopChop Home">
-              <div className="relative w-40 h-10">
+              <div className="relative w-36 h-10">
                 <Image
-                  src="/chopchop_logo_1783116873430.png"
+                  src="/chopchop_logo.png"
                   alt="ChopChop Logo"
                   fill
-                  className="object-contain"
+                  className="object-contain object-left"
                 />
               </div>
             </Link>

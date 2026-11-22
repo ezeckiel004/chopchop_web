@@ -250,7 +250,7 @@ export default function CourierForm() {
             03 DOCUMENTS D'IDENTITÉ (KYC)
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-[var(--text-soft)] font-medium">
+          <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
             <Lock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>Vos documents sont transmis et stockés de façon sécurisée.</span>
           </div>
@@ -259,15 +259,17 @@ export default function CourierForm() {
             id="driver-id-doc"
             label="Carte d'identité (CNI) ou passeport"
             required
+            dropzoneText="Cliquez ou glissez votre CNI / passeport"
             file={idCardFile}
             onFileChange={setIdCardFile}
           />
 
           <KycDropzone
             id="driver-license-doc"
-            label="Permis de conduire"
+            label="Permis de conduire (Optionnel)"
             required={false}
-            hintText="PNG, JPG, WebP ou PDF · max 10 Mo (optionnel si vélo)"
+            dropzoneText="Cliquez ou glissez votre permis de conduire"
+            hintText="PNG, JPG, WebP ou PDF · max 10 Mo"
             file={licenseFile}
             onFileChange={setLicenseFile}
           />

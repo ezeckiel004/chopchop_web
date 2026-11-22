@@ -80,7 +80,7 @@ export default function VehiclePicker({
               onClick={() => handleSelect(opt.type)}
               className={`py-3 px-3 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer ${
                 isSelected
-                  ? "border-2 border-[#E8181B] bg-[rgba(232,24,27,0.06)] text-[var(--text)] shadow-xs scale-[1.01]"
+                  ? "border-2 border-[#E8181B] bg-[rgba(232,24,27,0.06)] text-[#E8181B] shadow-xs scale-[1.01]"
                   : "border-[var(--line)] text-[var(--text-soft)] hover:border-[#E8181B]/40 hover:text-[var(--text)]"
               }`}
               style={{

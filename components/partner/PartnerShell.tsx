@@ -72,7 +72,7 @@ export default function PartnerShell() {
         {/* RIGHT COLUMN: SWITCHER + WIZARD / FORM */}
         <div ref={rightColRef} className="lg:col-span-7 space-y-6">
           {/* Top Role Switcher Pill */}
-          <div className="flex justify-end">
+          <div className="flex justify-center sm:justify-end w-full">
             <RoleSwitch role={role} onChange={handleRoleChange} />
           </div>
 

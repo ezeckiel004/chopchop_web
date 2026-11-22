@@ -107,13 +107,13 @@ export default function Header() {
     >
       <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* LOGO */}
-        <Link href="/" className="flex items-center gap-3 group" aria-label="ChopChop Home">
+        <Link href="/" className="flex items-center gap-3 group shrink-0" aria-label="ChopChop Home">
           <div className="relative w-36 h-10 transition-transform duration-200 group-hover:scale-105">
             <Image
-              src="/chopchop_logo_1783116873430.png"
+              src="/chopchop_logo.png"
               alt="ChopChop Africa"
               fill
-              className="object-contain"
+              className="object-contain object-left"
               priority
             />
           </div>

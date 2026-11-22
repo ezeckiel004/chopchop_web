@@ -5,6 +5,7 @@ import { animate, createScope, svg } from "animejs";
 import { QrCode, Check } from "lucide-react";
 import { useTranslations } from "@/lib/i18n";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import ZigzagEdge from "@/components/ui/ZigzagEdge";
 
 export interface PartnerTicketPreviewProps {
   role: "restaurant" | "livreur";
@@ -54,7 +55,9 @@ export default function PartnerTicketPreview({
             ease: "outExpo",
           });
         } catch {
-          routePathRef.current.style.opacity = "1";
+          if (routePathRef.current) {
+            routePathRef.current.style.opacity = "1";
+          }
         }
       }
     });
@@ -74,7 +77,7 @@ export default function PartnerTicketPreview({
   return (
     <div
       ref={ticketRef}
-      className="hidden md:block w-72 lg:w-80 rounded-[20px] p-5 border shadow-xl transition-all duration-300 origin-bottom-left select-none will-change-transform"
+      className="hidden md:block w-72 lg:w-80 rounded-t-[20px] p-5 pb-6 border-t border-x relative shadow-xl transition-all duration-300 origin-bottom-left select-none will-change-transform"
       style={{
         backgroundColor: "var(--card)",
         borderColor: "var(--line)",
@@ -185,6 +188,16 @@ export default function PartnerTicketPreview({
           </div>
         </div>
       )}
+
+      {/* TORN ZIGZAG BOTTOM EDGE */}
+      <div className="absolute -bottom-[8px] left-0 right-0 w-full overflow-hidden leading-none">
+        <ZigzagEdge
+          position="bottom"
+          toothWidth={16}
+          toothHeight={8}
+          color="var(--card)"
+        />
+      </div>
     </div>
   );
 }
