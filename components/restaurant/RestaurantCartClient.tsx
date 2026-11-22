@@ -3,12 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X, MapPin, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Minus, Plus, Trash2, ShoppingBag, ArrowRight, Tag, MessageSquare, MessageCircle, X, MapPin, AlertTriangle, Check, Shield, CreditCard, Banknote, Smartphone, ExternalLink } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { useCartStore } from "@/store/cart";
 import { api } from "@/lib/api";
 import AuthModal from "@/components/public/AuthModal";
 import AddressPickerModal from "@/components/maps/AddressPickerModal";
+import PaymentPhoneInput from "@/components/payment/PaymentPhoneInput";
 
 const deliveryOptions = [
   { id: "sur-place", label: "Sur place", icon: "🪑", price: 0, time: "Immédiat" },
@@ -125,7 +126,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
         window.open(res.providerLink, '_blank');
       }
 
-      setPaymentFeedback(res.message || 'Paiement initié (50 FCFA Mode Test). Vérification en cours...');
+      setPaymentFeedback(res.message || 'Demande de paiement envoyée. Validez la transaction sur votre téléphone.');
 
       if (selectedPaymentMethod === 'CASH') {
         clearCart();
@@ -146,7 +147,7 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
           if (verifyRes.status === 'PAID' || verifyRes.status === 'APPROVED') {
             clearInterval(interval);
             setPollingActive(false);
-            setPaymentFeedback('✓ Paiement validé avec succès (50 FCFA) ! Redirection...');
+            setPaymentFeedback('✓ Paiement validé avec succès ! Redirection...');
             clearCart();
             setTimeout(() => {
               setPaymentModalOpen(false);
@@ -723,99 +724,227 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
 
                 {/* SebPay Payment Modal */}
                 {paymentModalOpen && createdOrder && (
-                  <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-[#1A1A1A] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gray-100 dark:border-[#2D2D2D] relative animate-in fade-in zoom-in duration-200">
+                  <div className="fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+                    <div className="bg-white dark:bg-[#161618] rounded-[28px] max-w-lg w-full p-5 sm:p-7 shadow-2xl border border-gray-100 dark:border-[#2C2C30] relative animate-in fade-in zoom-in-95 duration-200 my-auto">
+                      {/* Close button */}
                       <button
                         onClick={() => setPaymentModalOpen(false)}
-                        className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-white"
+                        className="absolute top-5 right-5 w-9 h-9 rounded-full bg-gray-100 dark:bg-[#222226] hover:bg-gray-200 dark:hover:bg-[#2C2C30] text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white flex items-center justify-center transition-colors"
+                        aria-label="Fermer"
                       >
-                        <X size={20} />
+                        <X size={18} />
                       </button>
 
-                      <h3 className="font-extrabold text-xl text-gray-900 dark:text-white mb-1">
-                        Paiement de la Commande
-                      </h3>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
-                        Commande <strong style={{ color: themeColor }}>#{createdOrder.orderNumber}</strong> • Total : <strong className="text-gray-900 dark:text-white">{finalTotal.toLocaleString("fr-FR")} FCFA</strong>
-                      </p>
+                      {/* Security pill & Title */}
+                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1 rounded-full w-fit mb-3 border border-emerald-200 dark:border-emerald-800/40">
+                        <Shield size={13} className="shrink-0" />
+                        <span>Paiement 100% sécurisé · SSL 256-bit</span>
+                      </div>
 
+                      <h3 className="font-['Barlow_Condensed',sans-serif] font-black text-2xl sm:text-3xl uppercase tracking-tight text-gray-900 dark:text-white mb-1">
+                        Régler votre commande
+                      </h3>
+
+                      {/* Order & Total Recap Banner */}
+                      <div className="bg-gradient-to-r from-gray-50 to-gray-100/70 dark:from-[#1E1E22] dark:to-[#25252A] rounded-2xl p-4 my-4 border border-gray-200/80 dark:border-[#2E2E34] flex items-center justify-between">
+                        <div>
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            Commande ChopChop
+                          </div>
+                          <div className="font-mono font-bold text-sm text-gray-900 dark:text-white mt-0.5">
+                            #{createdOrder.orderNumber}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            Total à payer
+                          </div>
+                          <div className="font-['Barlow_Condensed',sans-serif] font-black text-2xl text-[#E8181B] leading-none mt-0.5">
+                            {finalTotal.toLocaleString("fr-FR")} <span className="text-sm font-bold text-gray-700 dark:text-gray-300">FCFA</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Feedback banner */}
                       {paymentFeedback && (
-                        <div className={`p-3.5 mb-4 rounded-xl text-xs font-semibold ${
-                          paymentFeedback.includes('échec') || paymentFeedback.includes('Erreur')
-                            ? 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400 border border-red-200'
-                            : 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400 border border-green-200'
+                        <div className={`p-3.5 mb-4 rounded-2xl text-xs font-semibold flex items-start gap-2.5 ${
+                          paymentFeedback.includes('échec') || paymentFeedback.includes('Erreur') || paymentFeedback.includes('refusé')
+                            ? 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300 border border-red-200 dark:border-red-900/50'
+                            : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/50'
                         }`}>
-                          {paymentFeedback}
+                          <div className="w-2 h-2 rounded-full bg-current mt-1 shrink-0 animate-ping" />
+                          <div className="flex-1">{paymentFeedback}</div>
                         </div>
                       )}
 
+                      {/* Provider External Link if applicable (e.g. Wave / 3D-Secure) */}
                       {providerLink && (
                         <a
                           href={providerLink}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block w-full py-3 mb-4 text-center font-bold text-sm bg-blue-600 text-white rounded-xl shadow-md hover:bg-blue-700 transition-colors"
+                          className="flex items-center justify-center gap-2 w-full py-3 mb-4 text-center font-bold text-xs sm:text-sm bg-[#1DC3F4] hover:bg-[#18a8d2] text-white rounded-2xl shadow-md transition-colors"
                         >
-                          🌐 Ouvrir l&apos;application de paiement
+                          <ExternalLink size={16} />
+                          <span>Ouvrir l&apos;application pour valider ({selectedPaymentMethod})</span>
                         </a>
                       )}
 
-                      <div className="space-y-3 mb-4">
-                        <label className="block text-xs font-bold uppercase text-gray-500">Moyen de paiement</label>
-                        <div className="grid grid-cols-2 gap-2">
+                      {/* Payment Method Grid */}
+                      <div className="space-y-2 mb-4">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                          Sélectionnez le moyen de paiement
+                        </label>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                           {[
-                            { id: 'MTN_MONEY', label: 'MTN MoMo', icon: '📱' },
-                            { id: 'MOOV_MONEY', label: 'Moov Money', icon: '📱' },
-                            { id: 'CELTIIS_MONEY', label: 'Celtiis Cash', icon: '📱' },
-                            { id: 'WAVE', label: 'Wave', icon: '🌊' },
-                            { id: 'ORANGE_MONEY', label: 'Orange Money', icon: '📱' },
-                            { id: 'CARD', label: 'Carte Bancaire', icon: '💳' },
-                            { id: 'CASH', label: 'Espèces', icon: '💵' },
-                          ].map((m) => (
-                            <button
-                              key={m.id}
-                              type="button"
-                              onClick={() => setSelectedPaymentMethod(m.id as any)}
-                              className={`p-3 rounded-xl border-2 text-left font-bold text-xs flex items-center gap-2 transition-all ${
-                                selectedPaymentMethod === m.id
-                                  ? 'border-[#E8181B] bg-red-50/50 dark:bg-red-950/20 text-[#E8181B]'
-                                  : 'border-gray-200 dark:border-[#2D2D2D] text-gray-700 dark:text-gray-300'
-                              }`}
-                            >
-                              <span>{m.icon}</span>
-                              <span>{m.label}</span>
-                            </button>
-                          ))}
+                            {
+                              id: 'MTN_MONEY',
+                              label: 'MTN MoMo',
+                              country: 'BJ · CI',
+                              color: '#FFCC00',
+                              badgeBg: 'bg-[#FFCC00] text-black',
+                              icon: '📱',
+                            },
+                            {
+                              id: 'MOOV_MONEY',
+                              label: 'Moov Money',
+                              country: 'BJ · CI · TG',
+                              color: '#005BAC',
+                              badgeBg: 'bg-[#005BAC] text-white',
+                              icon: '📱',
+                            },
+                            {
+                              id: 'CELTIIS_MONEY',
+                              label: 'Celtiis Cash',
+                              country: 'Bénin',
+                              color: '#008444',
+                              badgeBg: 'bg-[#008444] text-white',
+                              icon: '📱',
+                            },
+                            {
+                              id: 'WAVE',
+                              label: 'Wave',
+                              country: 'SN · CI',
+                              color: '#1DC3F4',
+                              badgeBg: 'bg-[#1DC3F4] text-white',
+                              icon: '🌊',
+                            },
+                            {
+                              id: 'ORANGE_MONEY',
+                              label: 'Orange Money',
+                              country: 'CI · SN',
+                              color: '#FF7900',
+                              badgeBg: 'bg-[#FF7900] text-white',
+                              icon: '📱',
+                            },
+                            {
+                              id: 'CARD',
+                              label: 'Carte Bancaire',
+                              country: 'Visa / MC',
+                              color: '#2563EB',
+                              badgeBg: 'bg-[#2563EB] text-white',
+                              icon: '💳',
+                            },
+                            {
+                              id: 'CASH',
+                              label: 'Espèces',
+                              country: 'À la livraison',
+                              color: '#16A34A',
+                              badgeBg: 'bg-[#16A34A] text-white',
+                              icon: '💵',
+                            },
+                          ].map((m) => {
+                            const isSelected = selectedPaymentMethod === m.id;
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => setSelectedPaymentMethod(m.id as any)}
+                                className={`relative p-3 rounded-2xl border-2 text-left transition-all duration-150 flex flex-col justify-between min-h-[64px] ${
+                                  isSelected
+                                    ? 'border-[#E8181B] bg-red-50/60 dark:bg-red-950/30 text-gray-900 dark:text-white shadow-sm ring-2 ring-[#E8181B]/20'
+                                    : 'border-gray-200/90 dark:border-[#2C2C30] hover:border-gray-300 dark:hover:border-[#3C3C40] bg-gray-50/50 dark:bg-[#1E1E22]/50 text-gray-700 dark:text-gray-300'
+                                }`}
+                              >
+                                {isSelected && (
+                                  <div className="absolute top-2 right-2 w-4 h-4 rounded-full bg-[#E8181B] text-white flex items-center justify-center">
+                                    <Check size={10} strokeWidth={3} />
+                                  </div>
+                                )}
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-base leading-none">{m.icon}</span>
+                                  <span className="font-bold text-xs truncate">{m.label}</span>
+                                </div>
+                                <div className="text-[10px] text-gray-500 dark:text-gray-400 font-medium truncate mt-1">
+                                  {m.country}
+                                </div>
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
 
-                      {selectedPaymentMethod !== 'CASH' && selectedPaymentMethod !== 'CARD' && (
-                        <div className="mb-5">
-                          <label className="block text-xs font-bold uppercase text-gray-500 mb-1">Numéro de téléphone Mobile Money</label>
-                          <input
-                            type="tel"
+                      {/* Smart Phone Field or Method Guidance */}
+                      {selectedPaymentMethod === 'CASH' ? (
+                        <div className="p-4 mb-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2.5">
+                          <Banknote size={18} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="font-bold mb-0.5">Paiement en espèces à la livraison / réception</div>
+                            <div className="text-[11px] text-amber-800/90 dark:text-amber-300/80">
+                              Vous réglerez la somme exacte de <strong>{finalTotal.toLocaleString("fr-FR")} FCFA</strong> directement au livreur ou au comptoir.
+                            </div>
+                          </div>
+                        </div>
+                      ) : selectedPaymentMethod === 'CARD' ? (
+                        <div className="p-4 mb-4 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/40 text-xs text-blue-900 dark:text-blue-200 flex items-start gap-2.5">
+                          <CreditCard size={18} className="text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                          <div>
+                            <div className="font-bold mb-0.5">Paiement sécurisé par Carte Bancaire</div>
+                            <div className="text-[11px] text-blue-800/90 dark:text-blue-300/80">
+                              Cartes Visa, Mastercard acceptées via la passerelle certifiée PCI-DSS SebPay.
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mb-4">
+                          <PaymentPhoneInput
                             value={paymentPhone}
-                            onChange={(e) => setPaymentPhone(e.target.value)}
-                            placeholder="22997000000"
-                            className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-[#2D2D2D] bg-gray-50 dark:bg-[#111111] text-gray-900 dark:text-white text-sm outline-none"
+                            defaultCountryCode={
+                              restaurant?.city?.toLowerCase().includes("abidjan") ? "CI" : "BJ"
+                            }
+                            selectedMethod={selectedPaymentMethod}
+                            onSelectMethod={(m) => setSelectedPaymentMethod(m as any)}
+                            onChange={(data) => {
+                              setPaymentPhone(data.fullNumber);
+                            }}
                           />
                         </div>
                       )}
 
-                      <div className="space-y-2 mt-4">
+                      {/* CTA Buttons */}
+                      <div className="space-y-2.5 mt-5">
                         <button
                           onClick={handleConfirmPayment}
                           disabled={paymentLoading || pollingActive}
-                          className="w-full py-3.5 text-white rounded-xl font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-                          style={{ backgroundColor: themeColor }}
+                          className="w-full py-4 text-white rounded-2xl font-black text-sm uppercase tracking-wider shadow-xl transition-all flex items-center justify-center gap-2 disabled:opacity-60 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+                          style={{
+                            backgroundColor: '#E8181B',
+                            boxShadow: '0 8px 24px rgba(232,24,27,0.3)',
+                          }}
                         >
                           {paymentLoading || pollingActive ? (
                             <>
                               <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                              <span>{pollingActive ? "Vérification automatique en cours..." : "Initialisation..."}</span>
+                              <span>
+                                {pollingActive
+                                  ? "Validation en cours sur votre téléphone..."
+                                  : "Connexion sécurisée en cours..."}
+                              </span>
                             </>
+                          ) : selectedPaymentMethod === 'CASH' ? (
+                            `Confirmer la commande (${finalTotal.toLocaleString("fr-FR")} FCFA)`
                           ) : (
-                            'Confirmer et Payer (50 FCFA Mode Test)'
+                            `Payer ${finalTotal.toLocaleString("fr-FR")} FCFA`
                           )}
                         </button>
 
@@ -826,10 +955,15 @@ export default function RestaurantCartClient({ slug }: { slug: string }) {
                             clearCart();
                             router.push('/compte/commandes');
                           }}
-                          className="w-full py-3 bg-gray-100 dark:bg-[#2D2D2D] hover:bg-gray-200 text-gray-700 dark:text-gray-200 rounded-xl font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
+                          className="w-full py-3 bg-gray-100 hover:bg-gray-200 dark:bg-[#222226] dark:hover:bg-[#2C2C30] text-gray-700 dark:text-gray-300 rounded-2xl font-bold text-xs transition-colors flex items-center justify-center gap-2"
                         >
-                          <span>📊 Suivre la commande sur mon Dashboard</span>
+                          <span>📊 Suivre la commande sur mon espace client</span>
                         </button>
+                      </div>
+
+                      <div className="text-[11px] text-gray-400 dark:text-gray-500 text-center mt-4 flex items-center justify-center gap-1.5">
+                        <Shield size={12} className="text-emerald-500" />
+                        <span>Transactions protégées et chiffrées de bout en bout · ChopChop</span>
                       </div>
                     </div>
                   </div>

@@ -920,7 +920,7 @@ export default function DriverDashboardPage() {
                         <p className="font-bold text-gray-900 dark:text-white">💡 Pour tester l&apos;arrivée d&apos;une course en direct :</p>
                         <p>1. Ouvrez le menu d&apos;un restaurant dans un autre onglet</p>
                         <p>2. Dans le panier, sélectionnez bien <strong>🛵 Livraison</strong> (et indiquez une adresse)</p>
-                        <p>3. Choisissez <strong>💵 Espèces à la réception</strong> (ou payez 50 F en mode test)</p>
+                        <p>3. Choisissez <strong>💵 Espèces à la réception</strong> ou réglez par Mobile Money</p>
                         <p>4. La course s&apos;affichera immédiatement ici avec le bouton <strong>Accepter cette livraison</strong> !</p>
                       </div>
                     </div>
